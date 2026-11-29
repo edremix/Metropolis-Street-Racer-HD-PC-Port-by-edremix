@@ -1,6 +1,6 @@
 # Metropolis Street Racer HD PC-Port by edremix
 
-An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1.009)** built as a native static recompile using dreamcomp.
+An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1.009)** - the predecessor of the Project Gotham Racing series - built as a native static recompile using dreamcomp.
 
 **No game ROM is included. You must supply the supported CHD during setup.** This repository and its public download exclude CHD/GDI/ISO images, extracted original executable BINs and personal save files. The HD art/reference texture packs are included in the release download.
 
