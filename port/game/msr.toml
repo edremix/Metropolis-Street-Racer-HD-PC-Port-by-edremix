@@ -1,0 +1,90 @@
+# Metropolis Street Racer (Europe), MK-5102250 V1.009 -- dreamcomp game config.
+# Format: dreamcomp/engine/docs/game-config.md. Measured on the owner's disc; never commit disc data.
+
+[game]
+id = "msr"
+title = "Metropolis Street Racer"
+region = "Europe"
+product = "MK-5102250"
+
+[disc]
+sha1_1st_read = "f3696894ddc82202a3aef3ac2fec1d473f7be4ff"   # the boot file this config was measured against
+
+[binary]
+path = "extracted/fs/1ST_READ.BIN"   # written by tools/dc.py setup, git-ignored
+load_address = 0x8C010000
+link_address = 0x0C010000
+entry = 0x8C010000
+guard_address = 0x0C01002C
+guard_value = 0x8C043440
+
+# [[relocations]] and [functions] extra: paste from --suggest-config, with a comment saying how
+# each was found. [hooks]: see dreamcomp docs/HOOKS.md.
+# Additional runtime targets recorded during development.
+
+# Regions the program copied out of the image and ran from somewhere else.
+  [[relocations]]  # RAM 0x8c000000 reproduces image 0x0c0740ac for 52 bytes
+  source = 0x0C0740AC
+  size = 0x34
+  dest = 0x8C000000
+  [[relocations]]  # RAM 0x8c000078 reproduces image 0x0c081768 for 56 bytes
+  source = 0x0C081768
+  size = 0x38
+  dest = 0x8C000078
+  [[relocations]]  # RAM 0x8c000100 reproduces image 0x0c074018 for 52 bytes
+  source = 0x0C074018
+  size = 0x34
+  dest = 0x8C000100
+  [[relocations]]  # RAM 0x8c000400 reproduces image 0x0c074018 for 52 bytes
+  source = 0x0C074018
+  size = 0x34
+  dest = 0x8C000400
+  [[relocations]]  # RAM 0x8c000600 reproduces image 0x0c074050 for 88 bytes
+  source = 0x0C074050
+  size = 0x58
+  dest = 0x8C000600
+# Additional runtime targets recorded during development.
+# Call targets this run reached that the translator had not found. Paste into the game's
+# TOML, rebuild, and run again: each one seeds discovery, which usually finds more than
+# the one function. Addresses are in link space, which is what [functions] expects.
+[functions]
+extra = [0x0C082D18]  # called 1 time
+
+# Observed after Start: target bytes match GINXFER.BIN offset 0x2000.
+[[relocations]]
+image = "extracted/fs/GINXFER.BIN"
+source = 0x2000
+size = 0xF4
+dest = 0x8CFD2000
+overlay = true
+no_fold = true
+
+# GINXFER copies MSR.BIN to 0x8C010000; observed new startup literal 0x8C115FC0.
+[[relocations]]
+image = "extracted/fs/MSR.sound-probe.BIN"
+entries = [0x0C010000, 0x0C050A60, 0x0C04DEC0, 0x0C040C6C, 0x0C05A0A0] # observed runtime targets
+source = 0x0
+size = 0x13E3FC
+dest = 0x8C010000
+overlay = true
+# The startup instructions are shared with 1ST_READ.BIN but its literal differs.
+guard_address = 0x0C01002C
+guard_value = 0x8C115FC0
+
+# Main-program startup relocates the shared exception handlers relative to VBR=0x8C00F400.
+# Observed after the GINXFER jump, at frame 366. Literal fields are patched at runtime.
+[[relocations]]
+source = 0x0C0740AC
+size = 0x34
+dest = 0x8C00F400
+overlay = true
+no_fold = true
+
+[[relocations]]
+source = 0x0C074050
+size = 0x58
+dest = 0x8C00FA00
+overlay = true
+no_fold = true
+
+

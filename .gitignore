@@ -1,0 +1,30 @@
+# Original game images and extracted game data
+*.chd
+*.gdi
+*.iso
+*.cdi
+*.bin
+*.vmu
+**/extracted/
+rom/
+# Personal state and generated output
+data/
+build/
+.deps/
+*.log
+*.cache
+*.ppm
+*.ta
+*.vram
+*.wav
+# Release assets belong in GitHub Releases, not Git history
+*.zip
+*.7z
+*.exe
+*.dll
+# Local metadata
+.vs/
+__pycache__/
+*.pyc
+.env
+.env.*
