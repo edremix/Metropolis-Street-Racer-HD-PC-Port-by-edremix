@@ -4,6 +4,8 @@ An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1
 
 **No game ROM is included. You must supply the supported CHD during setup.** This repository and its public download exclude CHD/GDI/ISO images, extracted original executable BINs and personal save files. The HD art/reference texture packs are included in the release download.
 
+<a href="https://www.buymeacoffee.com/edremix" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+
 ## Download and install
 
 1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.0-NO-ROM-Setup.zip**.
