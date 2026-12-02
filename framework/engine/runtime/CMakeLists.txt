@@ -16,6 +16,8 @@ add_library(dream_runtime STATIC
   src/pvr/spg.cpp
   src/pvr/core.cpp
   src/system.cpp
+  src/checkpoint.cpp
+  src/rewind_history.cpp
   src/gdrom/disc.cpp
   src/gdrom/mod_disc.cpp
   src/hle/flash.cpp
@@ -26,6 +28,13 @@ add_library(dream_runtime STATIC
   src/aica/mixer.cpp
 )
 target_include_directories(dream_runtime PUBLIC include)
+if(NOT TARGET miniz)
+  set(MINIZ_DEFLATE_APIS ON)
+  add_subdirectory(${DREAM_ROOT}/third_party/libchdr/deps/miniz-3.1.2 rewind-miniz)
+endif()
+target_include_directories(dream_runtime SYSTEM PRIVATE
+  ${DREAM_ROOT}/third_party/libchdr/deps/miniz-3.1.2)
+target_link_libraries(dream_runtime PRIVATE miniz)
 # libchdr (BSD-3, third_party) for CHD disc images; the static target avoids a runtime DLL search.
 target_include_directories(dream_runtime SYSTEM PUBLIC ${DREAM_ROOT}/third_party/libchdr/include)
 target_link_libraries(dream_runtime PUBLIC chdr-static)

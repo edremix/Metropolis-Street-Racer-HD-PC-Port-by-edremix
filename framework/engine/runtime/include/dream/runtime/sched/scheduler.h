@@ -36,6 +36,17 @@ public:
     const std::string& name(int id) const { return events_[static_cast<std::size_t>(id)].name; }
     std::size_t events() const noexcept { return events_.size(); }
 
+    // In-process checkpoints retain event identities, never callback pointers.
+    // Capture/restore must happen after advance_to has returned, not in an event.
+    struct Checkpoint {
+        std::uint64_t now = 0;
+        std::vector<std::uint64_t> deadlines;
+        std::vector<std::string> names;
+    };
+    bool dispatching() const noexcept { return depth_ != 0; }
+    Checkpoint checkpoint() const;
+    void restore_checkpoint(const Checkpoint& state);
+
     // Host-time profile per event (dreamcomp): with `profile` on, the wall time each event's
     // callback takes is summed (outermost callback only, so nesting never double counts).
     // Everything not inside a callback is translated guest code and the launcher loop.

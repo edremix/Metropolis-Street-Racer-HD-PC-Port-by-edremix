@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <array>
 
 namespace dream::aica {
 
@@ -96,6 +97,16 @@ public:
     std::uint32_t cpsr();
     int mode() const noexcept { return mode_; }
     bool fiq_enabled() const noexcept { return fiq_enable_; }
+
+    struct Checkpoint {
+        std::array<RegPair, RN_ARM_REG_COUNT> registers;
+        std::array<bool, 9> flags;
+        int mode, ticks;
+        std::uint32_t aica_level, latch_level, latch_mask;
+    };
+    Checkpoint checkpoint() const noexcept;
+    void validate_checkpoint(const Checkpoint& state) const;
+    void apply_checkpoint(const Checkpoint& state) noexcept;
 
     std::uint64_t instructions = 0, fiqs = 0, swis = 0, undefined_ops = 0;
     std::uint64_t fiqs_by_level[8] = {};

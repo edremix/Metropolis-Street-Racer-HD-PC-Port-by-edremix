@@ -14,3 +14,5 @@
 | PromptFont 1.10 | downloaded at configure time (SHA-256 checked), shipped in `<exe dir>/frontend/fonts/` | SIL OFL 1.1 | Yukari "Shinmera" Hafner; controller prompt glyphs; licence shipped as `PromptFont-LICENSE.txt` |
 | Vulkan loader | system | Apache-2.0 | |
 | Widescreen values for some titles | port sources | — | facts taken from Flycast's `core/cheats.cpp` table (GPL-2.0), credited at the use site |
+
+Rewind history policy adapts Hollycast RewindBuffer (Hollycast Authors, GPL-2.0-or-later). Notices and COPYING are retained under tests/rewind; compression uses the framework's bundled miniz.

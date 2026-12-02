@@ -1,0 +1,9 @@
+{
+  "checkpoint_cases": 70,
+  "checkpoint_assertions": 11875,
+  "ctest_targets_passed": 3,
+  "modeled_machine_restore": "PASS in MSR headless race replay",
+  "interactive_rewind": false,
+  "release_updated": false,
+  "async_history_epoch_and_branch_tests": "PASS"
+}

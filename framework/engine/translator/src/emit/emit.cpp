@@ -266,7 +266,7 @@ public:
         // (Soulcalibur, 2026-10-05: fn_0c0221c0 resumed at 0x0c022400, re-entered at 0x0c0221c0,
         // r15 28 bytes low, walker desynchronised, crash at frame 2272).
         if (opt_.irq_checks)
-            out << "    if (c.cycles >= c.next_event) { c.pc = resume_pc ? resume_pc : "
+            out << "    if ((!resume_pc || resume_entry_poll()) && c.cycles >= c.next_event) { c.pc = resume_pc ? resume_pc : "
                 << hexu(spec_.entry) << "; deliver_irq(c, m); }\n";
         out << "    if (resume_pc) {\n        switch (resume_pc) {\n";
         for (std::uint32_t b : blocks_)

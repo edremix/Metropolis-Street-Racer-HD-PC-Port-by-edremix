@@ -57,6 +57,8 @@ public:
     const std::uint32_t* pixels() noexcept;
     // false: render() leaves the colour image ready to sample (sampled_view()) and skips the copy.
     bool readback = true;
+    // Queue a GPU-only scaled copy on the presentation command buffer.
+    void copy_preview(VkCommandBuffer cmd, AttachmentImage& destination, VkExtent2D size);
     VkImageView sampled_view() const noexcept { return colour_ ? colour_->view() : VK_NULL_HANDLE; }
     bool has_frame() const noexcept { return target_rendered_; }
     bool has_target(std::uint32_t address) const noexcept;

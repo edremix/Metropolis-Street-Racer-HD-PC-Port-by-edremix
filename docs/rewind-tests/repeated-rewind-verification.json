@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "mode": "32:9/audio/HD menus",
+  "rewinds": 3,
+  "completed_displays": 3,
+  "second_rewind_recovery_injected": true,
+  "safe_recovery": true,
+  "third_rewind_safe_mode": true,
+  "continued_to_frame": 11200,
+  "fault": false,
+  "zero_missing_targets": true
+}

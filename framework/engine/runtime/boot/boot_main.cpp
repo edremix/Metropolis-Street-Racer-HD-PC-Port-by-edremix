@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
 #if defined(__APPLE__) || defined(__linux__)
 #include <execinfo.h>
 #endif
@@ -30,6 +31,8 @@
 
 #include "dream/runtime/aica/aica.h"
 #include "dream/runtime/aica/rtc.h"
+#include "dream/runtime/checkpoint.h"
+#include "dream/runtime/rewind_recorder.h"
 #include "dream/runtime/gdrom/disc.h"
 #include "dream/runtime/gdrom/mod_disc.h"
 #include "dream/runtime/sha1.h"
@@ -366,6 +369,30 @@ struct Live {
                     static_cast<double>(render_aspect_));
     }
 
+    void reset_timeline() {
+        resume_picture_pending=true;
+        resume_complete_targets.clear();
+        vkDeviceWaitIdle(window.context().device());
+        renderer.textures().invalidate();
+        const auto w=offscreen.width(), h=offscreen.height();
+        const bool readback=offscreen.readback;
+        offscreen.destroy(); offscreen.readback=readback;
+        if(!offscreen.create(window.context(),w,h))
+            throw std::runtime_error("rewind: cannot rebuild render targets");
+        renderer.set_render_pass(offscreen.render_pass());
+        if(interpolate) {
+            interp_off.destroy();
+            if(!interp_off.create(window.context(),w,h))
+                throw std::runtime_error("rewind: cannot rebuild interpolation target");
+        }
+        decoder.reset(); targets_.clear(); last_stream.clear();
+        prev_frame={}; interp_frame={}; interp_pairs.clear();
+        have_prev=false; interp_ready=false; await_render=true;
+        from_renderer=false; last_present={};
+        sync.last_cycles=0; sync.target={};
+        ++timeline_generation;
+    }
+
     bool start(unsigned scale, bool validation, const std::string& title,
                float render_aspect = 0.0f, bool fullscreen = false,
                unsigned resolution_w = 0, unsigned resolution_h = 0, unsigned supersample = 1) {
@@ -530,6 +557,8 @@ struct Live {
             return;
         }
         write_back();
+        if(resume_picture_pending && !partial)
+            resume_complete_targets.insert(pvr_.reg(0x060)&0x00FFFFFFu);
         ++rendered;
     }
 
@@ -584,6 +613,86 @@ struct Live {
     // sampled right before it runs the frame rather than a whole sleep earlier; present() then
     // works on that same poll (its hotkeys are edges computed per poll, so a second poll would
     // lose them). Returns false when the user has closed the window.
+    struct RewindPicture {
+        std::uint64_t cycles,frame;
+        unsigned width,height;
+        std::unique_ptr<dream::render::vk::AttachmentImage> image;
+        std::size_t charge() const {return std::size_t(width)*height*4+262144;}
+    };
+    bool record_pictures=false;
+    std::deque<RewindPicture> rewind_pictures;
+    std::size_t rewind_picture_bytes=0,rewind_picture_budget=0;
+    ~Live() {
+        if(window.context().device()) {
+            vkDeviceWaitIdle(window.context().device());
+            rewind_pictures.clear();
+        }
+    }
+    void discard_pictures(std::uint64_t cycles=0) {
+        if(!rewind_pictures.empty()) vkDeviceWaitIdle(window.context().device());
+        while(!rewind_pictures.empty() && rewind_pictures.back().cycles>=cycles) {
+            rewind_picture_bytes-=rewind_pictures.back().charge();
+            rewind_pictures.pop_back();
+        }
+    }
+    void record_picture(std::uint64_t cycles,VkCommandBuffer cmd) {
+        if(!record_pictures || rewinding || await_render || !from_renderer || guest_frame%2 ||
+           (!rewind_pictures.empty() && rewind_pictures.back().cycles>=cycles)) return;
+        if(!rewind_picture_budget) {
+            VkPhysicalDeviceMemoryProperties properties{};
+            vkGetPhysicalDeviceMemoryProperties(window.context().physical_device(),&properties);
+            VkDeviceSize local=0;
+            for(unsigned i=0;i<properties.memoryHeapCount;++i)
+                if(properties.memoryHeaps[i].flags&VK_MEMORY_HEAP_DEVICE_LOCAL_BIT)
+                    local=std::max(local,properties.memoryHeaps[i].size);
+            rewind_picture_budget=static_cast<std::size_t>(std::clamp<VkDeviceSize>(local/8,64ull<<20,2048ull<<20));
+            std::printf("rewind: GPU preview budget %zu MiB; no CPU framebuffer readback\n",rewind_picture_budget>>20);
+        }
+        const auto aspect=double(shown.width)/shown.height;
+        const unsigned budget_width=static_cast<unsigned>(std::sqrt(double(rewind_picture_budget)*aspect/(4.0*180.0)));
+        const unsigned display_width=resolution_w_?resolution_w_:1920u;
+        const unsigned w=std::min({2560u,shown.width,display_width,std::max(640u,budget_width)});
+        const unsigned h=std::max(1u,shown.height*w/shown.width);
+        if(rewind_pictures.empty())
+            std::printf("rewind: full-colour GPU pictures %ux%u\n",w,h);
+        RewindPicture picture{cycles,guest_frame,w,h,{}};
+        while(!rewind_pictures.empty() &&
+              (rewind_picture_bytes+picture.charge()>rewind_picture_budget ||
+               cycles-rewind_pictures.front().cycles>3'000'000'000ull)) {
+            // Old images have long since left the presentation queue. Short
+            // histories (e.g. a resolution change) need an explicit drain.
+            if(rewind_pictures.size()<8) vkQueueWaitIdle(window.context().queue());
+            auto& old=rewind_pictures.front();
+            if(!picture.image && old.width==w && old.height==h) picture.image=std::move(old.image);
+            rewind_picture_bytes-=old.charge();rewind_pictures.pop_front();
+        }
+        if(!picture.image) {
+            picture.image=std::make_unique<dream::render::vk::AttachmentImage>();
+            if(!picture.image->create(window.context(),VK_FORMAT_R8G8B8A8_UNORM,{w,h},
+                VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT,VK_IMAGE_ASPECT_COLOR_BIT)) return;
+        }
+        offscreen.copy_preview(cmd,*picture.image,{w,h});
+        rewind_picture_bytes+=picture.charge();rewind_pictures.push_back(std::move(picture));
+    }
+    bool show_rewind_picture(const RewindPicture& picture) {
+        // Presenter uses one external-image descriptor; finish the previous
+        // preview before rebinding it. This wait only occurs while scrubbing.
+        vkQueueWaitIdle(window.context().queue());
+        std::uint32_t image=0; VkCommandBuffer cmd=VK_NULL_HANDLE;
+        if(!window.begin_frame(image,cmd)) return window.recreate_swapchain();
+
+        VkClearValue clears[2]{};
+        VkRenderPassBeginInfo pass{};pass.sType=VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+        pass.renderPass=window.render_pass();pass.framebuffer=window.framebuffer(image);
+        pass.renderArea.extent=window.extent();pass.clearValueCount=2;pass.pClearValues=clears;
+        vkCmdBeginRenderPass(cmd,&pass,VK_SUBPASS_CONTENTS_INLINE);
+        const VkViewport vp{0,0,float(window.extent().width),float(window.extent().height),0,1};
+        const VkRect2D sc{{0,0},window.extent()};
+        vkCmdSetViewport(cmd,0,1,&vp);vkCmdSetScissor(cmd,0,1,&sc);
+        presenter.draw_view(cmd,picture.image->view(),picture.width,picture.height,window.extent());vkCmdEndRenderPass(cmd);
+        return window.end_frame(image);
+    }
+
     bool poll_input() {
         input_polled = true;
         return window_open = window.poll();
@@ -610,6 +719,18 @@ struct Live {
         // Not while a rebuilt target waits for its first render: its image is not drawn yet.
         const bool current_from_renderer = described && fb.enabled && !await_render
             && offscreen.has_target(fb.address) && offscreen.select_target(fb.address);
+        // Restored VRAM need not contain the high-resolution GPU framebuffer.
+        // Leave the last rewind preview on the swapchain until the DISPLAYED
+        // target has a new full render; a mirror-only pass is insufficient.
+        if(resume_picture_pending) {
+            if(!current_from_renderer || !resume_complete_targets.contains(fb.address))
+                return true;
+            resume_picture_pending=false;
+            resume_complete_targets.clear();
+            std::printf("rewind: complete display resumed at frame %llu\n",
+                static_cast<unsigned long long>(frame));
+            std::fflush(stdout);
+        }
         if (current_from_renderer) {
             from_renderer = true;
             shown = fb;
@@ -630,6 +751,7 @@ struct Live {
         }
         if (!have_frame)
             return true;  // nothing displayable yet: the window keeps its cleared background
+
 
         // The in-between frame goes first, before the real frame's swapchain image is acquired
         // (acquiring twice would wait on a fence the first acquire just reset).
@@ -678,6 +800,7 @@ struct Live {
             window.recreate_swapchain();
             return true;
         }
+        record_picture(guest_cycles,cmd);
         // Direct present (dreamcomp): a rendered frame nothing needs on the host is sampled where it
         // is, on the GPU. Overlays drawn on the CPU and framebuffer write-back still take the copy.
         // An overlay that can hand over a window-sized image is blended on the GPU (dreamcomp),
@@ -1120,6 +1243,8 @@ struct Live {
     float render_aspect_ = 0.0f, want_render_aspect = 0.0f;
     unsigned want_scale = 0;  // dreamcomp: a scale asked for at run time, 0: none
     bool await_render = false;
+    bool resume_picture_pending=false;
+    std::set<std::uint32_t> resume_complete_targets;
     bool interpolate_only_above_60 = false;
     dream::render::vk::Offscreen interp_off;
     dream::render::Frame prev_frame, interp_frame;
@@ -1151,6 +1276,9 @@ struct Live {
     // (guest time elapsed per second of wall clock, where 1.00x is the console's own pace).
     bool show_fps = false;
     bool input_polled = false, window_open = true;  // poll_input() (dreamcomp)
+    bool rewinding = false;
+    bool rewind_catchup = false;
+    std::uint64_t timeline_generation=0;
     DisplaySync sync;                                // --sync-display (dreamcomp)
     // The binding screen (F1, or a pad's select button). The guest is stopped while it is up, so
     // nobody rebinds a control mid-corner.
@@ -1662,6 +1790,7 @@ void usage(const char* argv0, std::FILE* out) {
         "  --dump-aram FILE       the 2 MB of sound RAM at the stop\n"
         "  --dump FILE            a memory range at the stop\n"
         "  --screenshot-at N[,N]  write a screenshot at each listed presented frame (F12)\n"
+        "  --rewind              experimental 15-second history; hold Backspace/right stick\n"
         "  --capture-at N         write a full frame capture at the Nth (F11 by hand)\n"
         "  --wav FILE             record the audio as 16-bit stereo 44.1 kHz\n"
         "  --sample N             sample the CPU every N cycles (--sample-file FILE)\n"
@@ -1806,6 +1935,7 @@ int main(int argc, char** argv) {
     // --scale N draws the geometry at N times the guest's resolution; the frame is resampled back
     // into the guest's framebuffer, so the guest never learns its screen changed size.
     bool window_mode = false, validation = false, unthrottled = false, writeback = false;
+    bool rewind_enabled = false;
     // --fps: start with the on-screen counter showing. F10 toggles it either way; this only
     // decides where it starts, so a run nobody is sitting at still records the figure.
     bool start_with_fps = false;
@@ -1938,6 +2068,8 @@ int main(int argc, char** argv) {
             max_seconds = std::strtoull(argv[++i], nullptr, 0);
         else if (!std::strcmp(argv[i], "--window"))
             window_mode = true;
+        else if (!std::strcmp(argv[i], "--rewind"))
+            rewind_enabled = true;
         else if (!std::strcmp(argv[i], "--validation"))
             validation = true;
         else if (!std::strcmp(argv[i], "--unthrottled"))
@@ -2607,11 +2739,16 @@ int main(int argc, char** argv) {
         // or a long stall, so the run never sprints to catch up.
         auto previous_vblank = std::move(sys.spg.on_vblank_out);
         sys.spg.on_vblank_out = [&, previous_vblank,
-                                 due = std::chrono::steady_clock::time_point{}]() mutable {
+                                 due = std::chrono::steady_clock::time_point{},
+                                 timeline = std::uint64_t{0}]() mutable {
             if (previous_vblank)
                 previous_vblank();
+            if(live->rewind_catchup) return;
             const auto vblank_at = std::chrono::steady_clock::now();
             auto& sync = live->sync;
+            if(timeline!=live->timeline_generation) {
+                timeline=live->timeline_generation; due={}; sync.target={};
+            }
             if (live->pacing.input_read.time_since_epoch().count() != 0 &&
                 sync.emu_ms.size() < 2'000'000)
                 sync.emu_ms.push_back(std::chrono::duration<float, std::milli>(
@@ -2691,7 +2828,7 @@ int main(int argc, char** argv) {
                         live->read_controls(port_pads[port]->state, port);
                 live->pacing.pads_read();
             };
-            if (unthrottled) {
+            if (unthrottled || live->rewinding) {
                 read_pads();
                 return;
             }
@@ -2812,11 +2949,17 @@ int main(int argc, char** argv) {
     aica.on_sample = [&](std::int16_t l, std::int16_t r) {
         ++arm_pcs[(aica.arm.next_pc() & dream::aica::Arm7::kAramMask) >> 2];
 #ifdef DREAM_WITH_AUDIO
+        bool muted_by_rewind=false;
+#ifdef DREAM_WITH_RENDERER
+        muted_by_rewind=live && (live->rewinding || live->rewind_catchup);
+#endif
+        if(!muted_by_rewind) {
         if (volume_percent != 100) {  // --volume (dreamcomp); --wav keeps the mixer's own level
             sink.push(static_cast<std::int16_t>(l * volume_percent / 100),
                       static_cast<std::int16_t>(r * volume_percent / 100));
         } else {
             sink.push(l, r);
+        }
         }
 #endif
         if (!wav.empty() && pcm.size() < 44100u * 2u * 600u) {  // cap at ten minutes
@@ -3044,6 +3187,233 @@ int main(int argc, char** argv) {
     }();
     sys.sched.profile = host_profile;
     for (auto* e : dream::host::extensions()) e->on_start(sys);
+    // Development proof before exposing gameplay rewind: capture during a race,
+    // restore one modeled machine checkpoint and compare the replayed stores.
+    const bool rewind_machine_test = [] {
+        const char* e=std::getenv("MSR_REWIND_MACHINE_TEST"); return e && *e=='1';
+    }();
+    std::unique_ptr<dream::CheckpointMachine> checkpoint_machine;
+    dream::MachineCheckpoint machine_snapshot;
+    dream::maple::ControllerState checkpoint_input;
+    unsigned machine_test_phase=0;
+    std::uint64_t machine_end_cycles=0, machine_expected_hash=0, machine_expected_writes=0;
+    std::uint32_t machine_end_pc=0;
+    dream::sh4::Ctx machine_end_cpu{};
+    dream::mem::DcMemory::Checkpoint machine_end_memory;
+    if(rewind_machine_test) {
+        if(window_mode || !write_hash.empty() || !write_log.empty() || sys.on_quiescent_poll) {
+            std::fprintf(stderr,"rewind machine test requires headless mode without another probe/write log\n");
+            return 2;
+        }
+        checkpoint_machine=std::make_unique<dream::CheckpointMachine>(sys,pvr,aica,aica_rtc,
+            bios,maple,dmac,sysblock,g2,std::vector<dream::mem::RegisterFile*>{
+                &g1,&pvrdma,&dma_triggers,&bsc,&ubc,&cpg,&rtc});
+        sys.on_quiescent_poll=[&](dream::System& current) {
+            const auto frame=current.spg.frames();
+            if(machine_test_phase==0 && frame>=10000) {
+                machine_snapshot=checkpoint_machine->capture().compressed();
+                std::printf("rewind machine test: compressed state %zu bytes\n",
+                    machine_snapshot.retained_bytes());
+                checkpoint_input=pad_ptr->state;
+                current.memory.hash_writes=true;
+                current.memory.write_hash=0; current.memory.writes_hashed=0;
+                current.memory.refresh_fast_path();
+                machine_test_phase=1;
+                std::printf("rewind machine test: captured frame %llu at pc %08x\n",
+                    static_cast<unsigned long long>(frame),current.ctx.pc);
+                std::fflush(stdout);
+            } else if(machine_test_phase==1 && frame>=11000) {
+                machine_expected_hash=current.memory.write_hash;
+                machine_expected_writes=current.memory.writes_hashed;
+                machine_end_cycles=current.ctx.cycles; machine_end_pc=current.ctx.pc;
+                machine_end_cpu=current.ctx;
+                machine_end_memory=current.memory.checkpoint();
+                checkpoint_machine->restore(machine_snapshot);
+                // Only the deterministic test driver replays old input. Interactive
+                // rewind deliberately retains the player's current physical input.
+                pad_ptr->state=checkpoint_input;
+                current.memory.write_hash=0; current.memory.writes_hashed=0;
+                machine_test_phase=2;
+                std::printf("rewind machine test: restored to frame %llu\n",
+                    static_cast<unsigned long long>(current.spg.frames()));
+                std::fflush(stdout);
+                dream::sh4::checkpoint_return(current.ctx,current.memory,current.ctx.pc);
+            } else if(machine_test_phase==2 && current.ctx.cycles>=machine_end_cycles) {
+                if(current.ctx.cycles!=machine_end_cycles || current.ctx.pc!=machine_end_pc ||
+                   current.memory.write_hash!=machine_expected_hash ||
+                   current.memory.writes_hashed!=machine_expected_writes ||
+                   std::memcmp(&current.ctx,&machine_end_cpu,sizeof machine_end_cpu)!=0 ||
+                   current.memory.checkpoint()!=machine_end_memory)
+                    throw std::runtime_error("rewind machine test: replayed guest state diverged");
+                machine_test_phase=3;
+                current.memory.hash_writes=false; current.memory.refresh_fast_path();
+                std::printf("rewind machine test: PASS %llu identical writes, hash %016llx, frame %llu\n",
+                    static_cast<unsigned long long>(machine_expected_writes),
+                    static_cast<unsigned long long>(machine_expected_hash),
+                    static_cast<unsigned long long>(current.spg.frames()));
+                std::fflush(stdout);
+            }
+        };
+    }
+#ifdef DREAM_WITH_RENDERER
+    std::unique_ptr<dream::RewindRecorder> rewind_recorder;
+    const bool interactive_rewind=rewind_enabled || [] {
+        const char* e=std::getenv("MSR_REWIND"); return e && *e=='1';
+    }();
+    const bool rewind_auto_test=[] {
+        const char* e=std::getenv("MSR_REWIND_TEST"); return e && *e=='1';
+    }();
+    std::uint64_t rewind_poll_frame=~std::uint64_t{0};
+    std::chrono::steady_clock::time_point rewind_due{}, rewind_test_until{};
+    unsigned rewind_test_started=0;
+    bool rewind_exact_enabled=true;
+    std::optional<dream::MachineCheckpoint> rewind_recovery;
+    std::array<dream::maple::ControllerState,dream::maple::Bus::kPorts> rewind_recovery_pads{};
+    struct RewindInputFrame {
+        std::uint64_t frame;
+        dream::sh4::Ctx cpu;
+        std::array<dream::maple::ControllerState,dream::maple::Bus::kPorts> pads;
+    };
+    std::deque<RewindInputFrame> rewind_inputs;
+    std::uint64_t rewind_target_frame=0;
+    if(interactive_rewind) {
+        if(!live || sys.on_quiescent_poll || !write_hash.empty() || !write_log.empty() || !wav.empty()) {
+            std::fprintf(stderr,"rewind requires a window without another probe, write log or WAV recording\n");
+            return 2;
+        }
+        checkpoint_machine=std::make_unique<dream::CheckpointMachine>(sys,pvr,aica,aica_rtc,
+            bios,maple,dmac,sysblock,g2,std::vector<dream::mem::RegisterFile*>{
+                &g1,&pvrdma,&dma_triggers,&bsc,&ubc,&cpg,&rtc});
+        rewind_recorder=std::make_unique<dream::RewindRecorder>(*checkpoint_machine,
+            256u*1024u*1024u,61,50'000'000,3'000'000'000ull);
+        live->record_pictures=true;
+        sys.on_quiescent_poll=[&](dream::System& current) {
+            const auto frame=current.spg.frames();
+            if(frame==rewind_poll_frame) return;
+            rewind_poll_frame=frame;
+            if(live->rewind_catchup) {
+                auto recover=[&] {
+                    // The verified checkpoint is authoritative. A failed optional
+                    // refinement must not leave the player in a divergent state.
+                    checkpoint_machine->restore(*rewind_recovery);
+                    live->rewind_catchup=false; rewind_exact_enabled=false;
+                    for(unsigned i=0;i<port_pads.size();++i) if(port_pads[i]) port_pads[i]->state=rewind_recovery_pads[i];
+                    live->reset_timeline(); rewind_poll_frame=current.spg.frames();
+                    rewind_recorder->restored(current.ctx.cycles);
+                    live->discard_pictures(current.ctx.cycles);
+                    while(!rewind_inputs.empty() && rewind_inputs.back().frame>rewind_poll_frame) rewind_inputs.pop_back();
+                    if(!script_only && input_file.empty()) live->read_controls(pad_ptr->state,0);
+                    rewind_recovery.reset();
+                    std::printf("rewind: refinement unavailable; safely resumed checkpoint frame %llu\n",
+                        static_cast<unsigned long long>(rewind_poll_frame));
+                    std::fflush(stdout);
+                    dream::sh4::checkpoint_return(current.ctx,current.memory,current.ctx.pc);
+                };
+                const auto input=std::find_if(rewind_inputs.begin(),rewind_inputs.end(),
+                    [&](const auto& entry){return entry.frame==frame;});
+                if(input==rewind_inputs.end()) recover();
+                for(unsigned i=0;i<port_pads.size();++i) if(port_pads[i]) port_pads[i]->state=input->pads[i];
+                if(frame<rewind_target_frame) return;
+                // Exercise recovery on the second automated rewind even if the
+                // scripted route happens to replay deterministically.
+                if(rewind_auto_test && rewind_test_started==2) {
+                    std::printf("rewind test: requesting refinement recovery\n");
+                    recover();
+                }
+                if(frame!=rewind_target_frame || std::memcmp(&current.ctx,&input->cpu,sizeof current.ctx)!=0)
+                    recover();
+                rewind_recovery.reset();
+                live->rewind_catchup=false; live->sync.target={}; ++live->timeline_generation;
+                live->discard_pictures(current.ctx.cycles);
+                rewind_recorder->restored(current.ctx.cycles);
+                while(!rewind_inputs.empty() && rewind_inputs.back().frame>=frame) rewind_inputs.pop_back();
+                if(!script_only && input_file.empty()) live->read_controls(pad_ptr->state,0);
+                std::printf("rewind: exact selected frame %llu replay verified\n",static_cast<unsigned long long>(frame));
+                std::fflush(stdout);
+                return;
+            }
+            // A card write or media/device change invalidates both timelines.
+            static auto picture_epoch=checkpoint_machine->epoch();
+            if(picture_epoch!=checkpoint_machine->epoch()) {
+                picture_epoch=checkpoint_machine->epoch(); live->discard_pictures(); rewind_inputs.clear();
+            }
+            auto requested=[&] {
+                const auto now=std::chrono::steady_clock::now();
+                constexpr std::array<unsigned,3> test_frames{6200,7400,10800};
+                if(rewind_auto_test && rewind_test_started<test_frames.size() && frame>=test_frames[rewind_test_started]) {
+                    ++rewind_test_started; rewind_test_until=now+std::chrono::seconds(1);
+                }
+                return !live->menu.is_open() && !live->overlay_open() &&
+                    (live->window.held(dream::render::vk::Control::Rewind) || now<rewind_test_until);
+            };
+            if(!live->poll_input()) throw StopRun{"the window was closed"};
+            bool held=requested();
+            if(held && !live->rewinding) {
+                rewind_recorder->begin_rewind(); live->rewinding=true; rewind_due={};
+#ifdef DREAM_WITH_AUDIO
+                sink.clear();
+#endif
+            }
+            std::optional<dream::MachineCheckpoint> selected;
+            auto picture_index=live->rewind_pictures.size();
+            while(held) {
+                const auto now=std::chrono::steady_clock::now();
+                if(picture_index && now>=rewind_due) {
+                    const auto& picture=live->rewind_pictures[picture_index-1];
+                    auto state=rewind_recorder->previous(picture.cycles+1);
+                    if(state) {
+                        --picture_index; selected=std::move(state);
+                        rewind_target_frame=picture.frame;
+                        if(!live->show_rewind_picture(picture)) throw StopRun{"the window was closed"};
+                        std::printf("rewind: preview cycles %llu\n",static_cast<unsigned long long>(picture.cycles));
+                    }
+                    rewind_due=now+std::chrono::milliseconds(33);
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(4));
+                if(!live->poll_input()) throw StopRun{"the window was closed"};
+                held=requested();
+            }
+            if(live->rewinding) {
+                live->rewinding=false;
+                live->sync.target={}; ++live->timeline_generation;
+#ifdef DREAM_WITH_AUDIO
+                sink.clear();
+#endif
+                if(selected) {
+                    checkpoint_machine->restore(*selected);
+                    rewind_recorder->restored(selected->cycles());
+                    live->discard_pictures(selected->cycles());
+                    live->reset_timeline();
+                    rewind_poll_frame=current.spg.frames();
+                    const auto input=std::find_if(rewind_inputs.begin(),rewind_inputs.end(),
+                        [&](const auto& entry){return entry.frame==rewind_poll_frame;});
+                    if(input==rewind_inputs.end()) throw std::runtime_error("rewind: missing checkpoint input");
+                    for(unsigned i=0;i<port_pads.size();++i) if(port_pads[i]) port_pads[i]->state=input->pads[i];
+                    rewind_recovery_pads=input->pads;
+                    live->rewind_catchup=rewind_exact_enabled && rewind_poll_frame<rewind_target_frame;
+                    if(live->rewind_catchup) rewind_recovery=*selected;
+                    if(!live->rewind_catchup) {
+                        const bool exact=rewind_poll_frame==rewind_target_frame &&
+                            std::memcmp(&current.ctx,&input->cpu,sizeof current.ctx)==0;
+                        while(!rewind_inputs.empty() && rewind_inputs.back().frame>=rewind_poll_frame) rewind_inputs.pop_back();
+                        if(!script_only && input_file.empty()) live->read_controls(pad_ptr->state,0);
+                        std::printf(exact?"rewind: exact selected frame %llu checkpoint verified\n":
+                            "rewind: safe checkpoint selected at frame %llu\n",static_cast<unsigned long long>(rewind_poll_frame));
+                    }
+                    std::printf("rewind: restored frame %llu, released\n",static_cast<unsigned long long>(rewind_poll_frame));
+                    std::fflush(stdout);
+                    dream::sh4::checkpoint_return(current.ctx,current.memory,current.ctx.pc);
+                }
+            }
+            RewindInputFrame input{frame,current.ctx,{}};
+            for(unsigned i=0;i<port_pads.size();++i) if(port_pads[i]) input.pads[i]=port_pads[i]->state;
+            rewind_inputs.push_back(input);
+            while(rewind_inputs.size()>1200) rewind_inputs.pop_front();
+            rewind_recorder->record(current.ctx.cycles);
+        };
+        std::printf("Experimental rewind: hold Backspace or the right stick button; 15 seconds, 256 MiB history\n");
+    }
+#endif
     const auto t0 = std::chrono::steady_clock::now();
     auto run_title = [&] {
     if (!profile_file.empty())
@@ -3121,6 +3491,10 @@ int main(int argc, char** argv) {
     } else
 #endif
         run_title();
+    if(rewind_machine_test && machine_test_phase!=3) {
+        std::fprintf(stderr,"rewind machine test did not complete\n");
+        rc=1;
+    }
     for (auto* e : dream::host::extensions()) e->on_stop(sys, stop);
     const double host_s =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();

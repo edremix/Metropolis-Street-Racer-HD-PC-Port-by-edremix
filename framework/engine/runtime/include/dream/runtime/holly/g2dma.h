@@ -34,6 +34,9 @@ public:
         return regs_[channel * 8 + offset / 4];
     }
     std::uint64_t transfers = 0, bytes = 0, refused = 0, to_aica_ram = 0;
+    using Checkpoint = std::array<std::uint32_t,0x100/4>;
+    Checkpoint checkpoint() const noexcept { return regs_; }
+    void apply_checkpoint(const Checkpoint& state) noexcept { regs_=state; }
 
 private:
     void start(unsigned channel);

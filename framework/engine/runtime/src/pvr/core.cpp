@@ -6,8 +6,87 @@
 #include <vector>
 
 #include <cstring>
+#include <stdexcept>
 
 namespace dream::pvr {
+
+Ta::Checkpoint Ta::checkpoint() const {
+    return {lists, chunks, invalid, current_list, static_cast<unsigned>(state_), pending_v64_, stream};
+}
+
+void Ta::validate_checkpoint(const Checkpoint& s) const {
+    if (s.parser_state > kMlv64H || s.current_list > 7 || s.stream.size() % 8 != 0)
+        throw std::invalid_argument("TA checkpoint parser mismatch");
+}
+
+void Ta::apply_checkpoint(Checkpoint&& s) noexcept {
+    lists=s.lists; chunks=s.chunks; invalid=s.invalid; current_list=s.current_list;
+    state_=static_cast<State>(s.parser_state); pending_v64_=s.pending_v64;
+    stream=std::move(s.stream);
+}
+
+struct Core::CheckpointData {
+    std::shared_ptr<const int> identity;
+    Ta::Checkpoint ta;
+    std::unordered_map<std::uint32_t, SavedTa> contexts;
+    std::uint32_t active_context, yuv_fill, yuv_index;
+    std::uint64_t context_clock;
+    std::array<std::uint8_t,384> yuv;
+    std::array<std::uint32_t,0x2000/4> registers;
+    std::array<std::uint32_t,8> fifo;
+    unsigned fifo_fill;
+    bool seen_ta_data;
+};
+
+Core::PreparedCheckpoint::PreparedCheckpoint(std::unique_ptr<CheckpointData> data)
+    : data_(std::move(data)) {}
+Core::PreparedCheckpoint::PreparedCheckpoint(PreparedCheckpoint&&) noexcept = default;
+Core::PreparedCheckpoint& Core::PreparedCheckpoint::operator=(PreparedCheckpoint&&) noexcept = default;
+Core::PreparedCheckpoint::~PreparedCheckpoint() = default;
+
+std::size_t Core::Checkpoint::retained_bytes() const noexcept {
+    if(!data_) return 0;
+    std::size_t bytes=sizeof(CheckpointData)+64+data_->ta.stream.capacity()*4+32;
+    bytes+=data_->contexts.bucket_count()*sizeof(void*);
+    for(const auto& item:data_->contexts)
+        bytes+=sizeof(item)+64+item.second.stream.capacity()*4;
+    return bytes;
+}
+
+Core::Checkpoint Core::checkpoint() const {
+    if (sched_.dispatching())
+        throw std::logic_error("PVR checkpoint inside device dispatch");
+    auto data=std::make_shared<CheckpointData>();
+    data->identity=checkpoint_identity_; data->ta=ta.checkpoint();
+    data->contexts=ta_contexts_; data->active_context=active_ta_context_;
+    data->context_clock=ta_context_clock_; data->yuv=yuv_mb_;
+    data->yuv_fill=yuv_fill_; data->yuv_index=yuv_index_; data->registers=regs_;
+    data->fifo=std::to_array(fifo_buf_); data->fifo_fill=fifo_fill_;
+    data->seen_ta_data=seen_ta_data_;
+    Checkpoint result; result.data_=std::move(data); return result;
+}
+
+Core::PreparedCheckpoint Core::prepare_checkpoint(const Checkpoint& state) const {
+    if (sched_.dispatching())
+        throw std::logic_error("PVR restore inside device dispatch");
+    if (!state.data_ || state.data_->identity != checkpoint_identity_)
+        throw std::invalid_argument("PVR checkpoint belongs to a different device");
+    const auto& s=*state.data_;
+    ta.validate_checkpoint(s.ta);
+    if (s.fifo_fill>=8 || s.yuv_fill>=384 || s.contexts.size()>16)
+        throw std::invalid_argument("PVR checkpoint FIFO/context mismatch");
+    return PreparedCheckpoint(std::make_unique<CheckpointData>(s));
+}
+
+void Core::apply_checkpoint(PreparedCheckpoint&& state) noexcept {
+    auto data=std::move(state.data_);
+    ta.apply_checkpoint(std::move(data->ta));
+    ta_contexts_.swap(data->contexts); active_ta_context_=data->active_context;
+    ta_context_clock_=data->context_clock; yuv_mb_=data->yuv;
+    yuv_fill_=data->yuv_fill; yuv_index_=data->yuv_index; regs_=data->registers;
+    std::copy(data->fifo.begin(),data->fifo.end(),fifo_buf_); fifo_fill_=data->fifo_fill;
+    seen_ta_data_=data->seen_ta_data;
+}
 
 // ---- Ta ----------------------------------------------------------------------------------------
 

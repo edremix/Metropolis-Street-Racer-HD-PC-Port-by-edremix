@@ -8,7 +8,7 @@ An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1
 
 ## Download and install
 
-1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.0-NO-ROM-Setup.zip**.
+1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.1.0-NO-ROM-Setup.zip**.
 2. Extract the entire ZIP, then run **Install.cmd**.
 3. Choose an installation directory and browse to your MSR PAL V1.009 CHD.
 4. Setup checks the image and copies it into the installation as **rom/MSR.chd**. Your source file is not moved or changed.
@@ -17,6 +17,10 @@ An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1
 Supported CHD SHA-256: 6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173. Other regions, revisions and differently recompressed CHDs are not accepted by this setup.
 
 Windows 10/11 x64 and Vulkan 1.1-capable graphics drivers are required. Hardware testing used an AMD Radeon RX 7900 XT.
+
+## New in 1.1.0
+
+Visible hold-to-rewind playback, HD GPU previews and a Gameplay toggle. High-resolution playback no longer copies every rewind picture to the CPU, removing the major sound/driving slowdown of early prototypes. Safe checkpoint recovery prevents the reported second-rewind abort. See [release notes](docs/RELEASE-1.1.0.md) and [rewind controls and limitations](docs/REWIND.md).
 
 ## HD edition highlights
 

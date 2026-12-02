@@ -51,6 +51,7 @@ enum class Control : unsigned {
     ToggleFps,
     Menu,
     Back,
+    Rewind,
     Count
 };
 

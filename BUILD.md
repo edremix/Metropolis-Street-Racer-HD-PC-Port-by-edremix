@@ -18,3 +18,15 @@ These are developer instructions, not a verified one-command build pipeline on e
 The release texture packs are separate from the source checkout. Their manifests, replacement PNGs and provenance accompany the no-ROM release. tools/ contains the English launcher and transparent setup script; it contains no original game executables or personal state.
 
 Only technical code/build files and license notices are included from the framework snapshot. Agent instructions, autonomous logs, internal planning documents and owner-specific workspace notes are intentionally excluded.
+
+## Rewind regression harness
+
+After building the game/framework libraries, configure tests/rewind separately.
+MSR_BUILD_DIR selects that existing Visual Studio build directory. The harness
+links its libchdr and translator libraries and compiles the current runtime sources.
+DREAM_DCDISC_FIXTURES_DIR selects synthetic disc fixtures; no game image is used by
+those component tests, and no CHD fixtures are included in this repository. The
+published runtime test source snapshot was exercised against the existing validated
+libraries/fixtures. This is not a fresh end-to-end game rebuild on another machine.
+Keep your own extracted game data, generated translation units and build outputs
+outside Git. Preserve each dependency's license notices.

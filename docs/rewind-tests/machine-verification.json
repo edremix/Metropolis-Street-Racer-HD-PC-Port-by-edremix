@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-01",
+  "result": "PASS",
+  "capture_frame": 10000,
+  "restore_from_frame": 11000,
+  "restored_frame": 10000,
+  "replay_end_frame": 11000,
+  "identical_traced_writes": 407706676,
+  "write_hash": "6d7b84693a76e0c3",
+  "full_cpu_context_equal": true,
+  "all_memory_checkpoint_fields_equal": true,
+  "headless": true,
+  "interactive_rewind": false,
+  "compressed": true,
+  "retained_bytes": 9553770
+}

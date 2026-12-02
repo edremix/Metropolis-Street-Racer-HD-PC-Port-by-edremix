@@ -13,10 +13,12 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <memory>
 
 namespace dream::aica {
 
 class Mixer {
+    struct CheckpointData;
 public:
     Mixer(std::uint8_t* regs, std::uint8_t* aram) noexcept;
     ~Mixer();
@@ -48,6 +50,19 @@ public:
     const bool* soft_clip = nullptr;
     unsigned active_channels() const noexcept;
     bool dsp_running() const noexcept { return !dsp_.stopped; }
+
+    // Opaque in-process values, never a raw dump of Channel objects. Device/table
+    // bindings are stripped during capture and re-bound to this mixer on restore.
+    class Checkpoint {
+        friend class Mixer;
+        std::shared_ptr<const CheckpointData> data_;
+    public:
+        Checkpoint() = default;
+        std::size_t retained_bytes() const noexcept;
+    };
+    Checkpoint checkpoint() const;
+    void validate_checkpoint(const Checkpoint& state) const;
+    void apply_checkpoint(const Checkpoint& state) noexcept;
 
     // ---- everything below is the ported model; public for the tests ----
     using SampleType = std::int32_t;
@@ -90,6 +105,7 @@ public:
     struct Channel;  // defined in mixer.cpp
 
 private:
+    std::shared_ptr<const int> checkpoint_identity_ = std::make_shared<const int>(0);
     std::uint8_t* regs_;
     std::uint8_t* aram_;
     Channel* chans_;  // 64, allocated by the constructor

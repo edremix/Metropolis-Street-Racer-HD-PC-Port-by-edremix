@@ -51,6 +51,15 @@ void Sink::close() {
     block_.clear();
 }
 
+void Sink::clear() {
+    block_.clear();
+    ratio = 1.0f;
+    if (stream_) {
+        SDL_ClearAudioStream(stream_);
+        SDL_SetAudioStreamFrequencyRatio(stream_, ratio);
+    }
+}
+
 unsigned Sink::queued_samples() const {
     if (!stream_)
         return 0;

@@ -1,4 +1,4 @@
-﻿param([switch]$Quick, [string]$Preset, [switch]$FullScreen, [switch]$CheckOnly, [string]$Preview, [int]$TestFrames=0, [switch]$TestUI, [switch]$PreviewCheats)
+param([switch]$Quick, [string]$Preset, [switch]$FullScreen, [switch]$CheckOnly, [string]$Preview, [int]$TestFrames=0, [switch]$TestUI, [switch]$PreviewCheats, [switch]$PreviewGameplay, [string]$DiscPath)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -8,11 +8,12 @@ $data = Join-Path $base 'data'
 [System.IO.Directory]::CreateDirectory($data) | Out-Null
 $file = Join-Path $data 'graphics.json'
 $disc = Join-Path $base 'rom\MSR.chd'
-$config = [pscustomobject]@{Profile='Custom'; Aspect='16:9'; Resolution='1920x1080'; GPU='auto'; FullScreen=$false; AF16=$false; SSAA=$false; HD=$false; MenuHD=$true; CarHD=$true; TexturePath=''; CheatCars=$false; CheatOpenAll=$false; CheatMenu=$false}
+if($DiscPath){$disc=[IO.Path]::GetFullPath($DiscPath)}
+$config = [pscustomobject]@{Profile='Custom'; Aspect='16:9'; Resolution='1920x1080'; GPU='auto'; FullScreen=$false; AF16=$false; SSAA=$false; HD=$false; MenuHD=$true; CarHD=$true; TexturePath=''; CheatCars=$false; CheatOpenAll=$false; CheatMenu=$false; Rewind=$false}
 if (Test-Path -LiteralPath $file) {
     try {
         $saved = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
-        foreach ($key in @('Profile','Aspect','Resolution','GPU','FullScreen','AF16','SSAA','HD','MenuHD','CarHD','TexturePath','CheatCars','CheatOpenAll','CheatMenu')) {
+        foreach ($key in @('Profile','Aspect','Resolution','GPU','FullScreen','AF16','SSAA','HD','MenuHD','CarHD','TexturePath','CheatCars','CheatOpenAll','CheatMenu','Rewind')) {
             if ($null -ne $saved.$key) { $config.$key = $saved.$key }
         }
     } catch { Write-Warning 'Cannot read graphics settings. Using defaults.' }
@@ -126,6 +127,14 @@ if (-not $Quick) {
         $c.Size=New-Object System.Drawing.Size(610,28);$c.Checked=[bool]$value
         $parent.Controls.Add($c);return $c
     }
+    $gameplayTab=New-Object System.Windows.Forms.TabPage; $gameplayTab.Text='Gameplay'
+    $tabs.TabPages.Add($gameplayTab)
+    $rewind=Check $gameplayTab 'Enable rewind (experimental)' 24 $config.Rewind
+    $rewindHelp=New-Object System.Windows.Forms.Label
+    $rewindHelp.Location=New-Object System.Drawing.Point(24,70)
+    $rewindHelp.Size=New-Object System.Drawing.Size(600,150)
+    $rewindHelp.Text="Hold Backspace or press and hold the right stick to rewind.`r`nRelease to continue driving.`r`n`r`nHD rewind preview (quality adapts to your graphics card).`r`nAvailable history depends on memory, up to 15 seconds.`r`nHistory resets when the game writes to the memory card."
+    $gameplayTab.Controls.Add($rewindHelp)
     $af = Check $graphicsTab '16x anisotropic filtering' 250 $config.AF16
     $ssaa = Check $graphicsTab '4x supersampling anti-aliasing (high GPU load)' 283 $config.SSAA
     $hd = Check $graphicsTab 'Enable HD world textures' 316 $config.HD
@@ -192,6 +201,7 @@ if (-not $Quick) {
     })
     if ($Preview) {
         if ($PreviewCheats) { $tabs.SelectedTab=$cheatsTab }
+        if ($PreviewGameplay) { $tabs.SelectedTab=$gameplayTab }
         $form.ShowInTaskbar = $false
         $form.Opacity = 0
         $form.Show()
@@ -238,7 +248,12 @@ if (-not $Quick) {
             $point=New-Object System.Drawing.Point([int]($c.Left+$c.Width*.5),[int]($c.Top+$c.Height*.5))
             if ($cheatsTab.GetChildAtPoint($point) -ne $c) { throw 'Cheat toggle covered by another control' }
         }
-        Write-Output 'PASS: 3 profiles + manual override; 22 mouse hit targets; graphics and cheat toggles; all format lists; 32:9 save-and-start.'
+        $tabs.SelectedTab=$gameplayTab;[System.Windows.Forms.Application]::DoEvents()
+        $point=New-Object System.Drawing.Point([int]($rewind.Left+100),[int]($rewind.Top+14))
+        if($gameplayTab.GetChildAtPoint($point) -ne $rewind){throw 'Rewind toggle covered'}
+        $rewind.Checked=$true
+        if(-not $rewind.Checked){throw 'Rewind toggle failed'}
+        Write-Output 'PASS: profiles, graphics and cheat controls, gameplay rewind toggle, all format lists and save-and-start.'
     } elseif ($form.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { $form.Dispose(); exit 0 }
     $config.Profile=[string]$qualityBox.SelectedItem
     $config.Aspect = [string]$aspectBox.SelectedItem
@@ -247,6 +262,7 @@ if (-not $Quick) {
     $config.FullScreen = $full.Checked
     $config.AF16=$af.Checked;$config.SSAA=$ssaa.Checked;$config.HD=$hd.Checked;$config.MenuHD=$menuHD.Checked;$config.CarHD=$carHD.Checked
     $config.TexturePath=$packPath.Text
+    $config.Rewind=$rewind.Checked
     $config.CheatCars=$cars.Checked;$config.CheatOpenAll=$openAll.Checked;$config.CheatMenu=$menu.Checked
     $form.Dispose()
     $temp = $file + '.tmp'
@@ -289,6 +305,7 @@ if ($config.CheatCars -or $config.CheatOpenAll -or $config.CheatMenu) {
     $gameArgs += @('--vmu',$cheatCard)
 }
 if ($config.FullScreen) { $gameArgs += '--fullscreen' }
+if ($config.Rewind) { $gameArgs += '--rewind' }
 if ($TestFrames -gt 0) {
     $gameArgs += @('--max-frames',[string]$TestFrames,'--no-audio','--unthrottled','--script-only','--set','fps=60')
 }

@@ -9,6 +9,8 @@
 #include <functional>
 #include <vector>
 #include <unordered_map>
+#include <memory>
+#include <utility>
 
 #include "dream/runtime/holly/intc.h"
 #include "dream/runtime/mem/dc_memory.h"
@@ -56,6 +58,17 @@ public:
     static bool header_is_64(std::uint32_t pcw) noexcept;
     static bool vertex_is_64(std::uint32_t pcw) noexcept;
 
+    struct Checkpoint {
+        std::array<ListStats, 5> lists{};
+        std::uint64_t chunks = 0, invalid = 0;
+        unsigned current_list = 7, parser_state = 0;
+        bool pending_v64 = false;
+        std::vector<std::uint32_t> stream;
+    };
+    Checkpoint checkpoint() const;
+    void validate_checkpoint(const Checkpoint& state) const;
+    void apply_checkpoint(Checkpoint&& state) noexcept;
+
 private:
     enum State { kNs, kPlv32, kPlv64, kMlv64, kPlhv32, kPlhv64, kPlv64H, kMlv64H };
     State state_ = kNs;
@@ -63,6 +76,7 @@ private:
 };
 
 class Core final : public mem::MmioHandler {
+    struct CheckpointData;
 public:
     static constexpr std::uint32_t kRegBase = 0x005F8000u, kRegEnd = 0x005FA000u;
     static constexpr std::uint32_t kFifoBase = 0x10000000u, kYuvBase = 0x10800000u,
@@ -81,6 +95,27 @@ public:
 
     Core(sched::Scheduler& sched, holly::Intc& holly, Spg& spg, mem::DcMemory& memory);
     void reset();
+
+    class Checkpoint {
+        friend class Core;
+        std::shared_ptr<const CheckpointData> data_;
+    public:
+        Checkpoint() = default;
+        std::size_t retained_bytes() const noexcept;
+    };
+    class PreparedCheckpoint {
+        friend class Core;
+        std::unique_ptr<CheckpointData> data_;
+        explicit PreparedCheckpoint(std::unique_ptr<CheckpointData> data);
+    public:
+        PreparedCheckpoint(PreparedCheckpoint&&) noexcept;
+        PreparedCheckpoint& operator=(PreparedCheckpoint&&) noexcept;
+        ~PreparedCheckpoint();
+    };
+    Checkpoint checkpoint() const;
+    // Copies all variable-sized lists BEFORE any machine state is changed.
+    PreparedCheckpoint prepare_checkpoint(const Checkpoint& state) const;
+    void apply_checkpoint(PreparedCheckpoint&& state) noexcept;
 
     std::uint32_t read(std::uint32_t addr, unsigned size) override;
     void write(std::uint32_t addr, std::uint32_t value, unsigned size) override;
@@ -103,6 +138,7 @@ public:
     std::uint64_t render_base_cycles = 200'000, render_cycles_per_word = 4;
 
 private:
+    std::shared_ptr<const int> checkpoint_identity_ = std::make_shared<const int>(0);
     void start_render();
     void select_ta_context(bool continuation);
     struct SavedTa {

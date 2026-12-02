@@ -74,6 +74,24 @@ public:
     std::uint32_t iml4nrm = 0, iml4ext = 0, iml4err = 0;
     std::uint32_t iml6nrm = 0, iml6ext = 0, iml6err = 0;
 
+    struct Checkpoint {
+        std::uint32_t istnrm, istext, isterr;
+        std::uint32_t iml2nrm, iml2ext, iml2err;
+        std::uint32_t iml4nrm, iml4ext, iml4err;
+        std::uint32_t iml6nrm, iml6ext, iml6err;
+    };
+    Checkpoint checkpoint() const noexcept {
+        return {istnrm, istext, isterr, iml2nrm, iml2ext, iml2err,
+                iml4nrm, iml4ext, iml4err, iml6nrm, iml6ext, iml6err};
+    }
+    // Restore the CPU INTC checkpoint too; do not generate new interrupt edges.
+    void restore_checkpoint(const Checkpoint& s) noexcept {
+        istnrm=s.istnrm; istext=s.istext; isterr=s.isterr;
+        iml2nrm=s.iml2nrm; iml2ext=s.iml2ext; iml2err=s.iml2err;
+        iml4nrm=s.iml4nrm; iml4ext=s.iml4ext; iml4err=s.iml4err;
+        iml6nrm=s.iml6nrm; iml6ext=s.iml6ext; iml6err=s.iml6err;
+    }
+
 private:
     void recompute();
     sh4::Intc& cpu_;

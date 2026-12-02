@@ -5,8 +5,85 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <stdexcept>
 
 namespace dream::maple {
+
+struct Bus::CheckpointData {
+    std::shared_ptr<const int> identity;
+    std::uint64_t topology;
+    std::array<std::array<std::uint64_t,6>,4> storage{};
+    std::array<std::array<std::array<std::uint32_t,2>,6>,4> vibration{};
+    std::array<std::uint32_t,8> registers;
+    bool trigger_pending_reset;
+    std::vector<Pending> pending;
+};
+
+Bus::PreparedCheckpoint::PreparedCheckpoint(std::unique_ptr<CheckpointData> data)
+    : data_(std::move(data)) {}
+Bus::PreparedCheckpoint::PreparedCheckpoint(PreparedCheckpoint&&) noexcept = default;
+Bus::PreparedCheckpoint& Bus::PreparedCheckpoint::operator=(PreparedCheckpoint&&) noexcept = default;
+Bus::PreparedCheckpoint::~PreparedCheckpoint() = default;
+
+std::size_t Bus::Checkpoint::retained_bytes() const noexcept {
+    if(!data_) return 0;
+    std::size_t bytes=sizeof(CheckpointData)+64+data_->pending.capacity()*sizeof(Pending)+32;
+    for(const auto& reply:data_->pending) bytes+=reply.words.capacity()*4+32;
+    return bytes;
+}
+
+std::uint64_t Bus::storage_epoch() const noexcept {
+    std::uint64_t revision=0;
+    for(unsigned port=0;port<kPorts;++port)
+        for(unsigned slot=0;slot<=kExpansionSlots;++slot)
+            if(auto* card=dynamic_cast<MemoryCard*>(device_for(port,slot?1u<<(slot-1):0x20)))
+                revision+=card->storage_revision();
+    return revision;
+}
+
+Bus::Checkpoint Bus::checkpoint() const {
+    if(sched_.dispatching()) throw std::logic_error("Maple checkpoint inside device dispatch");
+    auto data=std::make_shared<CheckpointData>();
+    data->identity=checkpoint_identity_; data->topology=topology_generation_;
+    data->registers={mdstar,mdtsel,mden,mdst,msys,mshtcl,mdapro,mmsel};
+    data->trigger_pending_reset=trigger_pending_reset_; data->pending=out_;
+    for(unsigned port=0;port<kPorts;++port) for(unsigned slot=0;slot<=kExpansionSlots;++slot) {
+        auto* device=device_for(port,slot?1u<<(slot-1):0x20);
+        if(auto* card=dynamic_cast<MemoryCard*>(device))
+            data->storage[port][slot]=card->storage_revision();
+        else if(auto* rumble=dynamic_cast<VibrationPack*>(device))
+            data->vibration[port][slot]={rumble->condition,rumble->auto_stop_ms};
+        else if(device && !dynamic_cast<Controller*>(device))
+            throw std::logic_error("Maple device has no rewind state adapter");
+    }
+    Checkpoint result; result.data_=std::move(data); return result;
+}
+
+Bus::PreparedCheckpoint Bus::prepare_checkpoint(const Checkpoint& state) const {
+    if(sched_.dispatching()) throw std::logic_error("Maple restore inside device dispatch");
+    if(!state.data_ || state.data_->identity!=checkpoint_identity_ ||
+       state.data_->topology!=topology_generation_)
+        throw std::invalid_argument("Maple checkpoint topology/device mismatch");
+    for(unsigned port=0;port<kPorts;++port) for(unsigned slot=0;slot<=kExpansionSlots;++slot)
+        if(auto* card=dynamic_cast<MemoryCard*>(device_for(port,slot?1u<<(slot-1):0x20)))
+            if(card->storage_revision()!=state.data_->storage[port][slot])
+                throw std::invalid_argument("Maple checkpoint predates a memory-card change");
+    return PreparedCheckpoint(std::make_unique<CheckpointData>(*state.data_));
+}
+
+void Bus::apply_checkpoint(PreparedCheckpoint&& state) noexcept {
+    auto data=std::move(state.data_);
+    mdstar=data->registers[0]; mdtsel=data->registers[1]; mden=data->registers[2];
+    mdst=data->registers[3]; msys=data->registers[4]; mshtcl=data->registers[5];
+    mdapro=data->registers[6]; mmsel=data->registers[7];
+    trigger_pending_reset_=data->trigger_pending_reset; out_.swap(data->pending);
+    // Keep current physical controller input and all VMU backing files/images.
+    for(unsigned port=0;port<kPorts;++port) for(unsigned slot=0;slot<=kExpansionSlots;++slot)
+        if(auto* rumble=dynamic_cast<VibrationPack*>(device_for(port,slot?1u<<(slot-1):0x20))) {
+            rumble->condition=data->vibration[port][slot][0];
+            rumble->auto_stop_ms=data->vibration[port][slot][1];
+        }
+}
 namespace {
 inline std::uint32_t bswap32(std::uint32_t v) noexcept {
     return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24);
@@ -32,6 +109,7 @@ std::uint8_t trigger_byte(float v) noexcept {
 }
 
 CardStatus MemoryCard::load(const std::string& path) {
+    ++storage_revision_;
     path_.clear();  // adopted only once the file is known to be a card
     std::error_code ec;
     if (!std::filesystem::exists(path, ec))
@@ -66,6 +144,7 @@ bool MemoryCard::save() const {
 }
 
 bool MemoryCard::save_as(const std::string& path) {
+    ++storage_revision_;
     path_ = path;
     return save();
 }
@@ -74,6 +153,7 @@ bool MemoryCard::save_as(const std::string& path) {
 // cards rather than recalled, and a blank card built from this description differs from Flycast's
 // own default image only in leftover junk that image carries.
 void MemoryCard::format() {
+    ++storage_revision_;
     std::fill(flash_.begin(), flash_.end(), std::uint8_t{0});
     std::uint8_t* root = flash_.data() + 255 * kBlockSize;
     auto put16 = [](std::uint8_t* p, std::uint16_t v) {
@@ -218,6 +298,7 @@ Reply MemoryCard::handle(std::uint8_t command, const std::uint32_t* args, std::s
             if (offset + length > kImageSize)
                 return kFileError;
             std::memcpy(flash_.data() + offset, args + 2, length);
+            ++storage_revision_;
             ++block_writes;
             if (!save())
                 return kFileError;
@@ -377,12 +458,15 @@ void Bus::reset() {
 }
 
 void Bus::attach(unsigned port, std::unique_ptr<Device> device) {
+    ++topology_generation_;
     ports_[port & 3] = std::move(device);
 }
 
 void Bus::attach_expansion(unsigned port, unsigned slot, std::unique_ptr<Device> device) {
-    if (slot < kExpansionSlots)
+    if (slot < kExpansionSlots) {
+        ++topology_generation_;
         expansion_[port & 3][slot] = std::move(device);
+    }
 }
 
 // The recipient byte names one device on the port: bit 5 is the controller itself and bits 0 to 4

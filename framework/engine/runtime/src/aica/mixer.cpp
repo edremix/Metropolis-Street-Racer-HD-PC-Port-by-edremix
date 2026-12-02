@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <stdexcept>
 
 namespace dream::aica {
 
@@ -845,6 +846,53 @@ struct Mixer::Channel {
 };
 
 // ---- Mixer -------------------------------------------------------------------------------------
+
+struct Mixer::CheckpointData {
+    std::shared_ptr<const int> identity;
+    std::array<Channel, 64> channels;
+    DspState dsp;
+};
+
+std::size_t Mixer::Checkpoint::retained_bytes() const noexcept {
+    return data_ ? sizeof(CheckpointData)+64 : 0;
+}
+
+Mixer::Checkpoint Mixer::checkpoint() const {
+    auto data = std::make_shared<CheckpointData>();
+    data->identity = checkpoint_identity_;
+    data->dsp = dsp_;
+    for (unsigned i = 0; i < 64; ++i) {
+        auto& c = data->channels[i];
+        c = chans_[i];
+        c.mixer = nullptr;
+        c.ccd = nullptr;
+        c.VolMix.DSPOut = nullptr;
+        c.lfo.plfo_scale = nullptr;
+        c.step_stream = c.step_stream_initial = nullptr;
+    }
+    Checkpoint result;
+    result.data_ = std::move(data);
+    return result;
+}
+
+void Mixer::validate_checkpoint(const Checkpoint& state) const {
+    if (!state.data_ || state.data_->identity != checkpoint_identity_)
+        throw std::invalid_argument("mixer checkpoint belongs to a different device");
+}
+
+void Mixer::apply_checkpoint(const Checkpoint& state) noexcept {
+    dsp_ = state.data_->dsp;
+    for (unsigned i = 0; i < 64; ++i) {
+        auto& c = chans_[i];
+        c = state.data_->channels[i];
+        c.mixer = this;
+        c.number = static_cast<int>(i);
+        c.ccd = reinterpret_cast<ChannelRegs*>(regs_ + i * 0x80);
+        c.VolMix.DSPOut = &dsp_.MIXS[c.ccd->ISEL];
+        c.lfo.plfo_scale = kPlfoScales[c.ccd->PLFOS];
+        c.update_stream_step();
+    }
+}
 
 Mixer::Mixer(std::uint8_t* regs, std::uint8_t* aram) noexcept
     : regs_(regs), aram_(aram), chans_(nullptr) {

@@ -23,6 +23,8 @@ TEST_CASE("emit: the entry poll records resume_pc on a resumed entry") {
     f.entry = 0x8C010000u;
     f.end = 0x8C010006u;
     const auto r = emit_unit(image, {f}, EmitOptions{});
+    CHECK(r.source.find("(!resume_pc || resume_entry_poll()) && c.cycles >= c.next_event") !=
+          std::string::npos);
     CHECK(r.source.find("c.pc = resume_pc ? resume_pc : 0x8c010000u; deliver_irq(c, m);") !=
           std::string::npos);
     CHECK(r.source.find("c.pc = 0x8c010000u; deliver_irq(c, m);") == std::string::npos);

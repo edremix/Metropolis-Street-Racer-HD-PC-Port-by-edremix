@@ -5,12 +5,54 @@
 #include <cstdlib>
 
 #include "dream/runtime/hle/bios.h"
+#include "dream/runtime/fenv.h"
 #include "dream/runtime/sh4/ops.h"
 #ifdef DREAM_DEV_INTERPRETER
 #include "dream/runtime/devinterp/interpreter.h"
 #endif
 
 namespace dream {
+
+void System::require_quiescent_checkpoint() const {
+    if (nesting != 0 || !frame_pcs.empty() || !frame_sps.empty() ||
+        advancing_for_device || sched.dispatching())
+        throw std::logic_error("core checkpoint requires a quiescent CPU boundary");
+}
+
+System::CoreCheckpoint System::checkpoint_core() const {
+    require_quiescent_checkpoint();
+    if (ctx.cycles < sched.now())
+        throw std::logic_error("CPU clock is behind the checkpoint scheduler");
+    CoreCheckpoint state;
+    state.owner = this;
+    state.cpu = ctx;
+    state.memory = memory.checkpoint();
+    state.scheduler = sched.checkpoint();
+    state.cpu_interrupts = intc.checkpoint();
+    state.timers = tmu.checkpoint();
+    state.bus_interrupts = holly.checkpoint();
+    state.video_timing = spg.checkpoint();
+    return state;
+}
+
+void System::restore_core_checkpoint(const CoreCheckpoint& state) {
+    require_quiescent_checkpoint();
+    if (state.owner != this || state.cpu.cycles < state.scheduler.now)
+        throw std::invalid_argument("core checkpoint owner or clock mismatch");
+    // All potentially failing checks precede mutation. Scheduler restore performs
+    // its allocation before changing time; all operations after it are fixed-size.
+    memory.validate_checkpoint(state.memory);
+    tmu.validate_checkpoint(state.timers);
+    spg.validate_checkpoint(state.video_timing);
+    sched.restore_checkpoint(state.scheduler);
+    memory.restore_checkpoint(state.memory);
+    tmu.apply_checkpoint(state.timers);
+    holly.restore_checkpoint(state.bus_interrupts);
+    intc.restore_checkpoint(state.cpu_interrupts);
+    spg.apply_checkpoint(state.video_timing);
+    ctx = state.cpu;
+    fenv::apply(fenv::from_fpscr(ctx.fpscr));
+}
 
 System::System() : tmu(sched, intc), holly(intc), spg(sched, holly) {
     memory.map_p4(sh4::Intc::kBase, sh4::Intc::kBase + 0x10, &intc);
@@ -133,6 +175,9 @@ void System::on_poll(sh4::Ctx& c, ::dream::Memory& m) {
         sched.advance_to(c.cycles);  // devices raise their interrupts here
     deliver_pending(c, m);
     arm_next_poll(c);
+    if (on_quiescent_poll && &c == &ctx && &m == &memory && nesting == 0 &&
+        !advancing_for_device && !sched.dispatching())
+        on_quiescent_poll(*this);
 }
 
 void System::on_trapa(sh4::Ctx& c, ::dream::Memory& m, std::uint32_t imm) {

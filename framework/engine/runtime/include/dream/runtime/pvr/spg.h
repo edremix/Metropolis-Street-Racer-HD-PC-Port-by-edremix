@@ -33,6 +33,19 @@ public:
     std::uint64_t frame_cycles() const noexcept { return line_cycles_ * lines(); }
     std::uint64_t frames() const noexcept { return frames_; }
 
+    struct Checkpoint {
+        std::uint32_t hblank_int, vblank_int, control, hblank, load, vblank, width;
+        bool vclk_full;
+        std::uint64_t line_cycles;
+        std::uint32_t scanline;
+        bool vsync, fieldnum;
+        std::uint64_t frames;
+    };
+    Checkpoint checkpoint() const noexcept;
+    void validate_checkpoint(const Checkpoint& state) const;
+    // No recalc/re-arming: restore scheduler deadlines from the same checkpoint.
+    void apply_checkpoint(const Checkpoint& state) noexcept;
+
     // Raised on the VBlank-out line after the interrupt: the Maple bus starts its
     // hardware-triggered transfer here.
     std::function<void()> on_vblank_out;

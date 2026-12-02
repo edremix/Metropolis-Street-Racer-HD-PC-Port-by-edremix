@@ -10,6 +10,38 @@
 
 namespace dream::hle {
 
+struct Bios::CheckpointData {
+    std::shared_ptr<const int> identity;
+    std::uint64_t disc_generation;
+    gdrom::Disc* disc;
+    Gd command;
+};
+
+std::size_t Bios::Checkpoint::retained_bytes() const noexcept {
+    return data_ ? sizeof(CheckpointData)+64 : 0;
+}
+
+Bios::Checkpoint Bios::checkpoint() const {
+    if(sys_.sched.dispatching())
+        throw std::logic_error("disc checkpoint inside device dispatch");
+    auto data=std::make_shared<CheckpointData>();
+    data->identity=checkpoint_identity_; data->disc_generation=disc_generation_;
+    data->disc=disc_; data->command=gd_;
+    Checkpoint result; result.data_=std::move(data); return result;
+}
+
+void Bios::validate_checkpoint(const Checkpoint& state) const {
+    if(sys_.sched.dispatching())
+        throw std::logic_error("disc restore inside device dispatch");
+    if(!state.data_ || state.data_->identity!=checkpoint_identity_ ||
+       state.data_->disc_generation!=disc_generation_ || state.data_->disc!=disc_)
+        throw std::invalid_argument("disc checkpoint media/device mismatch");
+}
+
+void Bios::apply_checkpoint(const Checkpoint& state) noexcept {
+    gd_=state.data_->command;
+}
+
 // Guest time a syscall costs. The real BIOS entry runs a few hundred instructions before it
 // answers; games calibrate their polling loops against that (Crazy Taxi retries a GD-ROM status
 // check 120 times, which at zero cost per call expires before a 4096-cycle sector read lands).

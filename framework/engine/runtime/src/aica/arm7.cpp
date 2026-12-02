@@ -1,12 +1,37 @@
 // ARM7DI glue around the VisualBoyAdvance/Flycast decode table (arm7_ops.inc). Structure and
 // register model follow Flycast's core/hw/arm7/arm7.cpp and arm_mem.cpp (GPL-2.0, ADR 1).
 #include "dream/runtime/aica/arm7.h"
+#include <algorithm>
+#include <stdexcept>
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 namespace dream::aica {
+
+Arm7::Checkpoint Arm7::checkpoint() const noexcept {
+    return {std::to_array(r_), {n_flag_, z_flag_, c_flag_, v_flag_, irq_enable_,
+            fiq_enable_, enabled_, aica_interr_, e68k_out_}, mode_, ticks_,
+            aica_reg_l_, e68k_reg_l_, e68k_reg_m_};
+}
+
+void Arm7::validate_checkpoint(const Checkpoint& s) const {
+    switch (s.mode) {
+        case 0x10: case 0x11: case 0x12: case 0x13:
+        case 0x17: case 0x1B: case 0x1F: return;
+        default: throw std::invalid_argument("ARM checkpoint processor mode mismatch");
+    }
+}
+
+void Arm7::apply_checkpoint(const Checkpoint& s) noexcept {
+    std::copy(s.registers.begin(), s.registers.end(), r_);
+    n_flag_=s.flags[0]; z_flag_=s.flags[1]; c_flag_=s.flags[2]; v_flag_=s.flags[3];
+    irq_enable_=s.flags[4]; fiq_enable_=s.flags[5]; enabled_=s.flags[6];
+    aica_interr_=s.flags[7]; e68k_out_=s.flags[8];
+    mode_=s.mode; ticks_=s.ticks;
+    aica_reg_l_=s.aica_level; e68k_reg_l_=s.latch_level; e68k_reg_m_=s.latch_mask;
+}
 
 namespace {
 using u32 = std::uint32_t;

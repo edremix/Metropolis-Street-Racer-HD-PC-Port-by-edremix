@@ -4,11 +4,32 @@
 #include "dream/runtime/system.h"
 #include <algorithm>
 #include <cstdlib>
+#include <cstdio>
 #include "msr_graphics.h"
 #include "dreamcomp/settings.h"
 
 namespace {
 bool mirror_enabled = false;
+
+// Development-only resume probe. No state is rewound or written to disk. It
+// verifies that a real MSR run can abandon its native stack at a quiet boundary
+// and re-enter the same translated CPU location before adding full snapshots.
+void install_rewind_probe(dream::System& sys, dreamcomp::Settings&) {
+    const char* enabled = std::getenv("MSR_REWIND_RESUME_PROBE");
+    if (!enabled || *enabled != '1') return;
+    std::printf("rewind probe: resume-only test, not gameplay rewind\n");
+    sys.on_quiescent_poll = [last_frame = std::uint64_t{0}](dream::System& current) mutable {
+        const auto frame = current.spg.frames();
+        if (frame == last_frame || frame == 0) return;
+        last_frame = frame;
+        if (frame == 1 || frame % 1000 == 0) {
+            std::printf("rewind probe: frame %llu, resume pc %08x, nesting %u\n",
+                static_cast<unsigned long long>(frame), current.ctx.pc, current.nesting);
+            std::fflush(stdout);
+        }
+        dream::sh4::checkpoint_return(current.ctx, current.memory, current.ctx.pc);
+    };
+}
 
 // PAL V1.009 projection locations independently verified in the owner's MSR.BIN.
 // The 16:9 reference values are also listed in Flycast core/cheats.cpp (GPL-2.0+).
@@ -55,6 +76,7 @@ const dreamcomp::PortInfo kInfo = [] {
     p.hud = msr::hud_rule();
     p.on_frame = [](dream::render::Frame& frame) { msr::preserve_mirror(frame,mirror_enabled); };
     p.on_vblank = apply_cheats;
+    p.on_start = install_rewind_probe;
     return p;
 }();
 dreamcomp::RegisterPort g_register(kInfo);

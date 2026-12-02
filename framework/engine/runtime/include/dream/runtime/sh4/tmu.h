@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <array>
 
 #include "dream/runtime/mem/dc_memory.h"
 #include "dream/runtime/sched/scheduler.h"
@@ -27,6 +28,19 @@ public:
     std::uint16_t tcr(unsigned ch) const noexcept { return tcr_[ch]; }
     std::uint32_t tcor(unsigned ch) const noexcept { return tcor_[ch]; }
     std::uint8_t tstr() const noexcept { return tstr_; }
+
+    struct Checkpoint {
+        std::array<std::uint32_t, 3> tcor, mode;
+        std::array<std::uint16_t, 3> tcr;
+        std::uint8_t tstr, tocr;
+        std::array<unsigned, 3> shift;
+        std::array<bool, 3> running;
+        std::array<std::int64_t, 3> base;
+    };
+    Checkpoint checkpoint() const noexcept;
+    void validate_checkpoint(const Checkpoint& state) const;
+    // Caller validates first and restores the scheduler/INTC alongside this.
+    void apply_checkpoint(const Checkpoint& state) noexcept;
 
 private:
     static constexpr std::uint16_t kUnf = 0x100, kUnie = 0x20;

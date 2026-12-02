@@ -4,8 +4,59 @@
 #include <cstdio>
 #include <cstring>
 #include <type_traits>
+#include <stdexcept>
 
 namespace dream::mem {
+
+DcMemory::Checkpoint DcMemory::checkpoint() const {
+    if (journaling)
+        throw std::logic_error("memory checkpoint during differential journaling");
+    Checkpoint state;
+    state.ram.assign(ram_.get(), ram_.get() + kRamSize);
+    state.vram.assign(vram_.get(), vram_.get() + kVramSize);
+    state.aram.assign(aram_.get(), aram_.get() + kAramSize);
+    state.bios.assign(bios_.get(), bios_.get() + kBiosSize);
+    state.flash.assign(flash_.get(), flash_.get() + kFlashSize);
+    state.ocram.assign(ocram_.get(), ocram_.get() + kOcramSize);
+    std::memcpy(state.store_queues.data(), sq_, sizeof sq_);
+    std::memcpy(state.qacr.data(), qacr_, sizeof qacr_);
+    std::memcpy(state.ccn.data(), ccn_, sizeof ccn_);
+    state.tra = tra;
+    state.expevt = expevt;
+    state.intevt = intevt;
+    return state;
+}
+
+void DcMemory::validate_checkpoint(const Checkpoint& state) const {
+    if (journaling)
+        throw std::logic_error("memory restore during differential journaling");
+    if (state.ram.size() != kRamSize || state.vram.size() != kVramSize ||
+        state.aram.size() != kAramSize || state.bios.size() != kBiosSize ||
+        state.flash.size() != kFlashSize || state.ocram.size() != kOcramSize)
+        throw std::invalid_argument("memory checkpoint backing size mismatch");
+}
+
+void DcMemory::restore_checkpoint(const Checkpoint& state) {
+    // Validate every region before the first write. Restore does not allocate and
+    // preserves all backing addresses, device mappings and host callbacks.
+    validate_checkpoint(state);
+    std::memcpy(ram_.get(), state.ram.data(), kRamSize);
+    std::memcpy(vram_.get(), state.vram.data(), kVramSize);
+    std::memcpy(aram_.get(), state.aram.data(), kAramSize);
+    std::memcpy(bios_.get(), state.bios.data(), kBiosSize);
+    std::memcpy(flash_.get(), state.flash.data(), kFlashSize);
+    std::memcpy(ocram_.get(), state.ocram.data(), kOcramSize);
+    std::memcpy(sq_, state.store_queues.data(), sizeof sq_);
+    std::memcpy(qacr_, state.qacr.data(), sizeof qacr_);
+    std::memcpy(ccn_, state.ccn.data(), sizeof ccn_);
+    tra = state.tra;
+    expevt = state.expevt;
+    intevt = state.intevt;
+    // Every restored texture page may differ from the GPU's current cached copy.
+    vram_dirty_.fill(~std::uint64_t{0});
+    vram_any_dirty_ = true;
+    refresh_fast_path();
+}
 
 // ---- FaultLog ----------------------------------------------------------------------------------
 

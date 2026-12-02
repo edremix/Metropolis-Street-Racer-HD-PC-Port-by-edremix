@@ -43,6 +43,8 @@ function(dream_add_libchdr)
   set(BUILD_SHARED_LIBS ON)
   set(CHDR_WANT_TESTS OFF)
   set(INSTALL_STATIC_LIBS OFF)
+  # In-memory rewind snapshots need compression as well as CHD decompression.
+  set(MINIZ_DEFLATE_APIS ON)
   add_subdirectory(third_party/libchdr)
 endfunction()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/libchdr/CMakeLists.txt")

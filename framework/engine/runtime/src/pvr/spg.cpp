@@ -1,6 +1,28 @@
 #include "dream/runtime/pvr/spg.h"
+#include <stdexcept>
 
 namespace dream::pvr {
+
+Spg::Checkpoint Spg::checkpoint() const noexcept {
+    return {spg_hblank_int, spg_vblank_int, spg_control, spg_hblank, spg_load,
+            spg_vblank, spg_width, vclk_full_, line_cycles_, scanline_, vsync_, fieldnum_, frames_};
+}
+
+void Spg::validate_checkpoint(const Checkpoint& s) const {
+    auto expected = sched::kSh4Clock * ((s.load & 0x3FFu) + 1) /
+                    (s.vclk_full ? kPixelClock : kPixelClock / 2);
+    if (s.control & 0x10u) expected /= 2;
+    if (expected == 0) expected = 1;
+    if (s.line_cycles != expected || s.scanline >= 1024)
+        throw std::invalid_argument("video timing checkpoint mismatch");
+}
+
+void Spg::apply_checkpoint(const Checkpoint& s) noexcept {
+    spg_hblank_int=s.hblank_int; spg_vblank_int=s.vblank_int; spg_control=s.control;
+    spg_hblank=s.hblank; spg_load=s.load; spg_vblank=s.vblank; spg_width=s.width;
+    vclk_full_=s.vclk_full; line_cycles_=s.line_cycles; scanline_=s.scanline;
+    vsync_=s.vsync; fieldnum_=s.fieldnum; frames_=s.frames;
+}
 
 Spg::Spg(sched::Scheduler& sched, holly::Intc& holly) : sched_(sched), holly_(holly) {
     event_ = sched_.add("spg-line", [this](std::uint64_t, std::uint64_t) { on_line(); });

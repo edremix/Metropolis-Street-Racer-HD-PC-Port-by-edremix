@@ -65,6 +65,8 @@ void flush_fn_cache() noexcept {
 
 }  // namespace
 
+void invalidate_function_cache() noexcept { flush_fn_cache(); }
+
 void register_functions(const FunctionEntry* entries, std::size_t count) noexcept {
     flush_fn_cache();
     // Keyed by physical address so every RAM alias (P0/P1/P2/P3) of an entry resolves in O(log n).
@@ -255,7 +257,20 @@ void resume_miss(Ctx& c, ::dream::Memory& m, std::uint32_t pc) {
     throw std::runtime_error("cannot resume translated code at " + hex(pc));
 }
 
-void resume_at(Ctx& c, ::dream::Memory& m, std::uint32_t pc) {
+namespace {
+thread_local bool skip_resume_entry_poll = false;
+}
+
+bool resume_entry_poll() noexcept {
+    return !std::exchange(skip_resume_entry_poll, false);
+}
+
+[[noreturn]] void checkpoint_return(Ctx& c, ::dream::Memory&, std::uint32_t pc) {
+    c.pc = pc;
+    throw CheckpointReturn{pc};
+}
+
+void resume_at(Ctx& c, ::dream::Memory& m, std::uint32_t pc, bool skip_entry_poll) {
     if (trace_nonlocal()) {
         const FunctionEntry* e = find_containing(pc, &m);
         std::fprintf(stderr, "resume: 0x%08x -> %s 0x%08x (pr 0x%08x r15 0x%08x)\n", pc,
@@ -266,11 +281,17 @@ void resume_at(Ctx& c, ::dream::Memory& m, std::uint32_t pc) {
     const std::uint32_t phys = pc & 0x1FFFFFFFu;
     if (!interpreted(phys)) {
         if (const FunctionEntry* e = find_containing(pc, &m)) {
-            if (e->address == phys) {
+            if (e->address == phys && (!skip_entry_poll || !e->resume)) {
                 e->fn(c, m);
                 return;
             }
             if (e->resume) {
+                struct PollScope {
+                    bool previous;
+                    explicit PollScope(bool skip)
+                        : previous(std::exchange(skip_resume_entry_poll, skip)) {}
+                    ~PollScope() { skip_resume_entry_poll = previous; }
+                } poll_scope(skip_entry_poll);
                 e->resume(c, m, pc);
                 return;
             }
@@ -285,6 +306,7 @@ void run_guest_impl(Ctx& c, ::dream::Memory& m, Start start) {
     const std::uint32_t stop_pr = c.pr;
     std::uint32_t pc = 0;
     bool resumed = false;
+    bool checkpoint_chain = false;
     for (;;) {
         try {
             if (!resumed) {
@@ -293,7 +315,7 @@ void run_guest_impl(Ctx& c, ::dream::Memory& m, Start start) {
             }
             // After a non-local return the host stack no longer mirrors the guest's: every return
             // comes back here and continues at PR.
-            resume_at(c, m, pc);
+            resume_at(c, m, pc, checkpoint_chain);
             if (c.pr == stop_pr)
                 return;
             if (trace_nonlocal())
@@ -302,11 +324,18 @@ void run_guest_impl(Ctx& c, ::dream::Memory& m, Start start) {
                     "run_guest: resumed code returned (pc 0x%08x), continuing at pr 0x%08x\n", c.pc,
                     c.pr);
             pc = c.pr;
+        } catch (const CheckpointReturn& n) {
+            if (n.pc == stop_pr)
+                return;
+            pc = n.pc;
+            resumed = true;
+            checkpoint_chain = true;
         } catch (const NonLocalReturn& n) {
             if (n.pc == stop_pr)
                 return;
             pc = n.pc;
             resumed = true;
+            checkpoint_chain = false;
         }
     }
 }

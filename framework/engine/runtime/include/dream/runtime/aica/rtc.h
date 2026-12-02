@@ -21,6 +21,11 @@ public:
 
     std::uint32_t seconds() const noexcept { return seconds_; }
     void tick() noexcept { ++seconds_; }
+    struct Checkpoint { std::uint32_t seconds, enable; };
+    Checkpoint checkpoint() const noexcept { return {seconds_,enable_}; }
+    void apply_checkpoint(const Checkpoint& state) noexcept {
+        seconds_=state.seconds; enable_=state.enable&1u;
+    }
 
     std::uint32_t read(std::uint32_t addr, unsigned) override {
         switch (addr & 0xFFu) {

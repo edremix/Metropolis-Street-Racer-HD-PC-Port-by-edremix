@@ -39,6 +39,15 @@ struct NonLocalReturn {
     std::uint32_t pc;
 };
 
+// A checkpoint resumes after an already completed poll, unlike a task switch.
+struct CheckpointReturn {
+    std::uint32_t pc;
+};
+[[noreturn]] void checkpoint_return(Ctx& c, ::dream::Memory& m, std::uint32_t pc);
+// Emitted resume prologues consume this once; normal calls always poll normally.
+bool resume_entry_poll() noexcept;
+void invalidate_function_cache() noexcept;
+
 // Registers a translation unit's function table; called from a static initialiser the emitter
 // generates. Tables from several units are merged.
 void register_functions(const FunctionEntry* entries, std::size_t count) noexcept;
@@ -66,7 +75,7 @@ void call_indirect(Ctx& c, ::dream::Memory& m, std::uint32_t target);
 // run_guest runs the program from `entry` until control returns to the PR it was started with,
 // re-entering translated code through resume_at after every non-local return.
 [[noreturn]] void nonlocal_return(Ctx& c, ::dream::Memory& m, std::uint32_t pc);
-void resume_at(Ctx& c, ::dream::Memory& m, std::uint32_t pc);
+void resume_at(Ctx& c, ::dream::Memory& m, std::uint32_t pc, bool skip_entry_poll = false);
 void resume_miss(Ctx& c, ::dream::Memory& m, std::uint32_t pc);
 void run_guest(Ctx& c, ::dream::Memory& m, std::uint32_t entry);
 // Same, starting from a function pointer (the test harness links many programs at one base).

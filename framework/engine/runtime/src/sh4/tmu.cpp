@@ -1,8 +1,31 @@
 #include "dream/runtime/sh4/tmu.h"
 
 #include <algorithm>
+#include <stdexcept>
 
 namespace dream::sh4 {
+
+Tmu::Checkpoint Tmu::checkpoint() const noexcept {
+    return {std::to_array(tcor_), std::to_array(tcr_mode_), std::to_array(tcr_),
+            tstr_, tocr_, std::to_array(shift_), std::to_array(running_), std::to_array(base_)};
+}
+
+void Tmu::validate_checkpoint(const Checkpoint& s) const {
+    for (unsigned i = 0; i < 3; ++i)
+        if (s.mode[i] > 7 || s.mode[i] != (s.tcr[i] & 7u) ||
+            s.shift[i] != (s.mode[i] <= 4 ? 4u + 2u * s.mode[i] : 4u))
+            throw std::invalid_argument("timer checkpoint prescaler mismatch");
+}
+
+void Tmu::apply_checkpoint(const Checkpoint& s) noexcept {
+    std::copy(s.tcor.begin(), s.tcor.end(), tcor_);
+    std::copy(s.mode.begin(), s.mode.end(), tcr_mode_);
+    std::copy(s.tcr.begin(), s.tcr.end(), tcr_);
+    std::copy(s.shift.begin(), s.shift.end(), shift_);
+    std::copy(s.running.begin(), s.running.end(), running_);
+    std::copy(s.base.begin(), s.base.end(), base_);
+    tstr_ = s.tstr; tocr_ = s.tocr;
+}
 
 Tmu::Tmu(sched::Scheduler& sched, Intc& intc) : sched_(sched), intc_(intc) {
     for (unsigned ch = 0; ch < 3; ++ch)

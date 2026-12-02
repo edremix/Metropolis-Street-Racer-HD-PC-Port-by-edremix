@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -61,6 +62,27 @@ public:
     pvr::Spg spg;
     sh4::Ctx ctx{};
 
+    // System-owned state only. The launcher must also snapshot its PVR/TA, audio,
+    // DMA, BIOS/disc, Maple and host queues before using this for gameplay rewind.
+    struct CoreCheckpoint {
+        const System* owner = nullptr;
+        sh4::Ctx cpu{};
+        mem::DcMemory::Checkpoint memory;
+        sched::Scheduler::Checkpoint scheduler;
+        sh4::Intc::Checkpoint cpu_interrupts{};
+        sh4::Tmu::Checkpoint timers{};
+        holly::Intc::Checkpoint bus_interrupts{};
+        pvr::Spg::Checkpoint video_timing{};
+    };
+    CoreCheckpoint checkpoint_core() const;
+    void restore_core_checkpoint(const CoreCheckpoint& state);
+
+    // Optional in-process checkpoint boundary. Runs after device dispatch and
+    // interrupt delivery, outside nested IRQs, on the guest thread. Restoring a
+    // CPU context must use checkpoint_return to abandon the old native call stack
+    // without introducing additional polls at the caller's return continuations.
+    std::function<void(System&)> on_quiescent_poll;
+
     // Diagnostics
     std::uint64_t interrupts_delivered = 0, traps_taken = 0;
     unsigned nesting = 0, max_nesting = 0;
@@ -79,6 +101,7 @@ public:
     std::uint64_t interpreter_runs = 0, interpreted_instructions = 0, interpreter_native_calls = 0;
 
 private:
+    void require_quiescent_checkpoint() const;
     void enter_exception(sh4::Ctx& c, ::dream::Memory& m, std::uint32_t vector_offset);
     void arm_next_poll(sh4::Ctx& c) noexcept;
 };

@@ -44,6 +44,9 @@ public:
     struct Refused {
         std::uint32_t dmaor = 0, src = 0, dst = 0, len = 0;
     } first_refused, last_refused;
+    using Checkpoint = std::array<std::uint32_t,(kEnd-kBase)/4>;
+    Checkpoint checkpoint() const noexcept { return regs_; }
+    void apply_checkpoint(const Checkpoint& state) noexcept { regs_=state; }
 
 private:
     void ch2_dma();

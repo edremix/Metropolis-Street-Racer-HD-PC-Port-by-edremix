@@ -175,19 +175,44 @@ public:
     bool formatted() const noexcept;
     const std::vector<std::uint8_t>& image() const noexcept { return flash_; }
     std::uint64_t block_reads = 0, block_writes = 0, media_info_reads = 0, screen_writes = 0;
+    std::uint64_t storage_revision() const noexcept { return storage_revision_; }
 
 private:
+    std::uint64_t storage_revision_ = 0;
     std::vector<std::uint8_t> flash_ = std::vector<std::uint8_t>(kImageSize, 0);
     std::string path_;
 };
 
 class Bus final : public mem::MmioHandler {
+    struct CheckpointData;
 public:
     static constexpr std::uint32_t kBase = 0x005F6C00u, kEnd = 0x005F6D00u;
     static constexpr unsigned kPorts = 4;
 
     Bus(sched::Scheduler& sched, holly::Intc& holly, mem::DcMemory& memory);
     void reset();
+
+    class Checkpoint {
+        friend class Bus;
+        std::shared_ptr<const CheckpointData> data_;
+    public:
+        Checkpoint() = default;
+        std::size_t retained_bytes() const noexcept;
+    };
+    class PreparedCheckpoint {
+        friend class Bus;
+        std::unique_ptr<CheckpointData> data_;
+        explicit PreparedCheckpoint(std::unique_ptr<CheckpointData> data);
+    public:
+        PreparedCheckpoint(PreparedCheckpoint&&) noexcept;
+        PreparedCheckpoint& operator=(PreparedCheckpoint&&) noexcept;
+        ~PreparedCheckpoint();
+    };
+    Checkpoint checkpoint() const;
+    PreparedCheckpoint prepare_checkpoint(const Checkpoint& state) const;
+    void apply_checkpoint(PreparedCheckpoint&& state) noexcept;
+    std::uint64_t storage_epoch() const noexcept;
+    std::uint64_t topology_epoch() const noexcept { return topology_generation_; }
     void attach(unsigned port, std::unique_ptr<Device> device);
     // Each controller port carries up to five expansion slots, addressed by one bit each, where
     // memory cards and rumble packs live. Slot 0 is where a memory card normally sits.
@@ -210,6 +235,8 @@ public:
     std::uint64_t transfers = 0, frames = 0, no_device = 0;
 
 private:
+    std::shared_ptr<const int> checkpoint_identity_ = std::make_shared<const int>(0);
+    std::uint64_t topology_generation_ = 0;
     void start_dma();
     void complete();
     struct Pending {

@@ -58,6 +58,18 @@ public:
     }
     bool arm_in_reset() const noexcept { return (regs_[kArmRst] & 1u) != 0; }
 
+    struct Checkpoint {
+        std::array<std::uint8_t, 0x8000> registers{};
+        std::array<int, 3> timer_step{}, timer_left{};
+        Arm7::Checkpoint arm{};
+        Mixer::Checkpoint mixer;
+        std::int16_t last_left = 0, last_right = 0;
+    };
+    Checkpoint checkpoint() const;
+    void validate_checkpoint(const Checkpoint& state) const;
+    // Validate all machine components first, then apply without new IRQ edges.
+    void apply_checkpoint(const Checkpoint& state) noexcept;
+
 private:
     std::array<std::uint8_t, 0x8000> regs_{};  // before arm/mixer: they are built on it
 

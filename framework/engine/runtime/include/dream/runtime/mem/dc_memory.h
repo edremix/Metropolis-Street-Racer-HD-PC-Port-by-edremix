@@ -13,6 +13,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <stdexcept>
 
 #include "dream/runtime/memory.h"
 
@@ -52,6 +53,15 @@ public:
         }
     }
     std::uint32_t& word(std::uint32_t offset) { return regs_[offset >> 2]; }
+    struct Checkpoint { std::uint32_t base; std::vector<std::uint32_t> registers; };
+    Checkpoint checkpoint() const { return {base_,regs_}; }
+    void validate_checkpoint(const Checkpoint& state) const {
+        if(state.base!=base_ || state.registers.size()!=regs_.size())
+            throw std::invalid_argument("register checkpoint layout mismatch");
+    }
+    void apply_checkpoint(const Checkpoint& state) noexcept {
+        for(std::size_t i=0;i<regs_.size();++i) regs_[i]=state.registers[i];
+    }
 
 private:
     std::uint32_t base_;
@@ -100,6 +110,19 @@ public:
     static constexpr std::uint32_t kOcramSize = 8u << 10;
 
     DcMemory();
+
+    // Only memory backing and CCN/store-queue registers. Device and CPU state
+    // must be captured separately at a quiescent runtime boundary.
+    struct Checkpoint {
+        std::vector<std::uint8_t> ram, vram, aram, bios, flash, ocram;
+        std::array<std::uint32_t, 16> store_queues{}, ccn{};
+        std::array<std::uint32_t, 2> qacr{};
+        std::uint32_t tra = 0, expevt = 0, intevt = 0;
+        friend bool operator==(const Checkpoint&,const Checkpoint&) = default;
+    };
+    Checkpoint checkpoint() const;
+    void validate_checkpoint(const Checkpoint& state) const;
+    void restore_checkpoint(const Checkpoint& state);
 
     std::uint8_t* ram() noexcept { return ram_.get(); }
     std::uint8_t* vram() noexcept { return vram_.get(); }

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <memory>
 
 #include "dream/runtime/gdrom/disc.h"
 #include "dream/runtime/hle/flash.h"
@@ -25,6 +26,7 @@ enum GdcStatus : std::int32_t {
 };
 
 class Bios {
+    struct CheckpointData;
 public:
     static constexpr std::uint32_t kVecSystem = 0x8C0000B0, kVecFont = 0x8C0000B4,
                                    kVecFlash = 0x8C0000B8, kVecGd = 0x8C0000BC,
@@ -38,7 +40,19 @@ public:
     explicit Bios(System& sys);
     ~Bios();
 
-    void attach_disc(gdrom::Disc* disc) noexcept { disc_ = disc; }
+    void attach_disc(gdrom::Disc* disc) noexcept { disc_ = disc; ++disc_generation_; }
+    std::uint64_t media_epoch() const noexcept { return disc_generation_; }
+
+    class Checkpoint {
+        friend class Bios;
+        std::shared_ptr<const CheckpointData> data_;
+    public:
+        Checkpoint() = default;
+        std::size_t retained_bytes() const noexcept;
+    };
+    Checkpoint checkpoint() const;
+    void validate_checkpoint(const Checkpoint& state) const;
+    void apply_checkpoint(const Checkpoint& state) noexcept;
     // The console's own locale, used when a flash has to be synthesised. Call before setup_boot(),
     // which installs. Defaults to English/USA/NTSC: the region belongs to the console rather than
     // the disc, but a disc is the only evidence available here of which console it was sold for,
@@ -69,6 +83,8 @@ public:
     Flash& flash() noexcept { return flash_; }
 
 private:
+    std::shared_ptr<const int> checkpoint_identity_ = std::make_shared<const int>(0);
+    std::uint64_t disc_generation_ = 0;
     Language lang_ = Language::English;
     Region region_ = Region::Usa;
     Broadcast broadcast_ = Broadcast::Ntsc;

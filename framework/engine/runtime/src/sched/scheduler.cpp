@@ -2,8 +2,33 @@
 
 #include <chrono>
 #include <utility>
+#include <stdexcept>
 
 namespace dream::sched {
+
+Scheduler::Checkpoint Scheduler::checkpoint() const {
+    if (dispatching())
+        throw std::logic_error("scheduler checkpoint inside device callback");
+    Checkpoint state;
+    state.now = now_;
+    state.deadlines = deadlines_;
+    for (const auto& event : events_) state.names.push_back(event.name);
+    return state;
+}
+
+void Scheduler::restore_checkpoint(const Checkpoint& state) {
+    if (dispatching())
+        throw std::logic_error("scheduler restore inside device callback");
+    if (state.deadlines.size() != events_.size() || state.names.size() != events_.size())
+        throw std::invalid_argument("scheduler checkpoint event count mismatch");
+    for (std::size_t i = 0; i < events_.size(); ++i)
+        if (state.names[i] != events_[i].name)
+            throw std::invalid_argument("scheduler checkpoint event identity mismatch");
+    // Allocate before changing time: allocation failure leaves the live clock intact.
+    auto deadlines = state.deadlines;
+    deadlines_.swap(deadlines);
+    now_ = state.now;
+}
 
 int Scheduler::add(std::string name, Callback cb) {
     events_.push_back(Event{std::move(name), std::move(cb), {}});

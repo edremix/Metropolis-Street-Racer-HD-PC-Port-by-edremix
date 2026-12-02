@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstdint>
+#include <array>
 #include <functional>
 
 #include "dream/runtime/mem/dc_memory.h"
@@ -44,6 +45,20 @@ public:
     // Called when a channel finishes with IE set (the SH-4 INTC's DMTE0..3 sources).
     std::function<void(unsigned ch)> on_transfer_end;
     std::uint64_t manual_transfers = 0;
+
+    struct Checkpoint {
+        std::array<std::array<std::uint32_t,4>,4> channels{};
+        std::uint32_t dmaor=0;
+    };
+    Checkpoint checkpoint() const noexcept {
+        Checkpoint s;
+        for(unsigned i=0;i<4;++i) s.channels[i]={ch_[i].sar,ch_[i].dar,ch_[i].tcr,ch_[i].chcr};
+        s.dmaor=dmaor_; return s;
+    }
+    void apply_checkpoint(const Checkpoint& s) noexcept {
+        for(unsigned i=0;i<4;++i) ch_[i]={s.channels[i][0],s.channels[i][1],s.channels[i][2],s.channels[i][3]};
+        dmaor_=s.dmaor;
+    }
 
 private:
     void manual_dma(unsigned ch);

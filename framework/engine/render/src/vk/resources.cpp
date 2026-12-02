@@ -40,9 +40,15 @@ bool HostBuffer::ensure(const Context& ctx, VkDeviceSize bytes, VkBufferUsageFla
 
     VkMemoryRequirements req{};
     vkGetBufferMemoryRequirements(device_, buffer_, &req);
-    const std::uint32_t type = find_memory_type(
-        ctx.physical_device(), req.memoryTypeBits,
-        VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+    const auto host = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+    // Readback is read repeatedly by the CPU, unlike upload/vertex buffers.
+    // Prefer cached coherent memory when the device supplies it; retain the
+    // portable coherent fallback without requiring explicit invalidations.
+    auto type = usage == VK_BUFFER_USAGE_TRANSFER_DST_BIT
+        ? find_memory_type(ctx.physical_device(),req.memoryTypeBits,host | VK_MEMORY_PROPERTY_HOST_CACHED_BIT)
+        : UINT32_MAX;
+    if(type==UINT32_MAX)
+        type=find_memory_type(ctx.physical_device(),req.memoryTypeBits,host);
     if (type == UINT32_MAX) {
         destroy();
         return false;

@@ -416,6 +416,43 @@ bool Offscreen::copy_to_host() {
     return vkWaitForFences(ctx_->device(), 1, &fence_, VK_TRUE, 1'000'000'000ull) == VK_SUCCESS;
 }
 
+void Offscreen::copy_preview(VkCommandBuffer cmd, AttachmentImage& destination, VkExtent2D size) {
+    VkImageMemoryBarrier barriers[2]{};
+    for(auto& b:barriers) {
+        b.sType=VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        b.srcQueueFamilyIndex=b.dstQueueFamilyIndex=VK_QUEUE_FAMILY_IGNORED;
+        b.subresourceRange={VK_IMAGE_ASPECT_COLOR_BIT,0,1,0,1};
+    }
+    barriers[0].image=colour_->image();
+    barriers[0].oldLayout=colour_layout_;
+    barriers[0].newLayout=VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+    barriers[0].srcAccessMask=VK_ACCESS_MEMORY_READ_BIT|VK_ACCESS_MEMORY_WRITE_BIT;
+    barriers[0].dstAccessMask=VK_ACCESS_TRANSFER_READ_BIT;
+    barriers[1].image=destination.image();
+    barriers[1].oldLayout=VK_IMAGE_LAYOUT_UNDEFINED;
+    barriers[1].newLayout=VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+    barriers[1].dstAccessMask=VK_ACCESS_TRANSFER_WRITE_BIT;
+    vkCmdPipelineBarrier(cmd,VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,VK_PIPELINE_STAGE_TRANSFER_BIT,
+        0,0,nullptr,0,nullptr,2,barriers);
+    VkImageBlit blit{};
+    blit.srcSubresource={VK_IMAGE_ASPECT_COLOR_BIT,0,0,1};
+    blit.dstSubresource=blit.srcSubresource;
+    blit.srcOffsets[1]={int(extent_.width),int(extent_.height),1};
+    blit.dstOffsets[1]={int(size.width),int(size.height),1};
+    vkCmdBlitImage(cmd,colour_->image(),VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        destination.image(),VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,1,&blit,VK_FILTER_LINEAR);
+    barriers[0].oldLayout=VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+    barriers[0].newLayout=colour_layout_;
+    barriers[0].srcAccessMask=VK_ACCESS_TRANSFER_READ_BIT;
+    barriers[0].dstAccessMask=VK_ACCESS_MEMORY_READ_BIT;
+    barriers[1].oldLayout=VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+    barriers[1].newLayout=VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    barriers[1].srcAccessMask=VK_ACCESS_TRANSFER_WRITE_BIT;
+    barriers[1].dstAccessMask=VK_ACCESS_SHADER_READ_BIT;
+    vkCmdPipelineBarrier(cmd,VK_PIPELINE_STAGE_TRANSFER_BIT,VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+        0,0,nullptr,0,nullptr,2,barriers);
+}
+
 const std::uint32_t* Offscreen::pixels() noexcept {
     if(!target_rendered_) return nullptr;
     if (!have_pixels_ && host_frame_ && wait())

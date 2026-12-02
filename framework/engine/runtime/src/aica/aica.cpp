@@ -1,8 +1,36 @@
 // AICA control half; see aica.h. Register semantics follow Flycast (aica.cpp, aica_mem.cpp,
 // aica_if.cpp; GPL-2.0, ADR 1).
 #include "dream/runtime/aica/aica.h"
+#include <stdexcept>
 
 namespace dream::aica {
+
+Aica::Checkpoint Aica::checkpoint() const {
+    if (sched_.dispatching())
+        throw std::logic_error("audio checkpoint inside device dispatch");
+    return {regs_, timer_step_, timer_left_, arm.checkpoint(), mixer.checkpoint(),
+            last_left, last_right};
+}
+
+void Aica::validate_checkpoint(const Checkpoint& s) const {
+    if (sched_.dispatching())
+        throw std::logic_error("audio restore inside device dispatch");
+    arm.validate_checkpoint(s.arm);
+    mixer.validate_checkpoint(s.mixer);
+    for (unsigned i = 0; i < 3; ++i)
+        if (s.timer_step[i] < 1 || s.timer_step[i] > 128 ||
+            s.timer_left[i] < 1 || s.timer_left[i] > s.timer_step[i])
+            throw std::invalid_argument("audio checkpoint timer phase mismatch");
+}
+
+void Aica::apply_checkpoint(const Checkpoint& s) noexcept {
+    regs_ = s.registers;
+    timer_step_ = s.timer_step;
+    timer_left_ = s.timer_left;
+    arm.apply_checkpoint(s.arm);
+    mixer.apply_checkpoint(s.mixer);
+    last_left = s.last_left; last_right = s.last_right;
+}
 
 Aica::Aica(sched::Scheduler& sched, holly::Intc& holly, mem::DcMemory& memory)
     : arm(*this),
