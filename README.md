@@ -2,6 +2,12 @@
 
 An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1.009)** - the predecessor of the Project Gotham Racing series - built as a native static recompile using dreamcomp.
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
+**RecompLauncher:** version 1.2.0 includes a portable Windows-x64 build that starts directly with your own PAL V1.009 CHD or GDI. Add its extracted folder as a local build and pick your disc in Easy Setup. Graphics settings, rewind, save backups and log/mod folder actions are integrated. See [launcher setup and portable packaging](docs/RECOMPLAUNCHER.md). The portable package omits extracted/reference texture packs; use the separate NO-ROM setup for the existing HD art packs. Catalog listing is a separate step and is not claimed by this release.
+
+**Achievements:** [offline PAL compatibility tools](docs/PAL-ACHIEVEMENTS.md) identify the original PAL disc and observe exported MSR rules without submitting unlocks. The existing RetroAchievements set currently supports USA Rev A; online PAL achievement support is not enabled. Offline tools: Powered by RetroAchievements (retroachievements.org).
+
 **No game ROM is included. You must supply the supported CHD during setup.** This repository and its public download exclude CHD/GDI/ISO images, extracted original executable BINs and personal save files. The HD art/reference texture packs are included in the release download.
 
 <a href="https://www.buymeacoffee.com/edremix" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
@@ -10,7 +16,7 @@ An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1
 
 ## Download and install
 
-1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.1.0-NO-ROM-Setup.zip**.
+1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.2.0-NO-ROM-Setup.zip**.
 2. Extract the entire ZIP, then run **Install.cmd**.
 3. Choose an installation directory and browse to your MSR PAL V1.009 CHD.
 4. Setup checks the image and copies it into the installation as **rom/MSR.chd**. Your source file is not moved or changed.
@@ -20,7 +26,13 @@ Supported CHD SHA-256: 6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a
 
 Windows 10/11 x64 and Vulkan 1.1-capable graphics drivers are required. Hardware testing used an AMD Radeon RX 7900 XT.
 
-## New in 1.1.0
+For RecompLauncher, download **MSR-HD-1.2.0-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). Keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
+
+## New in 1.2.0
+
+RecompLauncher integration, managed saves/settings/logs, direct CHD/GDI startup, and optional offline PAL achievement diagnostics. Menu and driving state comparisons are documented, but **online achievements and Recomp Achievements are not enabled**. No game achievement is certified as PAL-compatible yet. See [release notes](docs/RELEASE-1.2.0.md).
+
+## Rewind introduced in 1.1.0
 
 Visible hold-to-rewind playback, HD GPU previews and a Gameplay toggle. High-resolution playback no longer copies every rewind picture to the CPU, removing the major sound/driving slowdown of early prototypes. Safe checkpoint recovery prevents the reported second-rewind abort. See [release notes](docs/RELEASE-1.1.0.md) and [rewind controls and limitations](docs/REWIND.md).
 

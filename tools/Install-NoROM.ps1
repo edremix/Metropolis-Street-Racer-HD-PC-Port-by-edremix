@@ -12,7 +12,7 @@ if (-not $Unattended) {
  $setupIcon=Join-Path $Payload 'assets\msr-hd.ico';if(Test-Path -LiteralPath $setupIcon){$form.Icon=New-Object System.Drawing.Icon($setupIcon)}
  $form.ClientSize=New-Object System.Drawing.Size(700,285);$form.StartPosition='CenterScreen';$form.FormBorderStyle='FixedDialog';$form.MaximizeBox=$false
  $form.Font=New-Object System.Drawing.Font('Segoe UI',10)
- $intro=New-Object System.Windows.Forms.Label;$intro.Text='Release 1.1.0 - No-ROM installation. Select the installation folder and your supported PAL V1.009 CHD.';$intro.SetBounds(18,16,660,50);$form.Controls.Add($intro)
+ $intro=New-Object System.Windows.Forms.Label;$intro.Text='Release 1.2.0 - No-ROM installation. Select the installation folder and your supported PAL V1.009 CHD.';$intro.SetBounds(18,16,660,50);$form.Controls.Add($intro)
  $l=New-Object System.Windows.Forms.Label;$l.Text='Installation folder';$l.SetBounds(18,75,150,25);$form.Controls.Add($l)
  $destBox=New-Object System.Windows.Forms.TextBox;$destBox.Text=$Destination;$destBox.SetBounds(18,103,540,28);$form.Controls.Add($destBox)
  $browse=New-Object System.Windows.Forms.Button;$browse.Text='Browse...';$browse.SetBounds(570,101,110,30);$form.Controls.Add($browse)

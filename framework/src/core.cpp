@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <memory>
@@ -49,6 +50,9 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <io.h>
+#else
+#include <unistd.h>
 #endif
 
 namespace dreamcomp {
@@ -228,6 +232,44 @@ public:
     void adjust_args(std::vector<std::string>& args) override {
         const bool bare = args.size() == 1;
         const std::string id = g_port && g_port->id ? g_port->id : "dreamcomp";
+        // The launcher opts in with one root for settings, cards, bindings, cache and logs.
+        // Explicit command-line paths still win. Standalone launches keep their old paths.
+        const char* managed_data = std::getenv("RECOMPLAUNCHER_DATA");
+        const bool managed = managed_data && *managed_data;
+        if (managed) {
+            const auto root = default_config_dir(id);
+            const auto logs = root / "logs";
+            std::error_code ec;
+            std::filesystem::create_directories(logs, ec);
+            if (ec) {
+                std::fprintf(stderr, "Cannot create RecompLauncher data folder: %s\n", ec.message().c_str());
+                std::exit(2);
+            }
+            std::filesystem::create_directories(root / "mods", ec);
+            // Three runs, including the current one. Keep stdout and stderr together so
+            // the launcher's crash report includes the diagnostic immediately before exit.
+            std::filesystem::remove(logs / "run-2.log", ec);
+            std::filesystem::rename(logs / "run-1.log", logs / "run-2.log", ec);
+            ec.clear();
+            std::filesystem::rename(logs / "run.log", logs / "run-1.log", ec);
+#ifdef _WIN32
+            _putenv_s("DREAM_CRASH_DIR", logs.string().c_str());
+            FILE* redirected = nullptr;
+            _wfreopen_s(&redirected, (logs / "run.log").c_str(), L"w", stdout);
+            if (!redirected || _dup2(_fileno(stdout), _fileno(stderr)) != 0)
+                std::exit(2);
+#else
+            setenv("DREAM_CRASH_DIR", logs.string().c_str(), 1);
+            if (!std::freopen((logs / "run.log").c_str(), "w", stdout) ||
+                dup2(fileno(stdout), fileno(stderr)) < 0)
+                std::exit(2);
+#endif
+            std::setvbuf(stdout, nullptr, _IONBF, 0);
+            if (!has_flag(args, "--bindings")) {
+                args.push_back("--bindings");
+                args.push_back((root / "bindings.ini").string());
+            }
+        }
         // Launcher flags are dreamcomp's alone: take them out before the engine parses.
         const bool want_launcher = has_flag(args, "--launcher");
         const char* env_nl = std::getenv("DREAMCOMP_NO_LAUNCHER");
@@ -248,12 +290,16 @@ public:
         const bool play = bare || want_launcher;
 
         std::filesystem::path file = flag_value(args, "--settings");
-        if (file.empty())
+        if (file.empty() && !managed)
             if (const char* env = std::getenv("DREAMCOMP_SETTINGS"))
                 file = env;
         if (file.empty())
             file = default_config_dir(id) / "settings.ini";
         g_settings.load(file);
+        if (managed) {
+            if (const char* mode = std::getenv("RECOMPLAUNCHER_MODE"))
+                g_settings.set("fullscreen", std::strcmp(mode, "bigpicture") == 0 ? "true" : "false");
+        }
 
         if (!has_flag(args, "--config")) {
             // A packaged port keeps its config next to the executable; a build tree one level up.

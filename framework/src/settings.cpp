@@ -20,6 +20,9 @@ std::string trim(const std::string& s) {
 }  // namespace
 
 std::filesystem::path default_config_dir(const std::string& port_id) {
+    // Opt-in launcher data root. No migration: the launcher owns save restoration.
+    if (const char* data = std::getenv("RECOMPLAUNCHER_DATA"); data && *data)
+        return std::filesystem::absolute(data);
     std::filesystem::path base;
 #if defined(_WIN32)
     if (const char* appdata = std::getenv("APPDATA"))

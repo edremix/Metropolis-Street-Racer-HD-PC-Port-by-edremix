@@ -1,0 +1,334 @@
+{
+  "game_id": 343,
+  "game_rules": 76,
+  "total_points": 662,
+  "service_notice_records": 1,
+  "distinct_parser_direct_addresses": 320,
+  "rules_with_indirect_addressing": 38,
+  "rules_with_delta_or_prior_reads": 76,
+  "pal_frames_evaluated": 7653,
+  "invalid_reads": 0,
+  "game_conditions_observed": 0,
+  "requirements_gameplay_verified": 0,
+  "pal_compatibility_verified": null,
+  "online_unlocks_submitted": 0,
+  "universal_address_relocation_applied": false,
+  "controlled_profile_layout": {
+    "purpose": "Offline regional profile layout comparison only; not achievement validation",
+    "runs": [
+      {
+        "fixture": "baseline",
+        "synthetic_layout_fixture": false,
+        "guest_frames": 5500,
+        "profile_bytes": 33796,
+        "equal_bytes": 33792,
+        "nonzero_payload_bytes": 5907,
+        "matching_nonzero_bytes": 5907,
+        "fields": [
+          {
+            "name": "chapters",
+            "payload_offset": "0xa0",
+            "us_offset": "0x1860e4",
+            "pal_candidate_offset": "0x181ca4",
+            "saved_value": 0,
+            "pal_value": 0,
+            "us_value": 0
+          },
+          {
+            "name": "slot1_occupied",
+            "payload_offset": "0x3f0",
+            "us_offset": "0x186434",
+            "pal_candidate_offset": "0x181ff4",
+            "saved_value": 0,
+            "pal_value": 0,
+            "us_value": 0
+          },
+          {
+            "name": "slot1_car",
+            "payload_offset": "0x3f4",
+            "us_offset": "0x186438",
+            "pal_candidate_offset": "0x181ff8",
+            "saved_value": 0,
+            "pal_value": 0,
+            "us_value": 0
+          }
+        ]
+      },
+      {
+        "fixture": "advanced",
+        "synthetic_layout_fixture": true,
+        "guest_frames": 5500,
+        "profile_bytes": 33796,
+        "equal_bytes": 33242,
+        "nonzero_payload_bytes": 6759,
+        "matching_nonzero_bytes": 6208,
+        "fields": [
+          {
+            "name": "chapters",
+            "payload_offset": "0xa0",
+            "us_offset": "0x1860e4",
+            "pal_candidate_offset": "0x181ca4",
+            "saved_value": 23,
+            "pal_value": 23,
+            "us_value": 0
+          },
+          {
+            "name": "slot1_occupied",
+            "payload_offset": "0x3f0",
+            "us_offset": "0x186434",
+            "pal_candidate_offset": "0x181ff4",
+            "saved_value": 1,
+            "pal_value": 1,
+            "us_value": 0
+          },
+          {
+            "name": "slot1_car",
+            "payload_offset": "0x3f4",
+            "us_offset": "0x186438",
+            "pal_candidate_offset": "0x181ff8",
+            "saved_value": 0,
+            "pal_value": 0,
+            "us_value": 0
+          }
+        ]
+      }
+    ]
+  },
+  "controlled_menu_flow": {
+    "address_order": {
+      "pal": [
+        "0x537C4C",
+        "0x537C70",
+        "0x537C72"
+      ],
+      "us": [
+        "0x53C08C",
+        "0x53C0B0",
+        "0x53C0B2"
+      ],
+      "width_bits": 16
+    },
+    "observations": [
+      {
+        "fixture": "modified_layout_only",
+        "screen": "Game Mode Select",
+        "presented_frame": 3350,
+        "guest_frame": 3382,
+        "state_since_guest_frame": 3145,
+        "pal_u16_values": [
+          2,
+          9,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "modified_layout_only",
+        "screen": "Single Player Game / load selection",
+        "presented_frame": 4400,
+        "guest_frame": 4432,
+        "state_since_guest_frame": 3567,
+        "pal_u16_values": [
+          11,
+          23,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "modified_layout_only",
+        "screen": "Home",
+        "presented_frame": 4900,
+        "guest_frame": 4932,
+        "state_since_guest_frame": 4731,
+        "pal_u16_values": [
+          7,
+          20,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "modified_layout_only",
+        "screen": "Your Garage",
+        "presented_frame": 7500,
+        "guest_frame": 7532,
+        "state_since_guest_frame": 6345,
+        "pal_u16_values": [
+          6,
+          21,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "modified_layout_only",
+        "screen": "Your Garage",
+        "presented_frame": 5400,
+        "guest_frame": 5432,
+        "state_since_guest_frame": 5245,
+        "pal_u16_values": [
+          6,
+          21,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "modified_layout_only",
+        "screen": "Drive Car?",
+        "presented_frame": 5800,
+        "guest_frame": 5832,
+        "state_since_guest_frame": 5545,
+        "pal_u16_values": [
+          3,
+          12,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "baseline",
+        "screen": "Game Mode Select",
+        "presented_frame": 3350,
+        "guest_frame": 3382,
+        "state_since_guest_frame": 3145,
+        "pal_u16_values": [
+          2,
+          9,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "baseline",
+        "screen": "Single Player Game / load selection",
+        "presented_frame": 4400,
+        "guest_frame": 4432,
+        "state_since_guest_frame": 3567,
+        "pal_u16_values": [
+          11,
+          23,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "baseline",
+        "screen": "Home",
+        "presented_frame": 4900,
+        "guest_frame": 4932,
+        "state_since_guest_frame": 4731,
+        "pal_u16_values": [
+          7,
+          20,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "baseline",
+        "screen": "Car challenge introduction",
+        "presented_frame": 7500,
+        "guest_frame": 7532,
+        "state_since_guest_frame": 7345,
+        "pal_u16_values": [
+          1,
+          6,
+          100
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "baseline",
+        "screen": "Driving / car challenge",
+        "presented_frame": 10500,
+        "guest_frame": 10532,
+        "state_since_guest_frame": 7847,
+        "pal_u16_values": [
+          0,
+          0,
+          10
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "fixture": "baseline",
+        "screen": "Driving / car challenge",
+        "presented_frame": 12000,
+        "guest_frame": 12032,
+        "state_since_guest_frame": 7847,
+        "pal_u16_values": [
+          0,
+          0,
+          10
+        ],
+        "us_u16_values": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "indirect_access": {
+      "rules": 38,
+      "add_address_operations": 44,
+      "all_sources_are_scaled_garage_selection": true,
+      "us_index_ram_offset": "0x186424",
+      "stride_bytes": 64,
+      "positive_nonzero_pal_index_verified": false
+    },
+    "requirements_gameplay_verified": 0
+  },
+  "address_range_inventory": {
+    "us_profile_payload_start": "0x186044",
+    "profile_payload_bytes": 33796,
+    "direct_addresses_inside_span": 296,
+    "direct_addresses_outside_span": 24,
+    "range_membership_is_not_semantic_validation": true
+  }
+}

@@ -2,6 +2,8 @@
 
 | Component | Where | Licence | Notes |
 |---|---|---|---|
+| RecompAchievements SDK | `port/third_party/recomp-achievements` | Recomp Achievements License 1.0; GPL game provision | Pinned commit and permitted game usage in its `PROVENANCE.md`; offline PAL compatibility tools only at present |
+| rcheevos / cJSON | vendored within the above SDK | MIT | Disc fingerprinting and original-rule evaluation / JSON; both licence files retained |
 | dream-recomp | `engine/` | GPL-2.0 | phobos665; vendored subtree, changes listed in `docs/engine-changes.md` |
 | Flycast (portions, via dream-recomp) | `engine/runtime/src/aica/` and others | GPL-2.0 | flyinghead and contributors; see the engine's ADR 1 |
 | libchdr | `engine/third_party/libchdr` (submodule) | BSD-3-Clause | rtissera |

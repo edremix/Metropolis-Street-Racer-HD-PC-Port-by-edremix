@@ -1110,15 +1110,27 @@ struct Live {
         dream::render::draw_text(px, w, w, h, margin, margin, line, style);
     }
 
+    std::string capture_name(const char* leaf) const {
+        if (const char* data = std::getenv("RECOMPLAUNCHER_DATA"); data && *data) {
+            const auto dir = std::filesystem::absolute(data) / "captures";
+            std::error_code ec;
+            std::filesystem::create_directories(dir, ec);
+            return (dir / leaf).string();
+        }
+        return leaf;
+    }
+
     void screenshot() {
-        char name[64];
-        std::snprintf(name, sizeof name, "screenshot-%03u.ppm", screenshots++);
+        char leaf[64];
+        std::snprintf(leaf, sizeof leaf, "screenshot-%03u.ppm", screenshots++);
+        std::string name = capture_name(leaf);
         screenshot_to(name);
         // DREAM_SHOT_INTERP=1 (dreamcomp): also the interpolated frame drawn before this one.
         if (interpolate && interp_rendered && std::getenv("DREAM_SHOT_INTERP")) {
             if (const std::uint32_t* src = interp_off.pixels()) {
-                std::snprintf(name, sizeof name, "screenshot-%03u-interp.ppm", screenshots - 1);
-                if (FILE* f = std::fopen(name, "wb")) {
+                std::snprintf(leaf, sizeof leaf, "screenshot-%03u-interp.ppm", screenshots - 1);
+                name = capture_name(leaf);
+                if (FILE* f = std::fopen(name.c_str(), "wb")) {
                     std::fprintf(f, "P6\n%u %u\n255\n", interp_off.width(), interp_off.height());
                     const std::size_t n =
                         static_cast<std::size_t>(interp_off.width()) * interp_off.height();
@@ -1132,7 +1144,7 @@ struct Live {
                 }
             }
         }
-        std::printf("wrote %s: presented frame %llu, guest frame %llu\n", name,
+        std::printf("wrote %s: presented frame %llu, guest frame %llu\n", name.c_str(),
                     static_cast<unsigned long long>(presented),
                     static_cast<unsigned long long>(guest_frame));
     }
@@ -1178,8 +1190,9 @@ struct Live {
     // rendered again offline with dream_render_view; a report without one is a description of a
     // picture nobody else can see.
     void capture() {
-        char stem[64];
-        std::snprintf(stem, sizeof stem, "capture-%03u", captures++);
+        char leaf[64];
+        std::snprintf(leaf, sizeof leaf, "capture-%03u", captures++);
+        const std::string stem = capture_name(leaf);
         screenshot_to(std::string(stem) + ".ppm");
         if (!last_stream.empty()) {
             if (FILE* f = std::fopen((std::string(stem) + ".ta").c_str(), "wb")) {
@@ -1211,7 +1224,7 @@ struct Live {
             std::fprintf(f, "parameter words: %zu\n", last_stream.size());
             std::fclose(f);
         }
-        std::printf("captured %s.{ppm,ta,vram,vram.regs,txt} at guest frame %llu\n", stem,
+        std::printf("captured %s.{ppm,ta,vram,vram.regs,txt} at guest frame %llu\n", stem.c_str(),
                     static_cast<unsigned long long>(guest_frame));
     }
 
@@ -3853,15 +3866,16 @@ LONG WINAPI on_crash(EXCEPTION_POINTERS* ep) {
         std::fprintf(stderr, "  host frame %u: %s + 0x%llx\n", i, frame_name,
                      static_cast<unsigned long long>(frame_offset));
     }
-#ifdef DREAM_WITH_RENDERER
-    std::string dir = dream::render::vk::default_bindings_path();
-#else
     std::string dir;
-#endif
-    const auto slash = dir.find_last_of("/\\");
-    dir = slash == std::string::npos ? std::string() : dir.substr(0, slash + 1);
     if (const char* crash_dir = std::getenv("DREAM_CRASH_DIR"))
         dir = std::string(crash_dir) + "/";
+    else {
+#ifdef DREAM_WITH_RENDERER
+        dir = dream::render::vk::default_bindings_path();
+#endif
+        const auto slash = dir.find_last_of("/\\");
+        dir = slash == std::string::npos ? std::string() : dir.substr(0, slash + 1);
+    }
     char name[64];
     std::snprintf(name, sizeof name, "crash-%llu.dmp",
                   static_cast<unsigned long long>(std::time(nullptr)));

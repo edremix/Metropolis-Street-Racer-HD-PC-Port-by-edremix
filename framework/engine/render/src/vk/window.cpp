@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <filesystem>
 #include <mutex>
 
 #include <SDL3/SDL.h>
@@ -962,6 +964,10 @@ void Window::destroy() {
 // SDL layer rather than beside the binding model: the model stays free of SDL so it can be tested
 // on a runner with no window.
 std::string default_bindings_path() {
+    // The pipeline cache also derives its directory from this path. Keep both
+    // under the launcher's root instead of creating SDL's per-user directory.
+    if (const char* data = std::getenv("RECOMPLAUNCHER_DATA"); data && *data)
+        return (std::filesystem::absolute(data) / "bindings.ini").string();
     char* dir = SDL_GetPrefPath("dream-recomp", "dream-recomp");
     if (!dir)
         return {};

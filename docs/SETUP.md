@@ -1,4 +1,4 @@
-# MSR HD 1.1.0 — Setup and rewind
+# MSR HD 1.2.0 — Setup and rewind
 
 MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix
 

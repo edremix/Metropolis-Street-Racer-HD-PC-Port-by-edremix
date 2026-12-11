@@ -28,3 +28,8 @@ __pycache__/
 *.pyc
 .env
 .env.*
+# Local achievement exports, never accounts or downloaded set data in Git
+tools/private/
+retroachievements.json
+*-rules.json
+achievement-compatibility.json

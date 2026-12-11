@@ -265,6 +265,9 @@ if (-not $Quick) {
     $config.Rewind=$rewind.Checked
     $config.CheatCars=$cars.Checked;$config.CheatOpenAll=$openAll.Checked;$config.CheatMenu=$menu.Checked
     $form.Dispose()
+    # The nonmodal smoke-test form installs a context without a message loop.
+    # Drop it after disposal so asynchronous native log copies can complete.
+    if ($TestUI) { [Threading.SynchronizationContext]::SetSynchronizationContext($null) }
     $temp = $file + '.tmp'
     $config | ConvertTo-Json | Set-Content -LiteralPath $temp -Encoding UTF8
     Move-Item -LiteralPath $temp -Destination $file -Force
@@ -316,10 +319,20 @@ function Quote-Argument([string]$value) {
     return '"' + $quoted + '"'
 }
 $argumentLine = ($gameArgs | ForEach-Object { Quote-Argument ([string]$_) }) -join ' '
-$process = Start-Process -FilePath $exe -ArgumentList $argumentLine -WorkingDirectory $base `
-    -NoNewWindow -RedirectStandardOutput (Join-Path $data 'last-run.log') `
-    -RedirectStandardError (Join-Path $data 'last-run-errors.log') -Wait -PassThru
-$result = $process.ExitCode
+$launch = New-Object System.Diagnostics.ProcessStartInfo
+$launch.FileName=$exe; $launch.Arguments=$argumentLine; $launch.WorkingDirectory=$base
+$launch.UseShellExecute=$false; $launch.CreateNoWindow=$true
+$launch.RedirectStandardOutput=$true; $launch.RedirectStandardError=$true
+$outLog=[IO.File]::Open((Join-Path $data 'last-run.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::Read)
+$errLog=[IO.File]::Open((Join-Path $data 'last-run-errors.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::Read)
+try {
+    $process=[Diagnostics.Process]::Start($launch)
+    $stdoutCopy=$process.StandardOutput.BaseStream.CopyToAsync($outLog)
+    $stderrCopy=$process.StandardError.BaseStream.CopyToAsync($errLog)
+    $process.WaitForExit()
+    $null=$stdoutCopy.GetAwaiter().GetResult(); $null=$stderrCopy.GetAwaiter().GetResult()
+    $result=$process.ExitCode
+} finally { $outLog.Dispose(); $errLog.Dispose() }
 if ($result -ne 0) {
     [void][System.Windows.Forms.MessageBox]::Show('Game launch failed. See data\last-run.log and last-run-errors.log. If needed, select Automatic in the graphics launcher.','MSR')
 }

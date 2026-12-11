@@ -1,0 +1,95 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix",
+  "repo": "edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "MSR Europe PAL V1.009 (.chd or .gdi)",
+      "help": "Use your own MK-5102250 disc backup. For GDI, keep the track files beside the .gdi sheet. The game checks the boot executable before running.",
+      "formats": [{ "type": "file", "extensions": ["chd", "gdi"] }]
+    }
+  ],
+  "start": {
+    "program": ["msr-recomp.exe"],
+    "args": ["--config", "{install}/game/msr.toml", "--disc", "{input:game}", "--window", "--no-launcher", "--set", "fps=60", "--set", "hud_layout=center", "--fit", "letterbox", "--mod", "{data}/mods"]
+  },
+  "config": [{ "id": "main", "format": "ini", "file": [{ "path": "{data}/settings.ini" }] }],
+  "settings": [
+    {
+      "id": "resolution", "label": "Resolution", "group": "Graphics", "in": "args",
+      "help": "Pixel size also selects the matching aspect ratio. Higher resolutions need more GPU power.",
+      "choices": [
+        { "label": "Game's option", "args": [] },
+        { "label": "640x480 (4:3)", "args": ["--resolution", "640x480"] },
+        { "label": "1280x720 (16:9)", "args": ["--resolution", "1280x720"] },
+        { "label": "1920x1080 (16:9)", "args": ["--resolution", "1920x1080"] },
+        { "label": "2560x1440 (16:9)", "args": ["--resolution", "2560x1440"] },
+        { "label": "3840x2160 (16:9)", "args": ["--resolution", "3840x2160"] },
+        { "label": "3440x1440 (21:9)", "args": ["--resolution", "3440x1440"] },
+        { "label": "3840x1080 (32:9)", "args": ["--resolution", "3840x1080"] },
+        { "label": "5120x1440 (32:9)", "args": ["--resolution", "5120x1440"] }
+      ]
+    },
+    {
+      "id": "window", "label": "Window mode", "group": "Graphics", "in": "args",
+      "help": "Automatic follows RecompLauncher's desktop or Big Picture mode.",
+      "choices": [
+        { "label": "Automatic", "args": [] },
+        { "label": "Windowed", "args": ["--set", "fullscreen=false"] },
+        { "label": "Fullscreen", "args": ["--fullscreen"] }
+      ]
+    },
+    {
+      "id": "filtering", "label": "Anisotropic filtering", "group": "Graphics", "in": "args",
+      "help": "Sharpens road and other surfaces viewed at an angle.",
+      "choices": [
+        { "label": "Off", "args": ["--anisotropy", "1"] },
+        { "label": "16x", "args": ["--anisotropy", "16"] }
+      ]
+    },
+    {
+      "id": "ssaa", "label": "Supersampling", "group": "Graphics", "in": "args",
+      "help": "4x renders twice as wide and twice as high. It can substantially reduce performance.",
+      "choices": [
+        { "label": "Off", "args": ["--supersample", "1"] },
+        { "label": "4x", "args": ["--supersample", "2"] }
+      ]
+    },
+    {
+      "id": "rewind", "label": "Rewind", "group": "Gameplay", "in": "args",
+      "help": "Hold Backspace or the right stick button to rewind. Release to resume. Uses extra memory.",
+      "choices": [
+        { "label": "Off", "args": [] },
+        { "label": "On", "args": ["--rewind"] }
+      ]
+    },
+    {
+      "id": "volume", "label": "Volume", "group": "Audio and controls", "in": "main",
+      "defaults": { "volume": "100" },
+      "slider": { "key": "volume", "min": 0, "max": 100, "step": 5, "format": "%d" }
+    },
+    {
+      "id": "rumble", "label": "Controller vibration", "group": "Audio and controls", "in": "main",
+      "defaults": { "rumble": "100" },
+      "slider": { "key": "rumble", "min": 0, "max": 100, "step": 5, "format": "%d" }
+    }
+  ],
+  "saves": ["{data}/vmu_a1.bin", "{data}/settings.ini", "{data}/bindings.ini", "{data}/hud_overrides.ini"],
+  "folders": {
+    "logs": [{ "path": "{data}/logs" }],
+    "mods": [{ "path": "{data}/mods" }]
+  },
+  "actions": [
+    { "id": "logs", "label": "Open Logs Folder", "open": "logs" },
+    { "id": "mods", "label": "Open Mods Folder", "open": "mods" }
+  ],
+  "exit_codes": {
+    "0": "ok",
+    "1": "MSR stopped unexpectedly. Check the latest log and verify that your disc is Europe PAL V1.009.",
+    "2": "MSR could not initialize. Check the disc path, Vulkan driver, and write access to the launcher data folder. See the latest log.",
+    "3": "This disc contains a different game revision. Use Metropolis Street Racer Europe PAL V1.009 (MK-5102250)."
+  },
+  "system": { "windows": { "version": "10", "graphics": { "vulkan": "1.1" } } }
+}

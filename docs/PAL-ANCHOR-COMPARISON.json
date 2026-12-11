@@ -1,0 +1,37 @@
+{
+  "game_id": 343,
+  "edition": "Europe PAL V1.009",
+  "pal_retroachievements_md5": "4c91d52e40c5eb0aab5897e2c392eac2",
+  "original_main_module_sha1": "f2719ea2a53f72720225e7ddd5b4bf35d83e232a",
+  "public_code_note_count": 133,
+  "named_pal_registrations": 52,
+  "anchors": [
+    {
+      "name": "AutoCheat",
+      "us_ram_offset": "0x1AC1F4",
+      "pal_ram_offset": "0x1A7DB4",
+      "pal_registration_instruction": "0x0C018314",
+      "observed_difference": "0x4440",
+      "status": "Named variable correspondence only; not an achievement-rule certification"
+    },
+    {
+      "name": "CarCheat",
+      "us_ram_offset": "0x1AC1F8",
+      "pal_ram_offset": "0x1A7DB8",
+      "pal_registration_instruction": "0x0C018326",
+      "observed_difference": "0x4440",
+      "status": "Named variable correspondence only; not an achievement-rule certification"
+    },
+    {
+      "name": "ForceTimeOfDay",
+      "us_ram_offset": "0x1AC1FC",
+      "pal_ram_offset": "0x1A7DBC",
+      "pal_registration_instruction": "0x0C0182F0",
+      "observed_difference": "0x4440",
+      "status": "Named variable correspondence only; not an achievement-rule certification"
+    }
+  ],
+  "universal_relocation_applied": false,
+  "original_achievement_rules_examined": 0,
+  "pal_set_compatibility_verified": null
+}
