@@ -40,10 +40,11 @@ try {
   $relative=$f.FullName.Substring($source.Length+1);$to=Join-Path $target $relative
   if($relative.StartsWith('data\') -and (Test-Path -LiteralPath $to)){continue}
   [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($to))|Out-Null
-  Copy-Item -LiteralPath $f.FullName -Destination $to -Force
+  [System.IO.File]::Copy($f.FullName,$to,$true)
  }
  $romDest=Join-Path $target 'rom\MSR.chd';[System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($romDest))|Out-Null
- if([System.IO.Path]::GetFullPath($RomFile) -ne $romDest){Copy-Item -LiteralPath $RomFile -Destination $romDest -Force}
+ $hasValidInstalledRom=(Test-Path -LiteralPath $romDest) -and ((Get-FileHash -LiteralPath $romDest -Algorithm SHA256).Hash.ToLowerInvariant() -eq $ExpectedRom)
+ if(-not $hasValidInstalledRom -and [System.IO.Path]::GetFullPath($RomFile) -ne $romDest){[System.IO.File]::Copy($RomFile,$romDest,$true)}
  if((Get-FileHash -LiteralPath $romDest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedRom){throw 'The installed ROM failed verification.'}
  if(-not $NoShortcuts){
   $shell=New-Object -ComObject WScript.Shell;$shortcut=$shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'MSR HD.lnk'))
