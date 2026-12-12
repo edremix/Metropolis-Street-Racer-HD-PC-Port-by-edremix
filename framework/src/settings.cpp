@@ -23,6 +23,8 @@ std::filesystem::path default_config_dir(const std::string& port_id) {
     // Opt-in launcher data root. No migration: the launcher owns save restoration.
     if (const char* data = std::getenv("RECOMPLAUNCHER_DATA"); data && *data)
         return std::filesystem::absolute(data);
+    if (const char* data = std::getenv("DREAMCOMP_PORTABLE_DATA"); data && *data)
+        return std::filesystem::absolute(data);
     std::filesystem::path base;
 #if defined(_WIN32)
     if (const char* appdata = std::getenv("APPDATA"))
@@ -81,7 +83,34 @@ bool Settings::save() const {
             return false;
         out << "# dreamcomp settings. Edited by the game's menus; safe to edit by hand while the\n"
                "# game is closed. Delete the file to return to the defaults.\n";
-        for (const auto& [k, v] : values_) out << k << " = " << v << "\n";
+        static const std::map<std::string,std::string> help = {
+            {"visual_preset","original = native materials; hd = bundled reference-free HD packs. Resolution and filtering are separate choices."},
+            {"sharp_2d","true keeps one-to-one menu and HUD texels sharp; false uses ordinary texture sampling."},
+            {"widescreen","Legacy aspect setting; prefer aspect = original or expanded for new profiles."},
+            {"aspect","original = console 4:3; expanded = widescreen; an explicit resolution can override this."},
+            {"scale","Internal resolution multiplier (1 = 640x480). Does not change simulation speed."},
+            {"fullscreen","true = fullscreen; false = windowed. Launcher mode can override this per run."},
+            {"fit","letterbox preserves proportions; crop fills by cropping; stretch fills the window."},
+            {"fps","60 disables interpolation (MSR races remain about 30 native FPS); 120 enables experimental geometry interpolation; auto follows display refresh."},
+            {"frame_timing","exact preserves Dreamcast timing; display can match a nearby monitor refresh rate."},
+            {"latency","standard = Vulkan presentation; low = Windows DXGI presentation."},
+            {"hud_layout","center keeps the HUD in the original 4:3 area; edges moves it outward."},
+            {"texture_pack","off disables world replacement textures; otherwise the replacement pack path."},
+            {"dump_textures","Developer-only texture dumping. Leave false for normal play."},
+            {"mods","Loose disc-file replacement folder(s). Leave empty for unmodified gameplay."},
+            {"volume","Master volume in percent, 0 to 100. Does not change emulated audio timing."},
+            {"rumble","Controller vibration strength in percent, 0 to 100."},
+            {"clip","hard = original audio clipping; soft = optional rounded peaks."},
+            {"vmu","Optional memory-card path. Keep backups before changing it."},
+            {"disc","Your own supported game disc image path. No image is downloaded."},
+            {"cheat_cars","Enable the original skip-car-challenge cheat; false leaves original gameplay intact."},
+            {"cheat_open_all","Enable the original open-all cheat; use a separate cheat save."},
+            {"cheat_menu","Enable the original cheat menu; use a separate cheat save."}};
+        for (const auto& [k, v] : values_) {
+            auto description=help.find(k);
+            out << "\n# " << (description==help.end() ? "Custom setting preserved as supplied; consult the port documentation." : description->second) << "\n";
+            out << k << " = " << v << "\n";
+        }
         if (!out)
             return false;
     }

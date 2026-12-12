@@ -34,7 +34,11 @@ bool VehiclePack::open(const std::filesystem::path& dir,std::string* error) {
         }
     }
     if(stat.empty()&&paint.empty()){if(error)*error="empty vehicle manifest";return false;}
+    std::ifstream version(dir/"format.txt");std::string format;std::getline(version,format);
+    if(!format.empty() && format.back()=='\r')format.pop_back();
+    if(!format.empty() && format!="MSR-VEHICLE-HD 2") {if(error)*error="unknown vehicle pack format";return false;}
     directory_=dir;static_=std::move(stat);painted_=std::move(paint);
+    reference_free_=format=="MSR-VEHICLE-HD 2";
     loaded_.clear();bytes_=0;clock_=0;return true;
 }
 VehiclePack::Loaded* VehiclePack::load(std::uint64_t key,const Entry& e) {
@@ -47,10 +51,29 @@ VehiclePack::Loaded* VehiclePack::load(std::uint64_t key,const Entry& e) {
         loaded_.erase(oldest);
     }
     auto& value=loaded_[key];value.used=++clock_;
-    const bool ok=expected<=budget && png::read_file(directory_/"originals"/(e.name+".png"),value.original) &&
-        png::read_file(directory_/"hd"/(e.name+".png"),value.hd) &&
-        value.original.width==e.w && value.original.height==e.h &&
+    bool ok=expected<=budget && png::read_file(directory_/"hd"/(e.name+".png"),value.hd) &&
         value.hd.width==e.w*4 && value.hd.height==e.h*4;
+    // Static materials never need a native reference. Paint variants in format 2
+    // derive their low-frequency colour basis from the HD art itself, in memory.
+    // Nothing extracted from the disc is required or reconstructed as a package file.
+    const bool paint=painted_.find(key)!=painted_.end();
+    if(ok && paint && reference_free_) {
+        value.original.width=e.w;value.original.height=e.h;
+        value.original.pixels.resize(std::size_t(e.w)*e.h);
+        for(unsigned y=0;y<e.h;++y)for(unsigned x=0;x<e.w;++x) {
+            unsigned channels[4]{};
+            // The whole footprint is more faithful than centre-only sampling on
+            // the restored fleet's high-contrast edges (see the palette audit).
+            for(unsigned dy=0;dy<4;++dy)for(unsigned dx=0;dx<4;++dx) {
+                const auto p=value.hd.pixels[(y*4+dy)*value.hd.width+x*4+dx];
+                for(unsigned c=0;c<4;++c)channels[c]+=(p>>(c*8))&255;
+            }
+            std::uint32_t p=0;for(unsigned c=0;c<4;++c)p|=((channels[c]+8)/16)<<(c*8);
+            value.original.pixels[y*e.w+x]=p;
+        }
+    } else if(ok && paint) {
+        ok=png::read_file(directory_/"originals"/(e.name+".png"),value.original) && value.original.width==e.w && value.original.height==e.h;
+    }
     if(!ok) {value.failed=true;value.original={};value.hd={};++failed;return nullptr;}
     bytes_+=(value.original.pixels.size()+value.hd.pixels.size())*4;
     return &value;

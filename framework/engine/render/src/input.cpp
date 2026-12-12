@@ -3,8 +3,35 @@
 #include <algorithm>
 #include <cctype>
 #include <sstream>
+#include <atomic>
+#include <cstdlib>
 
 namespace dream::render {
+namespace { std::atomic<ControllerPromptStyle> detected_style{ControllerPromptStyle::Xbox}; }
+void set_detected_controller_style(ControllerPromptStyle s) { detected_style.store(s); }
+ControllerPromptStyle controller_prompt_style() {
+    if (const char* pad=std::getenv("RECOMPLAUNCHER_PAD")) {
+        if (std::string_view(pad)=="playstation") return ControllerPromptStyle::PlayStation;
+        if (std::string_view(pad)=="xbox") return ControllerPromptStyle::Xbox;
+        if (std::string_view(pad)=="switch") return ControllerPromptStyle::Switch;
+    }
+    return detected_style.load();
+}
+std::string controller_button_label(std::string_view code) {
+    const auto style=controller_prompt_style();
+    if (style==ControllerPromptStyle::PlayStation) {
+        for (auto [key,label] : {std::pair{"a","CROSS"},{"b","CIRCLE"},{"x","SQUARE"},{"y","TRIANGLE"},
+             {"leftshoulder","L1"},{"rightshoulder","R1"},{"lefttrigger","L2"},{"righttrigger","R2"},
+             {"leftstick","L3"},{"rightstick","R3"},{"start","OPTIONS"},{"back","SHARE"},{"guide","PS"}})
+            if (code==key) return label;
+    } else if (style==ControllerPromptStyle::Switch) {
+        for (auto [key,label] : {std::pair{"a","B"},{"b","A"},{"x","Y"},{"y","X"},
+             {"leftshoulder","L"},{"rightshoulder","R"},{"lefttrigger","ZL"},{"righttrigger","ZR"},
+             {"start","+"},{"back","-"},{"guide","HOME"}}) if (code==key) return label;
+    }
+    std::string result(code);for(auto& c:result)c=static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    return result;
+}
 namespace {
 
 struct Entry {
@@ -116,6 +143,9 @@ bool Binding::parse(std::string_view text, Binding& out) {
 std::string Binding::label() const {
     if (!bound())
         return "--";
+    if (source == BindSource::Button) return controller_button_label(code);
+    if (source == BindSource::Axis && (code=="lefttrigger" || code=="righttrigger") && controller_prompt_style()!=ControllerPromptStyle::Xbox)
+        return controller_button_label(code) + (sign < 0 ? " -" : " +");
     if (source == BindSource::Axis)
         return upper(code) + (sign < 0 ? " -" : " +");
     return upper(code);

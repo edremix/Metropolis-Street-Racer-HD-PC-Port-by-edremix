@@ -1,28 +1,34 @@
-# Installation — MSR HD 1.2.0, without ROM
+# Installation - MSR HD 1.3.0, without ROM
 
 MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix
 
-Extract the entire `MSR-HD-1.2.0-NO-ROM-Setup.zip`, including its payload folder.
-Open **Install.cmd**, choose an installation folder and select your own supported
-MSR European PAL V1.009 CHD. The installer verifies the image and copies it into
-the installation as `rom/MSR.chd`; your original file is not moved or changed.
+Run **MSR-HD-1.3.0-NO-ROM-Setup.exe**, choose an installation folder and select
+an MSR European PAL V1.009 CHD. Alternatively extract the complete
+**MSR-HD-1.3.0-NO-ROM-Setup.zip** and run **Install.cmd**. Setup verifies and copies
+your image into **rom/MSR.chd**; your source image is not moved or changed.
 
-The default installation folder is `%LOCALAPPDATA%\Programs\MSR-HD`. An existing
-installation's data files are preserved. Choose another folder to keep 1.0 and
-1.2 side by side. No administrator privileges are required. Setup can create an
-MSR HD desktop shortcut; `Start-MSR.cmd` also opens the English graphics launcher.
+The default folder is %LOCALAPPDATA%\Programs\MSR-HD. You can change it on the
+folder-selection page. No administrator privileges are required. Installing over
+an existing MSR HD folder preserves existing data files, including saves, controller
+bindings and graphics choices. Close the game before updating. You may instead
+select a different folder to keep versions side by side.
+
+Start **Start-MSR.cmd**. Fresh profiles use Original 640x480 / 4:3; select Balanced
+or Quality to enable HD enhancements. Open **Controllers** to select your gamepad,
+edit bindings or record a button. Click **Save and play**. On the first game launch,
+set the original game's local time and time zone. See SETUP.md for rewind and data.
 
 Supported CHD SHA-256:
-`6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173`.
-Other regions, revisions or recompressed CHDs may fail verification. No game ROM,
-extracted original executable BIN or personal save is included in this archive.
+6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173
+Other regions, revisions or recompressed CHDs are not accepted by these installers.
+No ROM, original executable extraction or personal save is in the public package.
 
-On first launch, set the original game's local time and time zone. See `SETUP.md`
-for graphics, controls and rewind. The no-ROM setup uses readable PowerShell
-scripts in the existing transparent ZIP format. It changes no security settings.
+For portable/RecompLauncher use **MSR-HD-1.3.0-Windows-x64.zip** instead. Extract it
+and run **Start-Portable.cmd**, or add its folder as a local RecompLauncher build.
+Choose your own PAL CHD/GDI; the image stays external and must remain available.
+Keep GDI tracks beside the sheet in their original relative locations.
+The portable package now includes the reference-free HD packs. No BIOS is required.
 
-For RecompLauncher, use `MSR-HD-1.2.0-Windows-x64.zip` instead. Extract it and add
-the folder containing `recomplauncher.json` as a local build. Its Easy Setup reads
-your own supported CHD or GDI in place; keep the image and any GDI tracks available.
-That smaller package excludes the optional HD/reference art packs. Online
-achievements are not enabled in either package.
+The EXE installer includes an uninstaller. User data and the supplied disc image
+are retained when uninstalling. The script-based installer only copies files and
+optionally creates a shortcut; it does not register a Windows uninstaller.

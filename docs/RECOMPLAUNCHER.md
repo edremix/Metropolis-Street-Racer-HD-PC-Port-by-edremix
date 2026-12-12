@@ -21,13 +21,24 @@ used; frame interpolation is disabled, matching the existing MSR graphics starte
 Hold Backspace or the right stick button to rewind when enabled. F1 opens controller
 bindings. The original game's Quit option returns to the launcher.
 
-This portable distribution contains **no disc image, extracted game executable or
-extracted/reference texture packs**. The optional HD art packs from the older
-installer are deliberately not bundled: the vehicle pack currently requires original
-reference textures. High resolutions, ultrawide, filtering, supersampling, native
-input and rewind work independently. This integration does not change rendering or
-gameplay code. The separate 1.2.0 NO-ROM setup retains the existing HD art packs
-and graphics starter. Its disc-copy installation flow is separate from Easy Setup.
+Version **1.3.0** includes reference-free format-2 HD art in the portable package.
+Choose **HD textures** in Visual preset to enable it; Original uses native
+materials. The package contains no disc image, original executable extraction or
+original reference-image directory. See VERSION.txt and PREVIEW.md (feature notes).
+
+## Standalone use in 1.3.0
+
+Keep `portable.txt` next to the executable and run **Start-Portable.cmd**. Select
+your own CHD/GDI when asked; the image stays in place. The English graphics starter
+opens with the Original 640x480 / 4:3 preset for new profiles. Choose Balanced or
+Quality for HD art and modern rendering. Existing profiles are preserved.
+Standalone saves/settings/logs stay in `data` beside the executable and move with
+that folder. RecompLauncher's data root takes priority when the same build is
+launched through RecompLauncher. Native settings contain per-key comments.
+Use the Windows launcher's Controllers tab for readable bindings, input recording,
+device selection, dead zone and family names. Save and play applies changes. That
+startup path disables the old F1 overlay; direct RecompLauncher starts retain a
+compact fallback. The original game's Dreamcast-button artwork remains original.
 
 ## Data and diagnostics
 

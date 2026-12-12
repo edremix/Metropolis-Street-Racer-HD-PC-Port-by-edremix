@@ -233,16 +233,23 @@ public:
         const bool bare = args.size() == 1;
         const std::string id = g_port && g_port->id ? g_port->id : "dreamcomp";
         // The launcher opts in with one root for settings, cards, bindings, cache and logs.
-        // Explicit command-line paths still win. Standalone launches keep their old paths.
+        // Explicit paths still win. portable.txt opts standalone launches into local data.
         const char* managed_data = std::getenv("RECOMPLAUNCHER_DATA");
         const bool managed = managed_data && *managed_data;
-        if (managed) {
+        const auto portable_root = exe_dir(args[0]) / "data";
+        const bool portable = !managed && std::filesystem::is_regular_file(exe_dir(args[0]) / "portable.txt");
+#ifdef _WIN32
+        _putenv_s("DREAMCOMP_PORTABLE_DATA", portable ? portable_root.string().c_str() : "");
+#else
+        setenv("DREAMCOMP_PORTABLE_DATA", portable ? portable_root.string().c_str() : "", 1);
+#endif
+        if (managed || portable) {
             const auto root = default_config_dir(id);
             const auto logs = root / "logs";
             std::error_code ec;
             std::filesystem::create_directories(logs, ec);
             if (ec) {
-                std::fprintf(stderr, "Cannot create RecompLauncher data folder: %s\n", ec.message().c_str());
+                std::fprintf(stderr, "Cannot create game data folder: %s\n", ec.message().c_str());
                 std::exit(2);
             }
             std::filesystem::create_directories(root / "mods", ec);
@@ -296,6 +303,32 @@ public:
         if (file.empty())
             file = default_config_dir(id) / "settings.ini";
         g_settings.load(file);
+        if(g_port && !g_port->settings_defaults.empty() && !std::filesystem::exists(file))
+            save_on_exit_ = true;
+        if (g_port) for (const auto& [key,value] : g_port->settings_defaults)
+            if (g_settings.get(key,"\x01") == "\x01" &&
+                (key!="visual_preset" || !std::filesystem::exists(file))) g_settings.set(key,value);
+        std::string preset=flag_value(args,"--preset");
+        if(!preset.empty()) {
+            if(preset!="original" && preset!="hd") {std::fprintf(stderr,"Unknown preset: choose original or hd\n");std::exit(2);}
+            g_settings.set("visual_preset",preset);
+        }
+        drop_flag(args,"--preset",true);
+        preset=g_settings.get("visual_preset");
+        if(preset=="original") {
+            g_settings.set("texture_pack","off");
+        } else if(preset=="hd") {
+            const auto textures=exe_dir(args[0])/"textures";
+            for(const auto& item : {std::pair{"--texture-pack","HD-Starter"},
+                {"--ui-texture-pack","Menu-HD"},{"--vehicle-texture-pack","Vehicle-HD"}}) {
+                if(!has_flag(args,item.first)) {
+                    if(!std::filesystem::is_directory(textures/item.second)) {
+                        std::fprintf(stderr,"HD preset requires the optional textures folder\n");std::exit(2);
+                    }
+                    args.push_back(item.first);args.push_back((textures/item.second).string());
+                }
+            }
+        }
         if (managed) {
             if (const char* mode = std::getenv("RECOMPLAUNCHER_MODE"))
                 g_settings.set("fullscreen", std::strcmp(mode, "bigpicture") == 0 ? "true" : "false");

@@ -71,6 +71,11 @@ const dreamcomp::PortInfo kInfo = [] {
     dreamcomp::PortInfo p;
     p.id = "msr";
     p.title = "Metropolis Street Racer";
+    p.settings_defaults = {{"visual_preset","original"},{"aspect","original"},{"scale","1"},{"fullscreen","false"},
+        {"fit","letterbox"},{"fps","60"},{"frame_timing","exact"},{"latency","standard"},
+        {"hud_layout","center"},{"sharp_2d","true"},{"texture_pack","off"},{"dump_textures","false"},
+        {"volume","100"},{"rumble","100"},{"clip","hard"},{"mods",""},
+        {"cheat_cars","false"},{"cheat_open_all","false"},{"cheat_menu","false"}};
     p.widescreen = apply_widescreen;
     p.max_aspect = 32.0f / 9.0f;
     p.hud = msr::hud_rule();

@@ -1,19 +1,24 @@
-param([switch]$Quick, [string]$Preset, [switch]$FullScreen, [switch]$CheckOnly, [string]$Preview, [int]$TestFrames=0, [switch]$TestUI, [switch]$PreviewCheats, [switch]$PreviewGameplay, [string]$DiscPath)
+﻿param([switch]$Quick, [string]$Preset, [switch]$FullScreen, [switch]$CheckOnly, [string]$Preview, [int]$TestFrames=0, [switch]$TestUI, [switch]$PreviewCheats, [switch]$PreviewGameplay, [switch]$PreviewControllers, [string]$DiscPath)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 $base = $PSScriptRoot
+. (Join-Path $base 'Controller-Settings.ps1')
 $exe = Join-Path $base 'msr-recomp.exe'
 $data = Join-Path $base 'data'
 [System.IO.Directory]::CreateDirectory($data) | Out-Null
 $file = Join-Path $data 'graphics.json'
 $disc = Join-Path $base 'rom\MSR.chd'
 if($DiscPath){$disc=[IO.Path]::GetFullPath($DiscPath)}
-$config = [pscustomobject]@{Profile='Custom'; Aspect='16:9'; Resolution='1920x1080'; GPU='auto'; FullScreen=$false; AF16=$false; SSAA=$false; HD=$false; MenuHD=$true; CarHD=$true; TexturePath=''; CheatCars=$false; CheatOpenAll=$false; CheatMenu=$false; Rewind=$false}
+$config = [pscustomobject]@{Profile='Custom'; Aspect='16:9'; Resolution='1920x1080'; GPU='auto'; FullScreen=$false; AF16=$false; SSAA=$false; HD=$false; MenuHD=$true; CarHD=$true; TexturePath=''; CheatCars=$false; CheatOpenAll=$false; CheatMenu=$false; Rewind=$false; ControllerStyle='auto'; ControllerGUID=''}
+if (Test-Path -LiteralPath (Join-Path $base 'portable.txt')) {
+    $config.Profile='Original';$config.Aspect='4:3';$config.Resolution='640x480'
+    $config.MenuHD=$false;$config.CarHD=$false
+}
 if (Test-Path -LiteralPath $file) {
     try {
         $saved = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
-        foreach ($key in @('Profile','Aspect','Resolution','GPU','FullScreen','AF16','SSAA','HD','MenuHD','CarHD','TexturePath','CheatCars','CheatOpenAll','CheatMenu','Rewind')) {
+        foreach ($key in @('Profile','Aspect','Resolution','GPU','FullScreen','AF16','SSAA','HD','MenuHD','CarHD','TexturePath','CheatCars','CheatOpenAll','CheatMenu','Rewind','ControllerStyle','ControllerGUID')) {
             if ($null -ne $saved.$key) { $config.$key = $saved.$key }
         }
     } catch { Write-Warning 'Cannot read graphics settings. Using defaults.' }
@@ -129,6 +134,7 @@ if (-not $Quick) {
     }
     $gameplayTab=New-Object System.Windows.Forms.TabPage; $gameplayTab.Text='Gameplay'
     $tabs.TabPages.Add($gameplayTab)
+    New-MsrControllerTab $tabs $form $config $base $data
     $rewind=Check $gameplayTab 'Enable rewind (experimental)' 24 $config.Rewind
     $rewindHelp=New-Object System.Windows.Forms.Label
     $rewindHelp.Location=New-Object System.Drawing.Point(24,70)
@@ -194,6 +200,11 @@ if (-not $Quick) {
     $start.DialogResult = [System.Windows.Forms.DialogResult]::OK
     $form.AcceptButton = $start; $form.Controls.Add($start)
     $start.Add_Click({
+        try { Save-MsrControllerTab } catch {
+            $form.DialogResult=[System.Windows.Forms.DialogResult]::None
+            [void][System.Windows.Forms.MessageBox]::Show($_.Exception.Message,'Controller settings')
+            return
+        }
         if ($hd.Checked -and (-not (Test-TexturePack $packPath.Text))) {
             $form.DialogResult=[System.Windows.Forms.DialogResult]::None
             [void][System.Windows.Forms.MessageBox]::Show('No compatible texture pack found. Select textures\HD-Starter or an MSR pack with hash-named PNG files.','MSR')
@@ -202,15 +213,21 @@ if (-not $Quick) {
     if ($Preview) {
         if ($PreviewCheats) { $tabs.SelectedTab=$cheatsTab }
         if ($PreviewGameplay) { $tabs.SelectedTab=$gameplayTab }
+        if ($PreviewControllers) { $tabs.SelectedTab=$script:MsrControllers.Tab }
         $form.ShowInTaskbar = $false
         $form.Opacity = 0
         $form.Show()
         [System.Windows.Forms.Application]::DoEvents()
+        if ($PreviewControllers) {
+            Refresh-MsrPads
+            if ($script:MsrControllers.ServiceRead -and $script:MsrControllers.ServiceRead.Wait(3000)) { Update-MsrPadLive }
+            [System.Windows.Forms.Application]::DoEvents()
+        }
         $bitmap = New-Object System.Drawing.Bitmap($form.Width,$form.Height)
         $rect = New-Object System.Drawing.Rectangle(0,0,$form.Width,$form.Height)
         $form.DrawToBitmap($bitmap,$rect)
         $bitmap.Save($Preview,[System.Drawing.Imaging.ImageFormat]::Png)
-        $bitmap.Dispose(); $form.Dispose(); exit 0
+        $bitmap.Dispose(); Close-MsrControllerTab; $form.Dispose(); exit 0
     }
     if ($TestUI) {
         $form.ShowInTaskbar = $false; $form.Opacity = 1; $form.Show()
@@ -253,6 +270,16 @@ if (-not $Quick) {
         if($gameplayTab.GetChildAtPoint($point) -ne $rewind){throw 'Rewind toggle covered'}
         $rewind.Checked=$true
         if(-not $rewind.Checked){throw 'Rewind toggle failed'}
+        $tabs.SelectedTab=$script:MsrControllers.Tab;[System.Windows.Forms.Application]::DoEvents()
+        Refresh-MsrPads
+        if ($script:MsrControllers.ServiceRead -and $script:MsrControllers.ServiceRead.Wait(3000)) { Update-MsrPadLive }
+        if (-not $script:MsrControllers.NativeReady) { throw 'Controller settings failed to initialize' }
+        foreach ($index in @(1,2,3)) {
+            $script:MsrControllers.Style.SelectedIndex=$index
+            $expected=@('','A','Cross','B')[$index]
+            if ($script:MsrControllers.Grid.Rows[0].Cells[1].Value -ne $expected) { throw 'Controller family names failed' }
+        }
+        $script:MsrControllers.Style.SelectedIndex=0
         Write-Output 'PASS: profiles, graphics and cheat controls, gameplay rewind toggle, all format lists and save-and-start.'
     } elseif ($form.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { $form.Dispose(); exit 0 }
     $config.Profile=[string]$qualityBox.SelectedItem
@@ -264,6 +291,8 @@ if (-not $Quick) {
     $config.TexturePath=$packPath.Text
     $config.Rewind=$rewind.Checked
     $config.CheatCars=$cars.Checked;$config.CheatOpenAll=$openAll.Checked;$config.CheatMenu=$menu.Checked
+    if ($TestUI) { Save-MsrControllerTab }
+    Close-MsrControllerTab
     $form.Dispose()
     # The nonmodal smoke-test form installs a context without a message loop.
     # Drop it after disposal so asynchronous native log copies can complete.
@@ -322,6 +351,9 @@ $argumentLine = ($gameArgs | ForEach-Object { Quote-Argument ([string]$_) }) -jo
 $launch = New-Object System.Diagnostics.ProcessStartInfo
 $launch.FileName=$exe; $launch.Arguments=$argumentLine; $launch.WorkingDirectory=$base
 $launch.UseShellExecute=$false; $launch.CreateNoWindow=$true
+$launch.EnvironmentVariables['MSR_EXTERNAL_CONTROLLER_SETTINGS']='1'
+$launch.EnvironmentVariables['MSR_GAMEPAD_GUID']=[string]$config.ControllerGUID
+if ($config.ControllerStyle -ne 'auto') { $launch.EnvironmentVariables['RECOMPLAUNCHER_PAD']=[string]$config.ControllerStyle }
 $launch.RedirectStandardOutput=$true; $launch.RedirectStandardError=$true
 $outLog=[IO.File]::Open((Join-Path $data 'last-run.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::Read)
 $errLog=[IO.File]::Open((Join-Path $data 'last-run-errors.log'),[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::Read)
@@ -334,7 +366,8 @@ try {
     $result=$process.ExitCode
 } finally { $outLog.Dispose(); $errLog.Dispose() }
 if ($result -ne 0) {
-    [void][System.Windows.Forms.MessageBox]::Show('Game launch failed. See data\last-run.log and last-run-errors.log. If needed, select Automatic in the graphics launcher.','MSR')
+    $diagnostic=if(Test-Path -LiteralPath (Join-Path $data 'logs\run.log')){'data\logs\run.log'}else{'data\last-run.log and last-run-errors.log'}
+    [void][System.Windows.Forms.MessageBox]::Show(('Game launch failed. See '+$diagnostic+'. If needed, select Automatic in the graphics launcher.'),'MSR')
 }
 exit $result
 

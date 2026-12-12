@@ -1,11 +1,11 @@
-# MSR HD 1.2.0 — Setup and rewind
+# MSR HD 1.3.0 — Setup and rewind
 
 MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix
 
 Open **Start-MSR.cmd**, select graphics settings, then **Save and play**. The
 launcher supports GPU selection, 4:3/16:9/21:9/32:9, high resolutions, AF16,
-optional 4× supersampling and HD world/menu/vehicle packs. Defaults are 1080p,
-automatic GPU, HD packs and rewind enabled, with supersampling off. Existing
+optional 4× supersampling and HD world/menu/vehicle packs. Fresh profiles use Original 640x480 / 4:3, automatic GPU, native materials and
+rewind disabled. Balanced/Quality enable HD enhancements; enable rewind under Gameplay. Existing
 profiles are preserved; enable rewind under Gameplay when upgrading an older
 profile that did not have this option.
 
@@ -34,16 +34,39 @@ Automated testing includes three rewinds and deliberately injected recovery.
 
 ## Other controls and data
 
-F1 opens controller bindings. Default keyboard controls use arrows, Z/X/A/S,
-Return and Q/W. Alt+Enter toggles fullscreen. The launcher retains the original
+Open the Windows launcher's **Controllers** tab before starting the game. Choose
+**Xbox Series X Controller** (or your device), or use Automatic: the first deliberate
+button press selects player one. Device selection is remembered by SDL GUID.
+Choose Automatic/Xbox/PlayStation/Nintendo Switch button names. These are positional;
+the game's original Dreamcast-button artwork is unchanged.
+
+The table contains all primary gamepad and keyboard bindings. Select a controller
+cell and choose its input, or click **Record input**, release controls and press a
+button/move a stick. Select a keyboard cell to record/type a key. Escape cancels
+recording. The table scrolls to the remaining controls. Dead zone and keyboard
+trigger smoothing are editable. Restore defaults resets primary slots; alternate
+bindings are retained. **Save and play** saves changes.
+
+F1/Select no longer opens the old binding overlay when started through the Windows
+launcher. Direct/RecompLauncher starts retain a compact fallback. Default keyboard
+controls use arrows, Z/X/A/S, Return and Q/W. Alt+Enter toggles fullscreen. The launcher retains the original
 cheat options and their separate cheat memory card.
 
-Settings, bindings and memory cards are under `data`. Original menu flicker from
-automatic geometry interpolation is avoided by fixed 60 FPS game rendering.
+Settings, bindings and memory cards are under `data`. Frame interpolation is disabled to avoid original-menu flicker. This setting
+does not turn the approximately 30-FPS game into native 60 FPS.
 The release is tested on the owner's game and an RX 7900 XT; performance on other
 hardware and in all modes is not guaranteed. If a problem occurs, preserve
-`data/last-run.log` and `data/last-run-errors.log` before launching again.
+`data/logs/run.log`, `data/last-run.log` and `data/last-run-errors.log` before launching again.
 
 Both local installers contain this setup guide. Only the ROM-free distribution
 and cleaned source are published to GitHub. See `RELEASE-NOTES.md` and the source
 documentation for validation details and build limitations.
+
+## Portable and managed data
+
+Start-Portable.cmd remembers the external disc path in data/disc-path.txt and keeps
+standalone files beside the executable (portable.txt opts in). Move the whole
+folder to retain them. RecompLauncher uses its managed recompdata root instead.
+Existing data is never automatically moved between those two roots. Native
+settings.ini includes English comments; graphics.json stores Windows-launcher
+choices and remains valid JSON. Back up the entire data folder before upgrading.

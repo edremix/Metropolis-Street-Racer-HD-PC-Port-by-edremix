@@ -965,7 +965,7 @@ struct Live {
         // dreamcomp: an overlay host has its own controls screen and gives F1 to the HUD editor.
         // The key is polled here, not taken from the event the overlay consumed, so it has to be
         // refused here as well.
-        if (window.pressed(Control::Menu) && overlays.empty()) {
+        if (window.pressed(Control::Menu) && overlays.empty() && !external_controller_settings) {
             if (menu.is_open())
                 close_menu();
             else
@@ -1111,7 +1111,9 @@ struct Live {
     }
 
     std::string capture_name(const char* leaf) const {
-        if (const char* data = std::getenv("RECOMPLAUNCHER_DATA"); data && *data) {
+        const char* data = std::getenv("RECOMPLAUNCHER_DATA");
+        if (!data || !*data) data = std::getenv("DREAMCOMP_PORTABLE_DATA");
+        if (data && *data) {
             const auto dir = std::filesystem::absolute(data) / "captures";
             std::error_code ec;
             std::filesystem::create_directories(dir, ec);
@@ -1310,6 +1312,7 @@ struct Live {
     // Where a change is written back. Empty means this run only: --bindings was pointed nowhere
     // usable, or SDL could not name a settings directory on this host.
     std::string bindings_path;
+    bool external_controller_settings = false;
     bool bindings_dirty = false;  // changed since the screen was opened
     // Escape closes the screen and also quits: quit stays disarmed until the key comes back up.
     bool rearm_escape = false;
@@ -2680,6 +2683,9 @@ int main(int argc, char** argv) {
         live->bindings_path =
             bindings_file_set ? bindings_file : dream::render::vk::default_bindings_path();
         live->load_bindings();
+        live->external_controller_settings = std::getenv("MSR_EXTERNAL_CONTROLLER_SETTINGS") &&
+            std::string_view(std::getenv("MSR_EXTERNAL_CONTROLLER_SETTINGS")) == "1";
+        if (live->external_controller_settings) live->window.set_pad_menu_button(false);
         live->window.rumble_scale = static_cast<float>(rumble_percent) / 100.0f;
         // dreamcomp: an extension's in-game overlay takes Escape and the pad's Back button, sees
         // events first, and may ask the launcher to quit or open the binding screen.
@@ -2725,7 +2731,9 @@ int main(int argc, char** argv) {
         rumble_fn = [&live](unsigned port, float strength, unsigned ms) {
             live->window.rumble(port, strength, ms);
         };
-        if (live->overlays.empty())
+        if (live->external_controller_settings)
+            std::printf("Controller settings: use the Controllers tab in the Windows launcher\n");
+        else if (live->overlays.empty())
             std::printf("F1 (or a pad's select button) opens the controller bindings\n");
         else
             std::printf("Escape or a pad's select button opens the menu (an overlay may take F1: "

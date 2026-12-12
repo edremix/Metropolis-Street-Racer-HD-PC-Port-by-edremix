@@ -17,6 +17,10 @@
 #include <string_view>
 
 namespace dream::render {
+enum class ControllerPromptStyle { Xbox, PlayStation, Switch };
+ControllerPromptStyle controller_prompt_style();
+void set_detected_controller_style(ControllerPromptStyle);
+std::string controller_button_label(std::string_view positional_code);
 
 // The pad's inputs as things a player binds. The stick directions are separate entries because a
 // keyboard binds four keys to them while a pad binds one axis; the binding layer is where that

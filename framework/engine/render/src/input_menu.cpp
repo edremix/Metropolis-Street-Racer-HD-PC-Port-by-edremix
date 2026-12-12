@@ -116,7 +116,7 @@ void InputMenu::draw(u32* rgba, unsigned pitch, unsigned width, unsigned height,
         return;
     const int w = static_cast<int>(width), h = static_cast<int>(height);
     // Everything is proportional to the frame, so the screen looks the same at --scale 1 and 4.
-    const unsigned s = std::max(1u, width / 320u);
+    const unsigned s = std::max(1u, std::min(width / 640u, height / 300u));
     const int line = static_cast<int>(text_height(s)) + static_cast<int>(s);
     const int pad = static_cast<int>(s) * 6;
 
@@ -184,8 +184,9 @@ void InputMenu::draw(u32* rgba, unsigned pitch, unsigned width, unsigned height,
 
     // The footer says how to work the screen, because the screen is the only place that says it.
     const TextStyle hint{kUiGrey, 0, s};
-    const char* help = awaiting_ ? "PRESS AN INPUT TO BIND IT, OR ESCAPE TO CANCEL"
-                                 : "ARROWS MOVE, RETURN BINDS, ESCAPE CLOSES";
+    const std::string help = awaiting_ ? "PRESS AN INPUT TO BIND IT, OR ESCAPE TO CANCEL"
+        : device_==0 ? "ARROWS MOVE, RETURN BINDS, ESCAPE CLOSES"
+        : "D-PAD MOVE  " + controller_button_label("a") + " BIND  " + controller_button_label("b") + " BACK";
     draw_text(rgba, pitch, width, height, left, cy + card_h - line, help, hint);
 }
 

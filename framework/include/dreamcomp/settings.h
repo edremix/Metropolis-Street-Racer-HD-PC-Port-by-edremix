@@ -1,7 +1,8 @@
 // Per-user settings for a port: one `key = value` text file in the platform's config directory
 // (Windows %APPDATA%\dreamcomp\<port>\, macOS ~/Library/Application Support/dreamcomp/<port>/,
 // Linux $XDG_CONFIG_HOME/dreamcomp/<port>/ or ~/.config/..., overridable with --settings FILE or
-// DREAMCOMP_SETTINGS). Never inside the install directory, never in the repository.
+// DREAMCOMP_SETTINGS). RecompLauncher supplies its own root. Standalone portable.txt
+// explicitly opts in to <executable directory>/data; otherwise use the user directory.
 #pragma once
 
 #include <filesystem>

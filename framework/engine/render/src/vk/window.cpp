@@ -77,8 +77,10 @@ bool Window::create(const char* title, int width, int height, bool want_validati
     // Gamepads are optional: a machine with none, or an SDL built without the subsystem, still
     // gets a window and a keyboard. Failing the whole launch over a missing joystick driver would
     // be a poor trade.
-    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
+    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
+        std::fprintf(stderr, "input: gamepad initialization failed: %s\n", SDL_GetError());
         SDL_ClearError();
+    }
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         error_ = std::string("SDL_Init: ") + SDL_GetError();
         return false;
@@ -397,6 +399,25 @@ bool Window::recreate_swapchain() {
     return create_swapchain();
 }
 
+void Window::claim_primary_pad(std::uint32_t id) {
+    if (primary_pad_id_ || capturing_ || game_input_blocked_) return;
+    auto found = std::find_if(pads_.begin(), pads_.end(), [id](SDL_Gamepad* g) {
+        return SDL_GetGamepadID(g) == id;
+    });
+    if (found == pads_.end()) return;
+    // First deliberate button press selects player one; then keep multiplayer assignments stable.
+    const auto index = static_cast<std::size_t>(found - pads_.begin());
+    std::rotate(pads_.begin(), found, found + 1);
+    std::rotate(devices_.begin() + 1, devices_.begin() + 1 + index, devices_.begin() + 2 + index);
+    primary_pad_id_ = id;
+    const auto type = SDL_GetGamepadType(pads_.front());
+    set_detected_controller_style(
+        type==SDL_GAMEPAD_TYPE_PS3 || type==SDL_GAMEPAD_TYPE_PS4 || type==SDL_GAMEPAD_TYPE_PS5 ? ControllerPromptStyle::PlayStation :
+        type==SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO || type==SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT ||
+        type==SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT || type==SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR ? ControllerPromptStyle::Switch : ControllerPromptStyle::Xbox);
+    std::printf("input: player 1 selected gamepad %u (%s)\n", id, SDL_GetGamepadName(pads_.front()));
+}
+
 void Window::refresh_devices() {
     for (SDL_Gamepad* g : pads_)
         if (g)
@@ -409,12 +430,36 @@ void Window::refresh_devices() {
         for (int i = 0; i < count; ++i) {
             if (SDL_Gamepad* g = SDL_OpenGamepad(ids[i])) {
                 pads_.push_back(g);
+                std::printf("input: gamepad %u: %s\n", ids[i], SDL_GetGamepadName(g));
+                if (pads_.size()==1) {
+                    const auto type=SDL_GetGamepadType(g);
+                    set_detected_controller_style(
+                        type==SDL_GAMEPAD_TYPE_PS3 || type==SDL_GAMEPAD_TYPE_PS4 || type==SDL_GAMEPAD_TYPE_PS5 ? ControllerPromptStyle::PlayStation :
+                        type==SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO || type==SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT ||
+                        type==SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT || type==SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR ? ControllerPromptStyle::Switch : ControllerPromptStyle::Xbox);
+                }
                 const char* name = SDL_GetGamepadName(g);
                 devices_.push_back(name && *name ? name : "GAMEPAD");
             }
         }
         SDL_free(ids);
     }
+    const auto selected = primary_pad_id_;
+    primary_pad_id_ = 0;
+    if (selected) claim_primary_pad(selected);
+    if (!primary_pad_id_) {
+        if (const char* preferred = std::getenv("MSR_GAMEPAD_GUID"); preferred && *preferred) {
+            for (auto* g : pads_) {
+                char guid[33]{};
+                SDL_GUIDToString(SDL_GetGamepadGUIDForID(SDL_GetGamepadID(g)), guid, sizeof guid);
+                if (std::string_view(preferred) == guid) {
+                    claim_primary_pad(SDL_GetGamepadID(g));
+                    break;
+                }
+            }
+        }
+    }
+    std::printf("input: %zu gamepad(s) available; first button selects player 1\n", pads_.size());
 }
 
 void Window::set_bindings(const Bindings& b) {
@@ -535,6 +580,8 @@ bool Window::poll() {
                 }
                 break;
             case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+                if (ev.gbutton.button != SDL_GAMEPAD_BUTTON_GUIDE && ev.gbutton.button != SDL_GAMEPAD_BUTTON_BACK)
+                    claim_primary_pad(ev.gbutton.which);
                 if (capturing_ && !captured_this_poll) {
                     if (const char* n = SDL_GetGamepadStringForButton(
                             static_cast<SDL_GamepadButton>(ev.gbutton.button));
@@ -967,6 +1014,8 @@ std::string default_bindings_path() {
     // The pipeline cache also derives its directory from this path. Keep both
     // under the launcher's root instead of creating SDL's per-user directory.
     if (const char* data = std::getenv("RECOMPLAUNCHER_DATA"); data && *data)
+        return (std::filesystem::absolute(data) / "bindings.ini").string();
+    if (const char* data = std::getenv("DREAMCOMP_PORTABLE_DATA"); data && *data)
         return (std::filesystem::absolute(data) / "bindings.ini").string();
     char* dir = SDL_GetPrefPath("dream-recomp", "dream-recomp");
     if (!dir)

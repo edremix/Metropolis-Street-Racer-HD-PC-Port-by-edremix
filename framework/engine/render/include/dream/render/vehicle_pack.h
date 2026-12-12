@@ -24,6 +24,7 @@ private:
     png::Image scratch_;
     std::size_t bytes_=0;
     std::uint64_t clock_=0;
+    bool reference_free_=false;
     Loaded* load(std::uint64_t,const Entry&);
 };
 }

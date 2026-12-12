@@ -251,6 +251,8 @@ private:
 
     std::vector<SDL_Gamepad*> pads_;
     std::vector<std::string> devices_;
+    std::uint32_t primary_pad_id_ = 0;
+    void claim_primary_pad(std::uint32_t id);
     void refresh_devices();
     VkPresentModeKHR choose_present_mode() const;
 

@@ -7,7 +7,9 @@ param(
     [string]$SchemaFile,
     [string]$Gdi,
     [string]$PortableZip,
-    [switch]$AchievementDiagnostics
+    [switch]$AchievementDiagnostics,
+    [switch]$ReferenceFreeHD,
+    [switch]$ArchiveOnly
 )
 $ErrorActionPreference = 'Stop'
 $build = (Resolve-Path -LiteralPath $BuildDirectory).Path
@@ -24,9 +26,10 @@ function Assert($condition, [string]$message) { if (-not $condition) { throw $me
 if ($PortableZip) {
     $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $PortableZip).Path)
     try {
-        $allowed = @('msr-recomp.exe','SDL3.dll','recomplauncher.json','game/msr.toml',
+        $allowed = @('msr-recomp.exe','SDL3.dll','msr-controller-service.exe','recomplauncher.json','game/msr.toml',
             'LICENSE','THIRD_PARTY_NOTICES.md','README.md','VERSION.txt',
             'LICENSE-RecompAchievements.txt','LICENSE-rcheevos.txt','LICENSE-cJSON.txt',
+            'portable.txt','Start-Portable.cmd','Start-Portable.ps1','Graphics-Start.ps1','Controller-Settings.ps1','PREVIEW.md','assets/msr-hd.ico',
             'frontend/fonts/Inter-Regular.ttf','frontend/fonts/Inter-SemiBold.ttf',
             'frontend/fonts/Inter-Bold.ttf','frontend/fonts/promptfont.ttf',
             'frontend/fonts/Inter-LICENSE.txt','frontend/fonts/PromptFont-LICENSE.txt')
@@ -38,13 +41,21 @@ if ($PortableZip) {
         }
         $entries = @($archive.Entries | Where-Object { $_.Length -gt 0 })
         foreach ($entry in $entries) {
-            Assert ($entry.FullName.Replace('\','/') -cin $allowed) "Unexpected packaged file: $($entry.FullName)"
+            $name=$entry.FullName.Replace('\','/')
+            $hdAllowed=$ReferenceFreeHD -and ($name -match '^textures/(HD-Starter|Menu-HD)/([0-9]+x[0-9]+_[A-Za-z0-9]+_[a-f0-9]{16}\.png|[^/]+\.md|[^/]*LICENSE[^/]*)$' -or
+                $name -match '^textures/Vehicle-HD/(hd/[a-f0-9]{16}\.png|manifest\.tsv|format\.txt|[^/]+\.md|[^/]*LICENSE[^/]*)$' -or $name -eq 'textures/PACK-INFO.json')
+            Assert (($name -cin $allowed) -or $hdAllowed) "Unexpected packaged file: $name"
+        }
+        if($ReferenceFreeHD){
+            Assert (-not @($entries|Where-Object FullName -Match '(^|/)originals/').Count) 'Original references found in package.'
+            Assert (@($entries|Where-Object FullName -Match '^textures/Vehicle-HD/hd/[a-f0-9]{16}\.png$').Count -eq 1093) 'Incomplete vehicle HD pack.'
         }
         foreach ($required in @('msr-recomp.exe','SDL3.dll','game/msr.toml','recomplauncher.json')) {
             Assert ($entries.FullName.Replace('\','/') -ccontains $required) "Missing packaged file: $required"
         }
     } finally { $archive.Dispose() }
 }
+if($ArchiveOnly){'PASS: manifest schema and portable archive allowlist.';return}
 function Run-Game([string]$Data, [string]$Mode, [string[]]$Extra = @(), [string]$Image = $discFile) {
     $start = [Diagnostics.ProcessStartInfo]::new((Join-Path $build $manifest.start.program[0]))
     $start.UseShellExecute = $false
@@ -112,4 +123,3 @@ if ($Gdi) {
     Assert ((Run-Game $data 'desktop' @() $gdiFile) -eq 0) 'GDI direct launch failed.'
 }
 Write-Output "PASS: managed Desktop/Big Picture, explicit overrides, ultrawide/rewind, VMU preservation, cache/capture paths, log rotation, failure diagnostics and matching standalone guest execution. GDI tested: $([bool]$Gdi); ZIP audited: $([bool]$PortableZip)"
-

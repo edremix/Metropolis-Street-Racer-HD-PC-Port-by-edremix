@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.0 - 2026-12-12
+
+- Move Windows controller setup into a readable launcher tab with live input capture, persistent device selection, family labels and primary binding editing. Disable the old F1 overlay for Windows-launcher starts; constrain its fallback size for direct starts.
+- Fix player-one selection when another physical or virtual gamepad is enumerated first.
+
+- Bundle HD art without extracted original reference images, using vehicle format
+  2 and a colour basis derived from the HD art. Legacy packs remain supported;
+  some fine colour/detail values differ from their old reference-based result.
+- Add controller-family host binding labels from RECOMPLAUNCHER_PAD or SDL device
+  detection without changing input mappings. Original Dreamcast artwork is retained.
+- Add standalone portable.txt mode, a CHD/GDI picker and English graphics starter.
+  Managed launcher paths and explicit native path overrides take precedence.
+- Seed fresh MSR profiles with Original 640x480 / 4:3 materials and timing, and
+  write commented native settings. Existing explicitly saved choices are preserved.
+- Publish updated ROM-free EXE/script installers and a portable HD package; keep the with-ROM installer local.
+
 ## 1.2.0 — 2026-12-11
 
 - Confirm regional profile and menu/driving-state observations using copied VMUs,

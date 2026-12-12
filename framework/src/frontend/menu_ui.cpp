@@ -152,6 +152,8 @@ std::string binding_glyph(const dream::render::Binding& b) {
         return {};
     }
     if (b.source == BindSource::Button) {
+        // Prefer the correct family name over a glyph from the generic/Xbox table.
+        if (dream::render::controller_prompt_style()!=dream::render::ControllerPromptStyle::Xbox) return {};
         static const std::pair<const char*, char32_t> buttons[] = {
             {"a", 0x21A7},           {"b", 0x21A6},          {"x", 0x21A4},
             {"y", 0x21A5},           {"back", 0x21FA},       {"guide", 0x21F9},

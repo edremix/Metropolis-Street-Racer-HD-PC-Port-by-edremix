@@ -64,6 +64,12 @@ submission is separate from publishing a release and has not been performed.
 
 ## Remaining Recomp Standards
 
+The local post-1.2.0 preview now implements reference-free HD packaging, host
+controller-family labels, commented native settings, portable.txt mode and Original
+first-start defaults. See [preview scope and limitations](PORTABLE-HD-PREVIEW.md).
+The historical planning rows below describe the published 1.2.0 baseline; catalog
+submission and physical-pad/platform testing remain separate work.
+
 | Work | Size | Benefit |
 | --- | --- | --- |
 | Submit/claim the catalog entry for the 1.2.0 portable release | Small | Enables catalog discovery; the release can already be added as a local build |
