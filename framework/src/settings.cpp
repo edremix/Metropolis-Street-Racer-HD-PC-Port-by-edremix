@@ -86,6 +86,9 @@ bool Settings::save() const {
         static const std::map<std::string,std::string> help = {
             {"visual_preset","original = native materials; hd = bundled reference-free HD packs. Resolution and filtering are separate choices."},
             {"sharp_2d","true keeps one-to-one menu and HUD texels sharp; false uses ordinary texture sampling."},
+            {"stable_filter","true completes world mip chains and reduces negative LOD bias; HD menu art keeps its existing filtering. false preserves original filtering."},
+            {"post_aa","true enables spatial edge anti-aliasing in the final game image. Separate HUD overlays bypass it. Costs GPU time and can soften fine detail."},
+            {"sharpening","Final-image local-contrast sharpening: 0 disables it; 0.15 is mild; maximum 0.5. Separate HUD overlays bypass it."},
             {"widescreen","Legacy aspect setting; prefer aspect = original or expanded for new profiles."},
             {"aspect","original = console 4:3; expanded = widescreen; an explicit resolution can override this."},
             {"scale","Internal resolution multiplier (1 = 640x480). Does not change simulation speed."},

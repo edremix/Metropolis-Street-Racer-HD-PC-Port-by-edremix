@@ -33,6 +33,8 @@ struct PresentOptions {
     // Shape the picture is shown at; 0 means its own (640x480 -> 4:3). An anamorphic widescreen
     // mode renders a 16:9 view into the 4:3 framebuffer and sets 16/9 here to undo the squeeze.
     float display_aspect = 0.0f;
+    bool post_aa = false;
+    float sharpening = 0.0f; // 0..0.5; separate premultiplied HUD overlays bypass both effects.
 };
 
 inline PresentOptions& present_options() {

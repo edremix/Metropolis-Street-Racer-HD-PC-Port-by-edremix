@@ -33,6 +33,7 @@ public:
     bool create(Context& ctx, VkDescriptorSetLayout layout);
     // Set before the first guest frame; each graphics-profile launch creates a fresh cache.
     void set_anisotropy(unsigned level) { anisotropy_ = level; }
+    void set_stable_filter(bool enabled) { stable_filter_ = enabled; }
     void destroy();
 
     // Points the cache at the guest's video and palette memory. Both are borrowed, not copied.
@@ -91,6 +92,7 @@ public:
     // Textures dropped because the renderer wrote over them: a non-zero count means the title
     // really is rendering to a texture rather than merely double buffering.
     std::uint32_t overwritten = 0;
+    std::uint32_t generated_mip_textures = 0;
     const std::string& error() const noexcept { return error_; }
 
     // Texture dumping and replacement packs (dreamcomp, texture_pack.h). Inactive unless the
@@ -102,6 +104,7 @@ public:
 
 private:
     unsigned anisotropy_ = 1;
+    bool stable_filter_ = false;
     // HostBuffer owns a mapping, so an Entry moves but never copies.
     struct Entry {
         Entry() = default;

@@ -2,6 +2,7 @@
 #include "dream/render/vk/present.h"
 
 #include <cstring>
+#include <algorithm>
 
 #include "present_frag.h"
 #include "present_vert.h"
@@ -16,7 +17,9 @@ struct PushConstants {
     float texel[2];  // one source texel in texture coordinates
     float taps[2];   // source texels per output pixel, per axis; 1 or less when magnifying
     float mode[2];   // x: 1 keeps the texture's alpha (overlay layer), 0 writes opaque
+    float quality[2]; // x: edge AA, y: bounded local-contrast sharpening
 };
+static_assert(sizeof(PushConstants)==48);
 
 VkShaderModule make_module(VkDevice device, const std::uint32_t* code, std::size_t bytes) {
     VkShaderModuleCreateInfo ci{};
@@ -395,7 +398,8 @@ bool Presenter::draw_set(VkCommandBuffer cmd, VkDescriptorSet set, std::uint32_t
     const float target_aspect =
         static_cast<float>(target.width) / static_cast<float>(target.height);
     PushConstants push{{1.0f, 1.0f}, {0.0f, 0.0f}, {0.0f, 0.0f}, {1.0f, 1.0f},
-                       {overlay_layer ? 1.0f : 0.0f, 0.0f}};
+                       {overlay_layer ? 1.0f : 0.0f, 0.0f},
+                       {opts.post_aa ? 1.f : 0.f, std::clamp(opts.sharpening,0.f,0.5f)}};
     switch (opts.fit) {
         case PresentOptions::Fit::Letterbox:
             if (target_aspect > image_aspect)

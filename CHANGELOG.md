@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 - 2026-12-14
+
+- Add optional stable world-texture filtering with complete mip tails, opacity-aware replacement mips and correct filtering of odd image dimensions. Preserve HD menu sampling.
+- Add optional spatial edge AA and bounded local-contrast sharpening in Vulkan presentation; bypass the separate HUD overlay.
+- Add an English Image quality launcher tab and native settings/CLI options. Original keeps all effects off; Balanced and Quality enable mild enhancements.
+- Add game-data-free CPU/GPU image tests. See docs/RENDERER-QUALITY-PREVIEW.md for limits and local verification scope.
+
 ## 1.3.0 - 2026-12-12
 
 - Move Windows controller setup into a readable launcher tab with live input capture, persistent device selection, family labels and primary binding editing. Disable the old F1 overlay for Windows-launcher starts; constrain its fallback size for direct starts.

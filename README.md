@@ -4,10 +4,9 @@ An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Version 1.3.0:** ROM-free Windows installers and a portable/RecompLauncher build
-now include reference-free HD packs, standalone portable data and readable
-controller setup in the Windows launcher. See [release notes](docs/RELEASE-1.3.0.md)
-and [launcher setup](docs/RECOMPLAUNCHER.md). Catalog listing remains a separate step.
+**Version 1.4.0:** adds optional stable texture filtering, spatial edge smoothing
+and adjustable sharpening to the Windows launcher. See [release notes](docs/RELEASE-1.4.0.md)
+and [renderer details](docs/RENDERER-QUALITY-PREVIEW.md).
 
 **Achievements:** [offline PAL compatibility tools](docs/PAL-ACHIEVEMENTS.md) identify the original PAL disc and observe exported MSR rules without submitting unlocks. The existing RetroAchievements set currently supports USA Rev A; online PAL achievement support is not enabled. Offline tools: Powered by RetroAchievements (retroachievements.org).
 
@@ -20,7 +19,7 @@ and [launcher setup](docs/RECOMPLAUNCHER.md). Catalog listing remains a separate
 ## Download and install
 
 
-1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.3.0-NO-ROM-Setup.exe** or the script-based **MSR-HD-1.3.0-NO-ROM-Setup.zip**.
+1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.4.0-NO-ROM-Setup.exe** or the script-based **MSR-HD-1.4.0-NO-ROM-Setup.zip**.
 2. Run the EXE installer, or extract the entire setup ZIP and run **Install.cmd**.
 3. Choose an installation directory and browse to your MSR PAL V1.009 CHD.
 4. Setup checks the image and copies it into the installation as **rom/MSR.chd**. Your source file is not moved or changed.
@@ -30,14 +29,14 @@ Supported CHD SHA-256: 6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a
 
 Windows 10/11 x64 and Vulkan 1.1-capable graphics drivers are required. Hardware testing used an AMD Radeon RX 7900 XT.
 
-For RecompLauncher, download **MSR-HD-1.3.0-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). Keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
+For RecompLauncher, download **MSR-HD-1.4.0-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). Keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
 
-## New in 1.3.0
+## New in 1.4.0
 
-Bundled reference-free HD art, a Windows Controllers tab with live rebinding and
-device selection, corrected player-one routing, standalone portable mode,
-commented native settings and an Original default preset. Existing profiles are
-preserved. [Release notes](docs/RELEASE-1.3.0.md) describe tests and limits. Online
+Stable world-texture filtering, spatial edge smoothing and adjustable sharpening
+are now available in the **Image quality** tab. The **Original**, **Balanced** and
+**Quality** profiles set the effects to sensible starting values. Existing profiles
+are preserved. [Release notes](docs/RELEASE-1.4.0.md) describe tests and limits. Online
 RetroAchievements/Recomp Achievements and native 60/120 FPS are not enabled.
 
 ## Rewind introduced in 1.1.0

@@ -11,6 +11,7 @@ layout(push_constant) uniform Push {
     vec2 texel;
     vec2 taps;
     vec2 mode;
+    vec2 quality;
 } push;
 
 layout(location = 0) out vec2 v_uv;

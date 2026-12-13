@@ -1,4 +1,4 @@
-# MSR HD 1.3.0 — Setup and rewind
+# MSR HD 1.4.0 — Setup and rewind
 
 MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix
 
@@ -70,3 +70,7 @@ folder to retain them. RecompLauncher uses its managed recompdata root instead.
 Existing data is never automatically moved between those two roots. Native
 settings.ini includes English comments; graphics.json stores Windows-launcher
 choices and remains valid JSON. Back up the entire data folder before upgrading.
+
+## Image quality
+
+Open **Image quality** in the launcher to toggle stable texture filtering and spatial edge smoothing, and select Off, Low or Moderate image sharpening. Original disables these options; Balanced and Quality enable mild settings. Spatial AA automatically skips images downsampled from a higher resolution. See RENDERER-QUALITY-PREVIEW.md for details.

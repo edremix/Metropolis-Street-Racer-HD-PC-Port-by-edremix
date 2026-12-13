@@ -1,4 +1,4 @@
-﻿param([switch]$Quick, [string]$Preset, [switch]$FullScreen, [switch]$CheckOnly, [string]$Preview, [int]$TestFrames=0, [switch]$TestUI, [switch]$PreviewCheats, [switch]$PreviewGameplay, [switch]$PreviewControllers, [string]$DiscPath)
+﻿param([switch]$Quick, [string]$Preset, [switch]$FullScreen, [switch]$CheckOnly, [string]$Preview, [int]$TestFrames=0, [switch]$TestUI, [switch]$PreviewCheats, [switch]$PreviewGameplay, [switch]$PreviewControllers, [switch]$PreviewImageQuality, [string]$DiscPath)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -10,7 +10,7 @@ $data = Join-Path $base 'data'
 $file = Join-Path $data 'graphics.json'
 $disc = Join-Path $base 'rom\MSR.chd'
 if($DiscPath){$disc=[IO.Path]::GetFullPath($DiscPath)}
-$config = [pscustomobject]@{Profile='Custom'; Aspect='16:9'; Resolution='1920x1080'; GPU='auto'; FullScreen=$false; AF16=$false; SSAA=$false; HD=$false; MenuHD=$true; CarHD=$true; TexturePath=''; CheatCars=$false; CheatOpenAll=$false; CheatMenu=$false; Rewind=$false; ControllerStyle='auto'; ControllerGUID=''}
+$config = [pscustomobject]@{Profile='Custom'; Aspect='16:9'; Resolution='1920x1080'; GPU='auto'; FullScreen=$false; AF16=$false; SSAA=$false; HD=$false; MenuHD=$true; CarHD=$true; TexturePath=''; CheatCars=$false; CheatOpenAll=$false; CheatMenu=$false; Rewind=$false; ControllerStyle='auto'; ControllerGUID=''; StableFilter=$false; EdgeAA=$false; Sharpening=0.0}
 if (Test-Path -LiteralPath (Join-Path $base 'portable.txt')) {
     $config.Profile='Original';$config.Aspect='4:3';$config.Resolution='640x480'
     $config.MenuHD=$false;$config.CarHD=$false
@@ -18,7 +18,7 @@ if (Test-Path -LiteralPath (Join-Path $base 'portable.txt')) {
 if (Test-Path -LiteralPath $file) {
     try {
         $saved = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
-        foreach ($key in @('Profile','Aspect','Resolution','GPU','FullScreen','AF16','SSAA','HD','MenuHD','CarHD','TexturePath','CheatCars','CheatOpenAll','CheatMenu','Rewind','ControllerStyle','ControllerGUID')) {
+        foreach ($key in @('Profile','Aspect','Resolution','GPU','FullScreen','AF16','SSAA','HD','MenuHD','CarHD','TexturePath','CheatCars','CheatOpenAll','CheatMenu','Rewind','ControllerStyle','ControllerGUID','StableFilter','EdgeAA','Sharpening')) {
             if ($null -ne $saved.$key) { $config.$key = $saved.$key }
         }
     } catch { Write-Warning 'Cannot read graphics settings. Using defaults.' }
@@ -146,6 +146,22 @@ if (-not $Quick) {
     $hd = Check $graphicsTab 'Enable HD world textures' 316 $config.HD
     $menuHD = Check $graphicsTab 'HD menus, logos and smooth fonts' 389 $config.MenuHD
     $carHD = Check $graphicsTab 'HD vehicle textures (entire fleet)' 421 $config.CarHD
+    $imageTab=New-Object System.Windows.Forms.TabPage; $imageTab.Text='Image quality'
+    $tabs.TabPages.Add($imageTab)
+    $stable=Check $imageTab 'Stable texture filtering (reduces distant texture shimmer)' 24 $config.StableFilter
+    $edgeAA=Check $imageTab 'Spatial edge anti-aliasing (FXAA-style)' 65 $config.EdgeAA
+    $sharpLabel=New-Object System.Windows.Forms.Label
+    $sharpLabel.Text='Image sharpening';$sharpLabel.Location=New-Object System.Drawing.Point(24,113)
+    $sharpLabel.Size=New-Object System.Drawing.Size(190,28);$imageTab.Controls.Add($sharpLabel)
+    $sharpBox=New-Object System.Windows.Forms.ComboBox
+    $sharpBox.DropDownStyle='DropDownList';$sharpBox.Location=New-Object System.Drawing.Point(235,109)
+    $sharpBox.Size=New-Object System.Drawing.Size(355,30);$sharpBox.Items.AddRange([object[]]@('Off','Low (recommended)','Moderate'))
+    $sharpBox.SelectedIndex=if([double]$config.Sharpening -ge 0.225){2}elseif([double]$config.Sharpening -ge 0.075){1}else{0}
+    $imageTab.Controls.Add($sharpBox)
+    $imageHelp=New-Object System.Windows.Forms.Label
+    $imageHelp.Location=New-Object System.Drawing.Point(24,178);$imageHelp.Size=New-Object System.Drawing.Size(598,280)
+    $imageHelp.Text="Stable filtering improves repeated world textures and preserves sharp HD menu artwork.`r`n`r`nEdge anti-aliasing smooths native-size edges. It automatically bypasses images downsampled from a higher resolution. It can soften fine detail.`r`n`r`nSharpening adds restrained local contrast without bright halos. The separate HUD overlay bypasses both image effects.`r`n`r`nOriginal disables all three. Balanced and Quality enable stable filtering, edge anti-aliasing and Low sharpening.`r`n`r`nThese options work through Vulkan on AMD, NVIDIA and Intel. They do not change game or audio speed."
+    $imageTab.Controls.Add($imageHelp)
     $packPath = New-Object System.Windows.Forms.TextBox
     $packPath.Location=New-Object System.Drawing.Point(24,351)
     $packPath.Size=New-Object System.Drawing.Size(475,28);$packPath.ReadOnly=$true
@@ -172,18 +188,22 @@ if (-not $Quick) {
             if ($name -eq 'Original') {
                 $aspectBox.SelectedItem='4:3';$resolutionBox.SelectedItem='640x480'
                 $af.Checked=$false;$ssaa.Checked=$false;$hd.Checked=$false;$menuHD.Checked=$false;$carHD.Checked=$false
+                $stable.Checked=$false;$edgeAA.Checked=$false;$sharpBox.SelectedIndex=0
             } else {
                 $balanced=@{'4:3'='1280x960';'16:9'='1920x1080';'21:9'='2560x1080';'32:9'='3840x1080'}
                 $quality=@{'4:3'='1920x1440';'16:9'='2560x1440';'21:9'='3440x1440';'32:9'='5120x1440'}
                 $sizes=if ($name -eq 'Quality') { $quality } else { $balanced }
                 $resolutionBox.SelectedItem=$sizes[[string]$aspectBox.SelectedItem]
                 $af.Checked=$true;$hd.Checked=$true;$ssaa.Checked=$false;$menuHD.Checked=$true;$carHD.Checked=$true
+                $stable.Checked=$true;$edgeAA.Checked=$true;$sharpBox.SelectedIndex=1
             }
         } finally { $script:applyingProfile=$false }
     })
     $custom={ if (-not $script:applyingProfile) { $qualityBox.SelectedItem='Custom' } }
     foreach ($c in @($aspectBox,$resolutionBox)) { $c.Add_SelectedIndexChanged($custom) }
     foreach ($c in @($af,$ssaa,$hd,$menuHD,$carHD)) { $c.Add_CheckedChanged($custom) }
+    foreach ($c in @($stable,$edgeAA)) { $c.Add_CheckedChanged($custom) }
+    $sharpBox.Add_SelectedIndexChanged($custom)
     Label 'World, menu and vehicle HD packs can be toggled separately.' 459
     Label 'W: Accelerate    Q: Brake    Arrows: Steer    Enter: Start/Pause' 497
     Label 'AMD, NVIDIA and Intel: Vulkan 1.1 drivers required.' 535
@@ -214,6 +234,7 @@ if (-not $Quick) {
         if ($PreviewCheats) { $tabs.SelectedTab=$cheatsTab }
         if ($PreviewGameplay) { $tabs.SelectedTab=$gameplayTab }
         if ($PreviewControllers) { $tabs.SelectedTab=$script:MsrControllers.Tab }
+        if ($PreviewImageQuality) { $tabs.SelectedTab=$imageTab }
         $form.ShowInTaskbar = $false
         $form.Opacity = 0
         $form.Show()
@@ -241,8 +262,10 @@ if (-not $Quick) {
         }
         $qualityBox.SelectedItem='Original'
         if ($resolutionBox.SelectedItem -ne '640x480' -or $hd.Checked -or $af.Checked -or $ssaa.Checked -or $menuHD.Checked -or $carHD.Checked) { throw 'Original profile failed' }
+        if($stable.Checked -or $edgeAA.Checked -or $sharpBox.SelectedIndex -ne 0){throw 'Original image effects failed'}
         $aspectBox.SelectedItem='32:9';$qualityBox.SelectedItem='Balanced'
         if ($resolutionBox.SelectedItem -ne '3840x1080' -or -not $hd.Checked -or -not $af.Checked -or $ssaa.Checked -or -not $menuHD.Checked -or -not $carHD.Checked) { throw 'Balanced profile failed' }
+        if(-not $stable.Checked -or -not $edgeAA.Checked -or $sharpBox.SelectedIndex -ne 1){throw 'Balanced image effects failed'}
         $qualityBox.SelectedItem='Quality'
         if ($resolutionBox.SelectedItem -ne '5120x1440') { throw 'Quality profile failed' }
         $ssaa.Checked=$true
@@ -260,6 +283,14 @@ if (-not $Quick) {
             $point=New-Object System.Drawing.Point([int]($c.Left+$c.Width*.5),[int]($c.Top+$c.Height*.5))
             if ($graphicsTab.GetChildAtPoint($point) -ne $c) { throw 'Graphics toggle covered by another control' }
         }
+        $tabs.SelectedTab=$imageTab;[System.Windows.Forms.Application]::DoEvents()
+        foreach($c in @($stable,$edgeAA,$sharpBox)){
+            $point=New-Object System.Drawing.Point([int]($c.Left+$c.Width*.5),[int]($c.Top+$c.Height*.5))
+            if($imageTab.GetChildAtPoint($point) -ne $c){throw 'Image quality control covered'}
+        }
+        $stable.Checked=$false;$edgeAA.Checked=$false;$sharpBox.SelectedIndex=0
+        if($qualityBox.SelectedItem -ne 'Custom'){throw 'Image quality manual override failed'}
+        $stable.Checked=$true;$edgeAA.Checked=$true;$sharpBox.SelectedIndex=1
         $tabs.SelectedTab=$cheatsTab;[System.Windows.Forms.Application]::DoEvents()
         foreach ($c in @($cars,$openAll,$menu)) {
             $point=New-Object System.Drawing.Point([int]($c.Left+$c.Width*.5),[int]($c.Top+$c.Height*.5))
@@ -288,6 +319,7 @@ if (-not $Quick) {
     $config.GPU = $gpuValues[$gpuBox.SelectedIndex]
     $config.FullScreen = $full.Checked
     $config.AF16=$af.Checked;$config.SSAA=$ssaa.Checked;$config.HD=$hd.Checked;$config.MenuHD=$menuHD.Checked;$config.CarHD=$carHD.Checked
+    $config.StableFilter=$stable.Checked;$config.EdgeAA=$edgeAA.Checked;$config.Sharpening=@(0.0,0.15,0.3)[$sharpBox.SelectedIndex]
     $config.TexturePath=$packPath.Text
     $config.Rewind=$rewind.Checked
     $config.CheatCars=$cars.Checked;$config.CheatOpenAll=$openAll.Checked;$config.CheatMenu=$menu.Checked
@@ -314,6 +346,7 @@ $gameArgs = @('--config',(Join-Path $base 'game\msr.toml'),'--disc',$disc,
     '--vmu',(Join-Path $data 'vmu_a1.bin'),'--bindings',(Join-Path $data 'bindings.ini'))
 if ($config.AF16) { $gameArgs += @('--anisotropy','16') } else { $gameArgs += @('--anisotropy','1') }
 if ($config.SSAA) { $gameArgs += @('--supersample','2') } else { $gameArgs += @('--supersample','1') }
+$gameArgs+=@('--stable-filter',([int][bool]$config.StableFilter).ToString(),'--post-aa',([int][bool]$config.EdgeAA).ToString(),'--sharpen',([double]$config.Sharpening).ToString([Globalization.CultureInfo]::InvariantCulture))
 if ($config.HD) {
     if (-not (Test-TexturePack $config.TexturePath)) { throw 'No compatible texture pack found.' }
     $gameArgs += @('--texture-pack',[string]$config.TexturePath,'--preload-textures')

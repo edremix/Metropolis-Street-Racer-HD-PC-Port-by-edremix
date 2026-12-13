@@ -1,485 +1,100 @@
-// The dreamcomp core launcher extension: settings, bare-launch defaults, widescreen and
-// presentation. Linked into every port executable (cmake/DreamcompPort.cmake).
-//
-// Flags it adds (`--help` lists them under "dreamcomp"):
-//   --widescreen / --no-widescreen   override the saved setting for this run
-//   --fit letterbox|crop|stretch     how the picture fills the window
-//   --set KEY=VALUE                  override any setting for this run
-//   --save-settings                  write this run's overrides back to the settings file
-//   --settings FILE                  use FILE instead of the per-user settings file
-//   --launcher / --no-launcher       open (or skip) the launcher window (docs/FRONTEND.md)
-//   --launcher-screenshot FILE.png   render the frontend's screens to PNGs and exit
-//   --launcher-screen NAME           the screen to open / to capture (--launcher-tab: alias)
-// In a window, Escape or a pad's Select/Back opens the settings panel over the running game.
-//   --launcher-size WxH              the launcher window's size (default 1280x720)
-// Settings it turns into engine flags: texture_pack, dump_textures (docs/TEXTURE-PACKS.md),
-// rumble (--rumble), mods (--mod, docs/MODS.md), aspect, fullscreen, scale.
-#include <atomic>
-#include <mutex>
-#include <algorithm>
-#include <cmath>
-#include <cstdio>
+// See texture_cache.h.
+#include "dream/render/vk/texture_cache.h"
+#include <iterator>
+
+#include "dream/render/png.h"
+#include "dream/render/mip_chain.h"
+
 #include <cstdlib>
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
 #include <cstring>
-#include <filesystem>
-#include <memory>
-#include <string>
-#include <unordered_map>
-#include <vector>
 
-#include "dream/render/display_list.h"
-#include "dream/runtime/host_ext.h"
-#include "dream/runtime/system.h"
-#include "dreamcomp/port.h"
-#include "dreamcomp/hud.h"
-#include "dreamcomp/sharp2d.h"
-#include "dreamcomp/settings.h"
+#include "dream/render/tsp.h"
 
-#include "dreamcomp/frontend.h"
-
-#ifndef DREAMCOMP_VERSION
-#define DREAMCOMP_VERSION "?"
-#endif
-
-#if __has_include("dream/render/vk/present.h") && defined(DREAM_WITH_RENDERER)
-#include "dream/render/vk/present.h"
-#define DREAMCOMP_HAS_PRESENTER 1
-#endif
-
-#ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <windows.h>
-#include <io.h>
-#else
-#include <unistd.h>
-#endif
-
-namespace dreamcomp {
+namespace dream::render::vk {
 
 namespace {
 
-const PortInfo* g_port = nullptr;
-Settings g_settings;
-// Function-local: the port's generated initialiser may run before this file's globals.
-std::string& port_version_ref() {
-    static std::string v;
-    return v;
+constexpr std::uint32_t kMaxTextures = 2048;
+
+// Repeat and mirror only describe what happens outside the unit square. A polygon that never goes
+// there cannot tell them apart from clamping at the guest's own resolution, and above it clamping
+// is the only one that does not fetch the far edge of the texture for the outermost half-texel.
+VkSamplerAddressMode address_mode(bool clamp, bool flip, bool tiled) {
+    if (clamp || !tiled)
+        return VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+    return flip ? VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT : VK_SAMPLER_ADDRESS_MODE_REPEAT;
 }
 
-// "dreamcomp 0.1.0 ¬∑ Soulcalibur 0.1.0", bottom-left in the launcher.
-std::string version_line() {
-    std::string v = std::string("dreamcomp ") + DREAMCOMP_VERSION;
-    if (g_port && g_port->title)
-        v += std::string("  \xC2\xB7  ") + g_port->title +
-             (port_version_ref().empty() ? std::string() : " " + port_version_ref());
-    return v;
+}  // namespace
+
+TextureCache::~TextureCache() {
+    destroy();
 }
 
-std::filesystem::path exe_dir(const std::string& argv0) {
-#ifdef _WIN32
-    wchar_t buf[MAX_PATH];
-    const DWORD n = GetModuleFileNameW(nullptr, buf, MAX_PATH);
-    if (n > 0 && n < MAX_PATH)
-        return std::filesystem::path(buf).parent_path();
-#endif
-    std::error_code ec;
-    auto p = std::filesystem::absolute(argv0, ec);
-    return ec ? std::filesystem::current_path() : p.parent_path();
-}
-
-bool has_flag(const std::vector<std::string>& a, const char* f) {
-    return std::find(a.begin(), a.end(), f) != a.end();
-}
-
-std::string flag_value(const std::vector<std::string>& a, const char* f) {
-    for (std::size_t i = 1; i + 1 < a.size(); ++i)
-        if (a[i] == f)
-            return a[i + 1];
-    return {};
-}
-
-// Removes every `f` (and its value when `takes_value`) so the engine never sees the flag.
-void drop_flag(std::vector<std::string>& a, const char* f, bool takes_value) {
-    for (std::size_t i = 1; i < a.size();) {
-        if (a[i] == f)
-            a.erase(a.begin() + static_cast<std::ptrdiff_t>(i),
-                    a.begin() + static_cast<std::ptrdiff_t>(std::min(a.size(), i + (takes_value ? 2 : 1))));
-        else
-            ++i;
-    }
-}
-
-// `rumble` (0-100, default 100) -> --rumble N; `volume` (0-100) -> --volume N; `mods = a,b` -> --mod <config dir>/mods/a ...
-// (first wins, docs/MODS.md). A flag the user passed wins over the setting.
-void add_input_and_mod_flags(std::vector<std::string>& args,
-                             const std::filesystem::path& config_dir) {
-    if (!has_flag(args, "--rumble") && !g_settings.get("rumble").empty()) {
-        args.push_back("--rumble");
-        args.push_back(std::to_string(std::clamp(g_settings.get_int("rumble", 100), 0, 100)));
-    }
-    if (!has_flag(args, "--volume") && !g_settings.get("volume").empty()) {
-        args.push_back("--volume");
-        args.push_back(std::to_string(std::clamp(g_settings.get_int("volume", 100), 0, 100)));
-    }
-    if (!has_flag(args, "--soft-clip") && g_settings.get("clip", "hard") == "soft")
-        args.push_back("--soft-clip");
-    if (has_flag(args, "--mod"))
-        return;
-    const std::string mods = g_settings.get("mods");
-    std::size_t at = 0;
-    while (at < mods.size()) {
-        std::size_t comma = mods.find(',', at);
-        if (comma == std::string::npos)
-            comma = mods.size();
-        std::string name = mods.substr(at, comma - at);
-        at = comma + 1;
-        const auto b = name.find_first_not_of(" \t");
-        if (b == std::string::npos)
-            continue;
-        name = name.substr(b, name.find_last_not_of(" \t") - b + 1);
-        const auto dir = config_dir / "mods" / name;
-        std::error_code ec;
-        if (!std::filesystem::is_directory(dir, ec)) {
-            std::fprintf(stderr, "dreamcomp: mod %s: no folder %s\n", name.c_str(),
-                         dir.string().c_str());
-            continue;
-        }
-        args.push_back("--mod");
-        args.push_back(dir.string());
-    }
-}
-
-// Texture packs and dumps (docs/TEXTURE-PACKS.md). `texture_pack` names the pack directory;
-// unset, `<config dir>/textures` is used when it exists, and "off" turns packs off.
-// `dump_textures = true` writes every new texture to `<config dir>/texture_dump/`. The config dir
-// is the settings file's own directory, so `--settings` moves both with it. A flag the user passed
-// wins over the setting.
-void add_texture_flags(std::vector<std::string>& args, const std::filesystem::path& config_dir) {
-    if (!has_flag(args, "--texture-pack")) {
-        std::string pack = g_settings.get("texture_pack");
-        std::error_code ec;
-        if (pack.empty() && std::filesystem::is_directory(config_dir / "textures", ec))
-            pack = (config_dir / "textures").string();
-        if (pack == "off" || pack == "none" || pack == "false")
-            pack.clear();
-        if (!pack.empty()) {
-            args.push_back("--texture-pack");
-            args.push_back(pack);
-        }
-    }
-    if (!has_flag(args, "--dump-textures") && g_settings.get_bool("dump_textures", false)) {
-        args.push_back("--dump-textures");
-        args.push_back((config_dir / "texture_dump").string());
-    }
-}
-
-// "16:9" -> 1.7778. The setting `aspect` (default 16:9) applies to ports that implement
-// PortInfo::widescreen; others stay 4:3. The older `widescreen = false` key still means 4:3.
-float parse_aspect(const std::string& s) {
-    const auto colon = s.find(':');
-    if (colon == std::string::npos)
-        return 4.0f / 3.0f;
-    const float w = std::strtof(s.c_str(), nullptr);
-    const float h = std::strtof(s.c_str() + colon + 1, nullptr);
-    return (w > 0.0f && h > 0.0f) ? std::clamp(w / h, 4.0f / 3.0f, 4.0f) : 4.0f / 3.0f;
-}
-
-// Aspect ratio, as in the N64 recomps: `aspect = original` always shows the 4:3 picture (bars
-// on a wider window), `expanded` widens the game's view to the window's own shape, never
-// stretching. Older values ("4:3", "16:9", ...) read as original / expanded.
-bool expanded_aspect() {
-    if (!g_port || !g_port->widescreen)
+bool TextureCache::create(Context& ctx, VkDescriptorSetLayout layout) {
+    ctx_ = &ctx;
+    layout_ = layout;
+    VkDescriptorPoolSize size{};
+    size.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    size.descriptorCount = kMaxTextures;
+    VkDescriptorPoolCreateInfo dpci{};
+    dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    dpci.maxSets = kMaxTextures;
+    dpci.poolSizeCount = 1;
+    dpci.pPoolSizes = &size;
+    dpci.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+    if (vkCreateDescriptorPool(ctx.device(), &dpci, nullptr, &pool_) != VK_SUCCESS) {
+        error_ = "vkCreateDescriptorPool failed";
         return false;
-    const std::string a = g_settings.get("aspect", "expanded");
-    if (a == "original" || a == "4:3")
-        return false;
-    if (g_settings.get("aspect").empty() && !g_settings.get("widescreen").empty())
-        return g_settings.get_bool("widescreen", true);
+    }
     return true;
 }
 
-// The shape in effect now: 4:3, or with Expanded the window's (clamped to what the port has been
-// verified with); kept by Core::follow_window(), read by the widescreen hook and the HUD fix.
-float g_aspect_now = 4.0f / 3.0f;
-
-float target_aspect() { return g_aspect_now; }
-
-// `--aspect W:H` wider than 4:3 on the command line: that fixed shape for this run, whatever the
-// window's (headless shots and tests at 21:9 without a 21:9 screen). 0: follow the window. Not a
-// setting: the saved `aspect` keeps meaning original / expanded.
-float g_fixed_aspect = 0.0f;
-
-float parse_ratio(const std::string& s) {
-    float w = 0.0f, h = 0.0f;
-    if (std::sscanf(s.c_str(), "%f:%f", &w, &h) == 2 && w > 0.0f && h > 0.0f)
-        return w / h;
-    return 0.0f;
+void TextureCache::set_memory(const std::uint8_t* vram, std::size_t vram_size,
+                              const std::uint32_t* palette_ram, PaletteFormat palette_format) {
+    vram_ = vram;
+    vram_size_ = vram_size;
+    if (palette_ram)
+        unpack_palette(palette_ram, palette_format, palette_);
+    rehash_banks();
+    invalidate();
 }
 
-// The shape Expanded asks for from a window of `window_aspect` (0: not known yet).
-float expanded_target(float window_aspect) {
-    const float a = g_fixed_aspect > 0.0f ? g_fixed_aspect
-                    : window_aspect > 0.0f ? window_aspect
-                                           : 16.0f / 9.0f;
-    return std::clamp(a, 4.0f / 3.0f, g_port ? g_port->max_aspect : 4.0f / 3.0f);
-}
-
-class Core final : public dream::host::Extension {
-public:
-    const char* name() const override { return "dreamcomp"; }
-
-    void adjust_args(std::vector<std::string>& args) override {
-        const bool bare = args.size() == 1;
-        const std::string id = g_port && g_port->id ? g_port->id : "dreamcomp";
-        // The launcher opts in with one root for settings, cards, bindings, cache and logs.
-        // Explicit paths still win. portable.txt opts standalone launches into local data.
-        const char* managed_data = std::getenv("RECOMPLAUNCHER_DATA");
-        const bool managed = managed_data && *managed_data;
-        const auto portable_root = exe_dir(args[0]) / "data";
-        const bool portable = !managed && std::filesystem::is_regular_file(exe_dir(args[0]) / "portable.txt");
-#ifdef _WIN32
-        _putenv_s("DREAMCOMP_PORTABLE_DATA", portable ? portable_root.string().c_str() : "");
-#else
-        setenv("DREAMCOMP_PORTABLE_DATA", portable ? portable_root.string().c_str() : "", 1);
-#endif
-        if (managed || portable) {
-            const auto root = default_config_dir(id);
-            const auto logs = root / "logs";
-            std::error_code ec;
-            std::filesystem::create_directories(logs, ec);
-            if (ec) {
-                std::fprintf(stderr, "Cannot create game data folder: %s\n", ec.message().c_str());
-                std::exit(2);
-            }
-            std::filesystem::create_directories(root / "mods", ec);
-            // Three runs, including the current one. Keep stdout and stderr together so
-            // the launcher's crash report includes the diagnostic immediately before exit.
-            std::filesystem::remove(logs / "run-2.log", ec);
-            std::filesystem::rename(logs / "run-1.log", logs / "run-2.log", ec);
-            ec.clear();
-            std::filesystem::rename(logs / "run.log", logs / "run-1.log", ec);
-#ifdef _WIN32
-            _putenv_s("DREAM_CRASH_DIR", logs.string().c_str());
-            FILE* redirected = nullptr;
-            _wfreopen_s(&redirected, (logs / "run.log").c_str(), L"w", stdout);
-            if (!redirected || _dup2(_fileno(stdout), _fileno(stderr)) != 0)
-                std::exit(2);
-#else
-            setenv("DREAM_CRASH_DIR", logs.string().c_str(), 1);
-            if (!std::freopen((logs / "run.log").c_str(), "w", stdout) ||
-                dup2(fileno(stdout), fileno(stderr)) < 0)
-                std::exit(2);
-#endif
-            std::setvbuf(stdout, nullptr, _IONBF, 0);
-            if (!has_flag(args, "--bindings")) {
-                args.push_back("--bindings");
-                args.push_back((root / "bindings.ini").string());
-            }
-        }
-        // Launcher flags are dreamcomp's alone: take them out before the engine parses.
-        const bool want_launcher = has_flag(args, "--launcher");
-        const char* env_nl = std::getenv("DREAMCOMP_NO_LAUNCHER");
-        const bool no_launcher =
-            has_flag(args, "--no-launcher") || (env_nl && *env_nl && *env_nl != '0');
-        const std::string shot = flag_value(args, "--launcher-screenshot");
-        std::string shot_tab = flag_value(args, "--launcher-screen");
-        if (shot_tab.empty())
-            shot_tab = flag_value(args, "--launcher-tab");
-        const std::string shot_size = flag_value(args, "--launcher-size");
-        drop_flag(args, "--launcher", false);
-        drop_flag(args, "--no-launcher", false);
-        drop_flag(args, "--launcher-screenshot", true);
-        drop_flag(args, "--launcher-tab", true);
-        drop_flag(args, "--launcher-screen", true);
-        drop_flag(args, "--launcher-size", true);
-        // Double-clicked, or the launcher asked for: the play path with the saved settings.
-        const bool play = bare || want_launcher;
-
-        std::filesystem::path file = flag_value(args, "--settings");
-        if (file.empty() && !managed)
-            if (const char* env = std::getenv("DREAMCOMP_SETTINGS"))
-                file = env;
-        if (file.empty())
-            file = default_config_dir(id) / "settings.ini";
-        g_settings.load(file);
-        if(g_port && !g_port->settings_defaults.empty() && !std::filesystem::exists(file))
-            save_on_exit_ = true;
-        if (g_port) for (const auto& [key,value] : g_port->settings_defaults)
-            if (g_settings.get(key,"\x01") == "\x01" &&
-                (key!="visual_preset" || !std::filesystem::exists(file))) g_settings.set(key,value);
-        std::string preset=flag_value(args,"--preset");
-        if(!preset.empty()) {
-            if(preset!="original" && preset!="hd") {std::fprintf(stderr,"Unknown preset: choose original or hd\n");std::exit(2);}
-            g_settings.set("visual_preset",preset);
-        }
-        drop_flag(args,"--preset",true);
-        preset=g_settings.get("visual_preset");
-        if(preset=="original") {
-            g_settings.set("texture_pack","off");
-        } else if(preset=="hd") {
-            const auto textures=exe_dir(args[0])/"textures";
-            for(const auto& item : {std::pair{"--texture-pack","HD-Starter"},
-                {"--ui-texture-pack","Menu-HD"},{"--vehicle-texture-pack","Vehicle-HD"}}) {
-                if(!has_flag(args,item.first)) {
-                    if(!std::filesystem::is_directory(textures/item.second)) {
-                        std::fprintf(stderr,"HD preset requires the optional textures folder\n");std::exit(2);
-                    }
-                    args.push_back(item.first);args.push_back((textures/item.second).string());
-                }
-            }
-        }
-        if (managed) {
-            if (const char* mode = std::getenv("RECOMPLAUNCHER_MODE"))
-                g_settings.set("fullscreen", std::strcmp(mode, "bigpicture") == 0 ? "true" : "false");
-        }
-
-        if (!has_flag(args, "--config")) {
-            // A packaged port keeps its config next to the executable; a build tree one level up.
-            const auto dir = exe_dir(args[0]);
-            for (const auto& cand : {dir / (id + ".toml"), dir / "game" / (id + ".toml"),
-                                     dir.parent_path().parent_path() / "game" / (id + ".toml")}) {
-                if (std::filesystem::exists(cand)) {
-                    args.push_back("--config");
-                    args.push_back(cand.string());
-                    break;
-                }
-            }
-        }
-        // The launcher runs before anything is derived from the settings: Start saves the
-        // player's choices, and everything below builds the engine's flags from them.
-        if (!shot.empty() || (play && !no_launcher))
-            run_launcher(args, shot, shot_tab, shot_size);
-        // `--set` is parsed after this, but the texture keys decide which engine flags to add
-        // here, so those two are applied now. parse_arg sets them again to the same value, and a
-        // setting only becomes dirty once, so --save-settings behaves as it does for any key.
-        for (std::size_t i = 1; i + 1 < args.size(); ++i) {
-            if (args[i] != "--set")
-                continue;
-            const std::string& kv = args[i + 1];
-            const auto eq = kv.find('=');
-            const std::string key = kv.substr(0, eq);
-            if (eq != std::string::npos &&
-                (key == "texture_pack" || key == "dump_textures" || key == "aspect" ||
-                 key == "fullscreen" || key == "scale" || key == "rumble" || key == "mods" || key == "volume" || key == "clip" ||
-                 key == "fps" || key == "frame_timing" || key == "latency"))
-                g_settings.set(key, kv.substr(eq + 1));
-        }
-        // An explicit pixel size also selects its view shape unless the user chose one.
-        if (!has_flag(args, "--aspect") && !has_flag(args, "--widescreen") &&
-            !has_flag(args, "--no-widescreen")) {
-            const std::string pixels = flag_value(args, "--resolution");
-            unsigned w = 0, h = 0;
-            char tail = 0;
-            if (std::sscanf(pixels.c_str(), "%ux%u%c", &w, &h, &tail) == 2 && h) {
-                args.push_back("--aspect");
-                args.push_back(std::to_string(w) + ":" + std::to_string(h));
-            }
-        }
-        // The aspect flags decide the render target's shape, which the engine needs before it
-        // parses anything: apply them now too (parse_arg consumes them later).
-        for (std::size_t i = 1; i < args.size(); ++i) {
-            if (args[i] == "--widescreen")
-                g_settings.set("aspect", "16:9");
-            else if (args[i] == "--no-widescreen")
-                g_settings.set("aspect", "4:3");
-            else if (args[i] == "--aspect" && i + 1 < args.size()) {
-                g_settings.set("aspect", args[i + 1]);
-                const float r = parse_ratio(args[i + 1]);
-                if (r > 0.0f && r <= 4.0f / 3.0f + 0.01f)
-                    g_settings.set("aspect", "original");
-                g_fixed_aspect = r > 4.0f / 3.0f + 0.01f ? r : 0.0f;
-            }
-        }
-        add_texture_flags(args, g_settings.file().parent_path());
-        add_input_and_mod_flags(args, g_settings.file().parent_path());
-        // Expanded starts at 16:9 (the window opens at that shape) and then follows the window.
-        g_aspect_now = expanded_aspect() ? expanded_target(0.0f) : 4.0f / 3.0f;
-        const float aspect = target_aspect();
-        if (aspect > 4.0f / 3.0f + 0.01f && g_port->widescreen_anamorphic &&
-            !has_flag(args, "--render-aspect")) {
-            args.push_back("--render-aspect");
-            args.push_back(std::to_string(aspect));
-        }
-        if (g_settings.get_bool("fullscreen", false) && !has_flag(args, "--fullscreen"))
-            args.push_back("--fullscreen");
-        // Frame rate (docs/INTERPOLATION.md): auto blends a frame between game frames on displays
-        // above 60 Hz; 120 forces it; 60 is the game's own rate only.
-        if (!has_flag(args, "--interpolate") && !has_flag(args, "--interpolate-auto")) {
-            const std::string fps = g_settings.get("fps", "auto");
-            if (fps == "auto")
-                args.push_back("--interpolate-auto");
-            else if (fps == "120")
-                args.push_back("--interpolate");
-        }
-        // Frame timing (docs/PACING.md): "display" (default) paces the game at the display's
-        // rate when it is within 0.5 % of the game's, so a 60 Hz panel never repeats a frame;
-        // "exact" keeps the Dreamcast's 59.94 Hz.
-        if (g_settings.get("frame_timing", "display") != "exact" && !has_flag(args, "--sync-display"))
-            args.push_back("--sync-display");
-        // Latency (docs/PACING.md): "low" presents through DXGI on Windows (about 13 ms less where
-        // every frame is finished in time); "standard" (default) through the Vulkan swapchain.
-        if (g_settings.get("latency", "standard") == "low" && !has_flag(args, "--present-path")) {
-            args.push_back("--present-path");
-            args.push_back("dxgi");
-        }
-
-        // For the in-game menu (wants_overlay()).
-        config_path_ = flag_value(args, "--config");
-        exe_dir_ = exe_dir(args[0]);
-        // HUD overrides: the port's beside its config, the player's beside the settings.
-        if (!config_path_.empty())
-            hud_port_file_ = config_path_.parent_path() / "hud_overrides.ini";
-        if (!g_settings.file().empty())
-            hud_user_file_ = g_settings.file().parent_path() / "hud_overrides.ini";
-        load_hud_overrides();
-
-        if (!has_flag(args, "--disc")) {
-            const std::string disc = g_settings.get("disc");
-            if (!disc.empty()) {
-                args.push_back("--disc");
-                args.push_back(disc);
-            }
-        }
-        // Played in a window -- double-clicked, --launcher, or `--window` (tools/dc.py run) -- with
-        // the player's saved choices. A flag given on the command line wins (scenarios pass their
-        // own --scale and --vmu). Until 2026-10-07 only the first two got them: `dc.py run
-        // --window` started at 1x and with no memory card, so the game could not save.
-        if (play || has_flag(args, "--window")) {
-            if (!has_flag(args, "--window"))
-                args.push_back("--window");
-            if (!has_flag(args, "--scale")) {
-                args.push_back("--scale");
-                args.push_back(std::to_string(std::clamp(g_settings.get_int("scale", 2), 1, 8)));
-            }
-            if (!has_flag(args, "--vmu")) {
-                const std::string vmu = g_settings.get(
-                    "vmu", (default_config_dir(id) / "vmu_a1.bin").string());
-                // The engine creates a missing card, but not the folder it lives in, which on a
-                // first launch does not exist yet.
-                std::error_code ec;
-                std::filesystem::create_directories(std::filesystem::path(vmu).parent_path(), ec);
-                args.push_back("--vmu");
-                args.push_back(vmu);
-            }
-        }
+void TextureCache::rehash_banks() {
+    for (unsigned b = 0; b < 64; ++b) {
+        std::uint64_t h = 0xCBF29CE484222325ull;
+        for (unsigned i = 0; i < 16; ++i) h = (h ^ palette_[b * 16 + i]) * 0x100000001B3ull;
+        bank_hash_[b] = h;
     }
+}
 
-    int parse_arg(int i, int argc, char** argv) override {
-        const char* a = argv[i];
-        auto next = [&]() -> const char* { return i + 1 < argc ? argv[i + 1] : nullptr; };
-        if (!std::strcmp(a, "--widescreen") || !std::strcmp(a, "--no-widescreen"))
-            return 1;  // applied in adjust_args
-        if (!std::strcmp(a, "--aspect") && next())
-            return 2;  // applied in adjust_args
-        if (!std::strcmp(a, "--fit") && next()) {
-            g_settings.set("fit", next());
-            return 2;
-        }
-        if (!std::strcmp(a, "--settings") && next())
-            return 2;  // consumed in adjust_args
-        if (!std::strcmp(a, "--save-settings")) {
-            save_on_exit_ = true;
+void TextureCache::free_retired(bool all) {
+    std::size_t keep = 0;
+    for (std::size_t i = 0; i < retired_.size(); ++i) {
+        if (all || retired_[i].first + kStageSlots < frame_)
+            free_entry(retired_[i].second);
+        else if (keep != i)
+            retired_[keep++] = std::move(retired_[i]);
+        else
+            ++keep;
+    }
+    retired_.resize(keep);
+}
+
+void TextureCache::begin_frame() {
+    ++frame_;
+    stage_slot_ = (stage_slot_ + 1) % kStageSlots;
+    stage_used_ = 0;
+    free_retired(false);
+    // Leave headroom under the pool (kMaxTextures descriptor sets) for one frame's new textures.
+    constexpr std::size_t kHigh = 1536, kLow = 1024;
+    if (entries_.size() < kHigh || !ctx_ || !ctx_->device())
+        return;
+    std::vector<std::pair<std::uint64_t, std::uint64_t>> age;  // last_frame, key
+    ˜NπÚ⁄$z{-ÆÈ‹j◊ùt_ = true;
             return 1;
         }
         if (!std::strcmp(a, "--set") && next()) {
