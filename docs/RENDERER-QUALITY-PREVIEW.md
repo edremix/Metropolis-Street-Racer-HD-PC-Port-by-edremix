@@ -1,8 +1,9 @@
-# Renderer quality preview
+# Renderer quality and vehicle-loading notes
 
-This local preview extends the existing Vulkan renderer. It keeps the original
-game simulation, audio, input and save formats. It does not depend on Unreal Engine
-or RTX Remix. No new public release is implied by these source changes.
+This document covers the Vulkan image options introduced in 1.4.0 and the vehicle
+texture-loading improvements in 1.5.0. The changes keep the original game
+simulation, audio, input and save formats. They do not depend on Unreal Engine or
+RTX Remix.
 
 The Windows graphics launcher has an **Image quality** tab:
 
@@ -25,6 +26,17 @@ Spatial AA automatically bypasses images being downsampled to the display.
 Both post effects sample resolved pixels and retain the original presentation sampler, preserving
 supersampling at text and geometry edges. The native racing frame rate
 and game timing are unchanged.
+
+## Vehicle texture loading (1.5.0)
+
+When texture preloading is enabled, the vehicle pack is decoded into a bounded
+CPU cache before gameplay. Static vehicle artwork can be matched before the
+native VRAM texture is decoded. Visible HD images are uploaded to the GPU only
+after they are requested by a rendered frame, with a 4 MiB upload budget per
+frame and a 32 MiB least-recently-used cache. Dynamic paint variants retain the
+native colour conversion path. This shifts PNG decoding and much of the upload
+work away from the vehicle-selection screen; it does not guarantee that every
+machine or car change is hitch-free.
 
 Direct launch equivalents:
 

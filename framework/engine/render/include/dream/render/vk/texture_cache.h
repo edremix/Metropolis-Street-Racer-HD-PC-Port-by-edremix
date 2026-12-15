@@ -101,6 +101,10 @@ public:
     // freed exactly as the decoded one would be, and the next decode looks it up again.
     TextureReplacer& replacer() noexcept { return replacer_; }
     VehiclePack& vehicles() noexcept { return vehicles_; }
+    // Upload only static vehicle textures seen in the last rendered frame.
+    void preload_visible_vehicle_images(VkCommandBuffer cmd);
+    std::size_t vehicle_gpu_texture_count() const noexcept { return vehicle_gpu_.size(); }
+    VkDeviceSize vehicle_gpu_resident_bytes() const noexcept { return vehicle_gpu_bytes_; }
 
 private:
     unsigned anisotropy_ = 1;
@@ -121,6 +125,9 @@ private:
         HostBuffer staging;
         TextureInfo info;
         std::uint64_t last_frame = 0;
+        std::uint64_t shared_vehicle_hash = 0;
+        VkDeviceSize gpu_bytes = 0;
+        bool owns_image = true;
     };
     // Per hardware key: what the key needs to know before the texture is decoded (dreamcomp).
     struct Meta {
@@ -148,6 +155,15 @@ private:
     VkDeviceSize stage_used_ = 0;
 
     void free_entry(Entry& e);
+    struct VehicleGpuPending {
+        std::uint64_t hash = 0;
+        std::vector<std::uint64_t> texture_keys;
+        VkDeviceSize upload_bytes = 0;
+    };
+    std::vector<VehicleGpuPending> vehicle_gpu_pending_;
+    std::unordered_map<std::uint64_t, Entry> vehicle_gpu_;
+    VkDeviceSize vehicle_gpu_bytes_ = 0;
+    VkDeviceSize mip_upload_bytes(std::uint32_t width,std::uint32_t height) const;
     VkSampler sampler_for(std::uint32_t tsp, bool tiled, bool ui = false, bool vehicle = false);
     // `width` x `height` is the image uploaded, which for a pack replacement is not the guest's
     // size; `entry.info` keeps the guest's, which is what invalidation needs.

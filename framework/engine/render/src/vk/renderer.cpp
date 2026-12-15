@@ -357,6 +357,7 @@ void Renderer::set_memory(const std::uint8_t* vram, std::size_t vram_size,
 // recorded inside one. The descriptor sets are remembered for the draw that follows.
 void Renderer::prepare(VkCommandBuffer upload, const Frame& frame) {
     frame_sets_.clear();
+    textures_.preload_visible_vehicle_images(upload);
     fallback_set_ = textures_.fallback(upload);
     // Two passes, because whether a texture is addressed with repeat or clamp is a property of
     // every polygon that samples it, not of the first one seen. One strip that genuinely wraps is

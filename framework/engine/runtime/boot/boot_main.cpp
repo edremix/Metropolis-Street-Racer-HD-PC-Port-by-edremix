@@ -1734,6 +1734,9 @@ void usage(const char* argv0, std::FILE* out) {
         "  --resolution WxH       exact internal render size, e.g. 1920x1080 or 5120x1440\n"
         "  --supersample 1|2      2 renders twice each dimension (4x SSAA); 1 disables it\n"
         "  --anisotropy N         texture filtering: 1 (off), 2, 4, 8 or 16\n"
+        "  --stable-filter 0|1    stable world mip filtering, preserving native levels\n"
+        "  --post-aa 0|1          spatial edge smoothing; separate HUD layer is excluded\n"
+        "  --sharpen 0..0.5       bounded local-contrast sharpening (default 0)\n"
         "  --gpu auto|INDEX|NAME  choose a Vulkan GPU (default: auto)\n"
         "  --list-gpus            list available Vulkan GPUs and exit\n"
         "  --render-aspect A      render target shape for anamorphic widescreen (e.g. 1.7778)\n"
@@ -1962,6 +1965,8 @@ int main(int argc, char** argv) {
     unsigned scale = 1;
     unsigned resolution_w = 0, resolution_h = 0;
     unsigned supersample = 1, anisotropy = 1;
+    bool stable_filter = false, post_aa = false;
+    float sharpening = 0.f;
     std::string gpu = "auto";
     bool list_gpus = false;
     // --texture-pack DIR / --dump-textures DIR (dreamcomp): replacement packs and the dump that
@@ -2156,6 +2161,20 @@ int main(int argc, char** argv) {
             supersample = static_cast<unsigned>(std::strtoul(argv[++i], nullptr, 10));
         else if (!std::strcmp(argv[i], "--anisotropy") && i + 1 < argc)
             anisotropy = static_cast<unsigned>(std::strtoul(argv[++i], nullptr, 10));
+        else if ((!std::strcmp(argv[i],"--stable-filter") || !std::strcmp(argv[i],"--post-aa")) && i+1<argc) {
+            const bool stable=!std::strcmp(argv[i],"--stable-filter");
+            const char* value=argv[++i];
+            if(std::strcmp(value,"0") && std::strcmp(value,"1")) {
+                std::fprintf(stderr,"--stable-filter and --post-aa require 0 or 1\n");return 2;
+            }
+            (stable?stable_filter:post_aa)=value[0]=='1';
+        } else if(!std::strcmp(argv[i],"--sharpen") && i+1<argc) {
+            char* end=nullptr;const char* value=argv[++i];
+            sharpening=std::strtof(value,&end);
+            if(end==value || *end || !std::isfinite(sharpening) || sharpening<0 || sharpening>0.5f) {
+                std::fprintf(stderr,"--sharpen requires a finite number from 0 to 0.5\n");return 2;
+            }
+        }
         else if (!std::strcmp(argv[i], "--resolution") && i + 1 < argc) {
             char extra = 0;
             if (std::sscanf(argv[++i], "%ux%u%c", &resolution_w, &resolution_h, &extra) != 2 ||
@@ -2628,6 +2647,8 @@ int main(int argc, char** argv) {
         // The window names the title being run. The config is the only place that name is written
         // down for a human, and a config without one still gets a window with a name on it.
         dream::render::vk::Context::set_device_preference(gpu);
+        dream::render::vk::present_options().post_aa=post_aa;
+        dream::render::vk::present_options().sharpening=sharpening;
         if (!live->start(
                 scale, validation,
                 cfg.title.empty() ? std::string("Dream Recomp") : cfg.title + " - Dream Recomp",
@@ -2636,6 +2657,8 @@ int main(int argc, char** argv) {
             return 2;
         }
         live->renderer.textures().set_anisotropy(anisotropy);
+        live->renderer.textures().set_stable_filter(stable_filter);
+        std::printf("graphics: stable filtering %s; edge AA %s; sharpening %.2f\n",stable_filter?"on":"off",post_aa?"on":"off",sharpening);
         const auto& caps = live->window.context().caps();
         std::printf("graphics: supersampling %ux per axis; anisotropy %.0fx\n", supersample,
                     static_cast<double>(caps.sampler_anisotropy
@@ -2678,6 +2701,13 @@ int main(int argc, char** argv) {
             const auto budget=std::size_t(ui_texture_pack.empty()?128:384)<<20;
             const auto count=replacer.preload(budget);
             std::printf("textures: preloaded %zu PNGs before gameplay in %.2f ms (%zu MiB budget)\n",count,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count(),budget>>20);
+        }
+        if (preload_textures && live->renderer.textures().vehicles().active()) {
+            const auto start=std::chrono::steady_clock::now();
+            auto& cars=live->renderer.textures().vehicles();
+            const auto count=cars.preload();
+            std::printf("vehicles: preloaded %zu HD materials before gameplay in %.2f ms (%zu MiB cached)\n",
+                count,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count(),cars.cache_bytes()>>20);
         }
         // After the window, because resolving a binding's name to a code needs SDL initialised.
         live->bindings_path =
@@ -3610,6 +3640,10 @@ int main(int argc, char** argv) {
             static_cast<unsigned long long>(live->palette_changes));
         if (const auto& v = live->renderer.textures().vehicles(); v.active())
             std::printf("vehicles: %llu HD replacements, %llu native-paint conversions, %llu load failures, %zu MiB cached, %llu HD plates\n",static_cast<unsigned long long>(v.replaced),static_cast<unsigned long long>(v.recoloured),static_cast<unsigned long long>(v.failed),v.cache_bytes()>>20,static_cast<unsigned long long>(v.plates));
+        if(live->renderer.textures().vehicle_gpu_texture_count())
+            std::printf("vehicles: %zu visible HD textures resident on GPU (%llu MiB; 32 MiB cap)\n",
+                live->renderer.textures().vehicle_gpu_texture_count(),
+                static_cast<unsigned long long>(live->renderer.textures().vehicle_gpu_resident_bytes()>>20));
         if (const auto& r = live->renderer.textures().replacer(); r.active())
             std::printf(
                 "textures: %llu hashed (%.1f ms), %u replaced from the pack (%u failed to load, "
@@ -3633,6 +3667,7 @@ int main(int argc, char** argv) {
         live->offscreen.report_timing();
         std::printf("metrics: pipelines total %u prewarmed %u creation %.3f max %.3f ms\n",live->renderer.pipelines,live->renderer.prewarmed,live->renderer.pipeline_ms,live->renderer.pipeline_max_ms);
         live->sync.report();
+        std::printf("graphics: %u native world textures received additional mip levels\n",live->renderer.textures().generated_mip_textures);
         std::printf("textures: %u decoded in %.1f ms, uploads recorded in %.1f ms, %llu dropped "
                     "because the guest rewrote them\n",
                     live->renderer.textures().decoded,

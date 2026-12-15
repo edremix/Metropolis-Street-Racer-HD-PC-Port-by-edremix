@@ -44,7 +44,11 @@ bool VehiclePack::open(const std::filesystem::path& dir,std::string* error) {
 VehiclePack::Loaded* VehiclePack::load(std::uint64_t key,const Entry& e) {
     auto found=loaded_.find(key);
     if(found!=loaded_.end()){found->second.used=++clock_;return found->second.failed?nullptr:&found->second;}
-    const auto expected=std::size_t(e.w)*e.h*4*(16+1);
+    const bool paint=painted_.find(key)!=painted_.end();
+    // Static materials retain only the 4x HD image; painted materials also keep
+    // their native colour basis. Estimate the real cache cost to avoid needless
+    // LRU eviction while the fleet pack is being warmed.
+    const auto expected=std::size_t(e.w)*e.h*4*(paint?17:16);
     while(!loaded_.empty() && bytes_+expected>budget) {
         auto oldest=std::min_element(loaded_.begin(),loaded_.end(),[](const auto& a,const auto& b){return a.second.used<b.second.used;});
         bytes_-=(oldest->second.original.pixels.size()+oldest->second.hd.pixels.size())*4;
@@ -56,7 +60,6 @@ VehiclePack::Loaded* VehiclePack::load(std::uint64_t key,const Entry& e) {
     // Static materials never need a native reference. Paint variants in format 2
     // derive their low-frequency colour basis from the HD art itself, in memory.
     // Nothing extracted from the disc is required or reconstructed as a package file.
-    const bool paint=painted_.find(key)!=painted_.end();
     if(ok && paint && reference_free_) {
         value.original.width=e.w;value.original.height=e.h;
         value.original.pixels.resize(std::size_t(e.w)*e.h);
@@ -77,6 +80,34 @@ VehiclePack::Loaded* VehiclePack::load(std::uint64_t key,const Entry& e) {
     if(!ok) {value.failed=true;value.original={};value.hd={};++failed;return nullptr;}
     bytes_+=(value.original.pixels.size()+value.hd.pixels.size())*4;
     return &value;
+}
+std::size_t VehiclePack::preload(std::size_t max_bytes) {
+    const auto limit=std::min(max_bytes,budget);
+    std::size_t count=0;
+    auto warm=[&](std::uint64_t key,const Entry& entry,bool paint) {
+        if(loaded_.count(key))return;
+        const auto expected=std::size_t(entry.w)*entry.h*4*(paint?17:16);
+        if(expected>limit || bytes_>limit-expected)return;
+        if(load(key,entry))++count;
+    };
+    for(const auto& [key,entry]:static_)warm(key,entry,false);
+    for(const auto& [key,entry]:painted_)warm(key,entry,true);
+    return count;
+}
+std::vector<std::pair<std::uint64_t,const png::Image*>> VehiclePack::static_images() const {
+    std::vector<std::pair<std::uint64_t,const png::Image*>> images;
+    images.reserve(static_.size());
+    for(const auto& [key,entry]:static_) {
+        const auto it=loaded_.find(key);
+        if(it!=loaded_.end() && !it->second.failed && !it->second.hd.pixels.empty())
+            images.emplace_back(key,&it->second.hd);
+    }
+    return images;
+}
+const png::Image* VehiclePack::loaded_static(std::uint64_t hash) const {
+    const auto it=loaded_.find(hash);
+    if(it==loaded_.end() || it->second.failed || it->second.hd.pixels.empty())return nullptr;
+    return &it->second.hd;
 }
 const png::Image* VehiclePack::find(const TextureInfo& t,std::uint64_t hash,
         const std::uint8_t* v,std::size_t size,const std::vector<std::uint32_t>& pixels) {
@@ -99,13 +130,25 @@ const png::Image* VehiclePack::find(const TextureInfo& t,std::uint64_t hash,
     if(pixels.size()!=std::size_t(t.width)*t.height)return nullptr;
     scratch_.width=value->hd.width;scratch_.height=value->hd.height;
     scratch_.pixels.resize(value->hd.pixels.size());
+    struct AxisSample {unsigned lo,hi;float blend;};
+    std::vector<AxisSample> x_samples(scratch_.width),y_samples(scratch_.height);
+    for(unsigned x=0;x<scratch_.width;++x) {
+        const float s=std::clamp((x+.5f)/4.f-.5f,0.f,float(t.width-1));
+        const unsigned lo=unsigned(s);
+        x_samples[x]={lo,std::min(lo+1,t.width-1),s-lo};
+    }
+    for(unsigned y=0;y<scratch_.height;++y) {
+        const float s=std::clamp((y+.5f)/4.f-.5f,0.f,float(t.height-1));
+        const unsigned lo=unsigned(s);
+        y_samples[y]={lo,std::min(lo+1,t.height-1),s-lo};
+    }
     // Carry the native palette into the HD image. Interpolate the difference from
     // the reference palette, rather than tinting windows, badges or lights globally.
     for(unsigned y=0;y<scratch_.height;++y)for(unsigned x=0;x<scratch_.width;++x) {
-        const float sx=std::clamp((x+.5f)/4.f-.5f,0.f,float(t.width-1));
-        const float sy=std::clamp((y+.5f)/4.f-.5f,0.f,float(t.height-1));
-        const unsigned x0=unsigned(sx),y0=unsigned(sy),x1=std::min(x0+1,t.width-1),y1=std::min(y0+1,t.height-1);
-        const float fx=sx-x0,fy=sy-y0;
+        const auto& xs=x_samples[x];
+        const auto& ys=y_samples[y];
+        const unsigned x0=xs.lo,y0=ys.lo,x1=xs.hi,y1=ys.hi;
+        const float fx=xs.blend,fy=ys.blend;
         const unsigned indices[4]={y0*t.width+x0,y0*t.width+x1,y1*t.width+x0,y1*t.width+x1};
         const float weights[4]={(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy};
         const auto n=y*scratch_.width+x;auto out=value->hd.pixels[n]&0xff000000u;
@@ -123,5 +166,13 @@ const png::Image* VehiclePack::find(const TextureInfo& t,std::uint64_t hash,
         scratch_.pixels[n]=out;
     }
     ++replaced;++recoloured;return &scratch_;
+}
+const png::Image* VehiclePack::find_static(const TextureInfo& t,std::uint64_t hash,bool count_replacement) {
+    const auto it=static_.find(hash);
+    if(it==static_.end() || it->second.w!=t.width || it->second.h!=t.height)return nullptr;
+    auto* value=load(hash,it->second);
+    if(!value)return nullptr;
+    if(count_replacement)++replaced;
+    return &value->hd;
 }
 }

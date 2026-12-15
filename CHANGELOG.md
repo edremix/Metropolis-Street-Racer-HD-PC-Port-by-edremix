@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 - 2026-12-15
+
+- Preload the HD vehicle pack into a bounded CPU cache before gameplay, moving PNG reads and decoding out of car selection.
+- Match static vehicle art before decoding native VRAM images. Upload visible HD vehicle textures gradually with a 4 MiB per-frame budget and a 32 MiB GPU LRU cache.
+- Reuse paint-resampling coordinates and account for static versus colour-variant memory costs more accurately.
+- Preserve the tested 4K/60 presentation, ultrawide options, renderer quality controls, rewind, controller setup, cheats and original game timing.
+- Player check: 4K/60 with maximum graphics runs smoothly during races. A short background-music interruption remains while switching cars; race audio and driving were reported clean.
+- Local scripted checks completed 18,000 race frames and a 12,000-frame vehicle/menu route without crashes or vehicle texture load failures. These renderer benchmarks were unthrottled and muted; their isolated long frame-time outliers do not establish that all real-time hitches are eliminated.
+
 ## 1.4.0 - 2026-12-14
 
 - Add optional stable world-texture filtering with complete mip tails, opacity-aware replacement mips and correct filtering of odd image dimensions. Preserve HD menu sampling.

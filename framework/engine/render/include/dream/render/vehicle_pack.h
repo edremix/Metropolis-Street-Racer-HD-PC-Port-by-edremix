@@ -1,5 +1,6 @@
 #pragma once
 #include "dream/render/texture_pack.h"
+#include <utility>
 
 namespace dream::render {
 // A colour-independent identity for MSR's VQ paint textures. The native palette
@@ -10,6 +11,13 @@ public:
     bool open(const std::filesystem::path&,std::string* error=nullptr);
     bool active() const {return !static_.empty() || !painted_.empty();}
     std::size_t size() const {return static_.size()+painted_.size();}
+    // Static replacements don't need the guest's decoded pixels, so let the
+    // renderer resolve them before spending time decoding the original texture.
+    const png::Image* find_static(const TextureInfo&,std::uint64_t hash,bool count_replacement=true);
+    // Load HD vehicle PNGs into the bounded CPU cache before the guest starts.
+    std::size_t preload(std::size_t max_bytes=std::size_t{128}<<20);
+    std::vector<std::pair<std::uint64_t,const png::Image*>> static_images() const;
+    const png::Image* loaded_static(std::uint64_t hash) const;
     const png::Image* find(const TextureInfo&,std::uint64_t,const std::uint8_t*,std::size_t,
                            const std::vector<std::uint32_t>&);
     std::uint64_t replaced=0,recoloured=0,failed=0,plates=0;

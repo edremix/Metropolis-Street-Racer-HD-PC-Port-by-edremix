@@ -1,5 +1,6 @@
 // See texture_cache.h.
 #include "dream/render/vk/texture_cache.h"
+#include <iterator>
 
 #include "dream/render/png.h"
 #include "dream/render/mip_chain.h"
@@ -118,13 +119,80 @@ void TextureCache::invalidate() {
 void TextureCache::free_entry(Entry& e) {
     if (e.set)
         vkFreeDescriptorSets(ctx_->device(), pool_, 1, &e.set);
-    if (e.view)
-        vkDestroyImageView(ctx_->device(), e.view, nullptr);
-    if (e.image)
-        vkDestroyImage(ctx_->device(), e.image, nullptr);
-    if (e.memory)
-        vkFreeMemory(ctx_->device(), e.memory, nullptr);
+    if (e.owns_image) {
+        if (e.view)
+            vkDestroyImageView(ctx_->device(), e.view, nullptr);
+        if (e.image)
+            vkDestroyImage(ctx_->device(), e.image, nullptr);
+        if (e.memory)
+            vkFreeMemory(ctx_->device(), e.memory, nullptr);
+    }
     e.staging.destroy();
+}
+
+VkDeviceSize TextureCache::mip_upload_bytes(std::uint32_t width,std::uint32_t height) const {
+    VkDeviceSize total=0;
+    while(true) {
+        total+=(static_cast<VkDeviceSize>(width)*height*4+15u)&~VkDeviceSize{15};
+        if(width==1 && height==1)break;
+        width=std::max(1u,width>>1);height=std::max(1u,height>>1);
+    }
+    return total;
+}
+
+void TextureCache::preload_visible_vehicle_images(VkCommandBuffer cmd) {
+    if(!ctx_ || !ctx_->device() || !vehicles_.active())return;
+    constexpr VkDeviceSize total_budget=32u*1024u*1024u;
+    constexpr VkDeviceSize frame_budget=4u*1024u*1024u;
+    VkDeviceSize uploaded_this_frame=0;
+    for(auto it=vehicle_gpu_pending_.begin();it!=vehicle_gpu_pending_.end();) {
+        if(vehicle_gpu_.find(it->hash)!=vehicle_gpu_.end()) {it=vehicle_gpu_pending_.erase(it);continue;}
+        const auto* image=vehicles_.loaded_static(it->hash);
+        if(!image) {it=vehicle_gpu_pending_.erase(it);continue;}
+        const VkDeviceSize estimate=mip_upload_bytes(image->width,image->height)+65536u;
+        if(estimate>frame_budget) {it=vehicle_gpu_pending_.erase(it);continue;}
+        if(uploaded_this_frame+estimate>frame_budget)break;
+        if(vehicle_gpu_bytes_+estimate>total_budget) {
+            // Reclaim the least recently used car material. Frame boundaries are
+            // fenced by the renderer before prepare(), so these images are idle.
+            auto oldest=vehicle_gpu_.end();
+            for(auto candidate=vehicle_gpu_.begin();candidate!=vehicle_gpu_.end();++candidate)
+            if(candidate->second.last_frame<frame_ &&
+               (oldest==vehicle_gpu_.end() || candidate->second.last_frame<oldest->second.last_frame))
+                    oldest=candidate;
+            if(oldest==vehicle_gpu_.end())break;
+            const auto old_hash=oldest->first;
+            for(auto texture=entries_.begin();texture!=entries_.end();) {
+                if(texture->second.shared_vehicle_hash==old_hash) {
+                    free_entry(texture->second);
+                    texture=entries_.erase(texture);
+                } else ++texture;
+            }
+            vehicle_gpu_bytes_-=oldest->second.gpu_bytes;
+            free_entry(oldest->second);
+            vehicle_gpu_.erase(oldest);
+            continue;
+        }
+        auto mips=make_mip_chain(image->pixels,image->width,image->height,stable_filter_);
+        Entry entry;
+        entry.info.width=image->width;entry.info.height=image->height;entry.last_frame=frame_;
+        if(!upload(cmd,entry,image->pixels,image->width,image->height,mips.empty()?nullptr:&mips)) {
+            retired_.emplace_back(frame_,std::move(entry));
+            it=vehicle_gpu_pending_.erase(it);
+            continue;
+        }
+        vehicle_gpu_bytes_+=entry.gpu_bytes;
+        uploaded_this_frame+=estimate;
+        vehicle_gpu_.emplace(it->hash,std::move(entry));
+        for(const auto key:it->texture_keys) {
+            auto texture=entries_.find(key);
+            if(texture!=entries_.end()) {
+                free_entry(texture->second);
+                entries_.erase(texture);
+            }
+        }
+        it=vehicle_gpu_pending_.erase(it);
+    }
 }
 
 bool TextureCache::set_palette(const std::uint32_t* palette_ram, PaletteFormat format) {
@@ -179,13 +247,13 @@ std::size_t TextureCache::invalidate_range(std::uint32_t begin, std::uint32_t en
 
 VkSampler TextureCache::sampler_for(std::uint32_t tsp, bool tiled, bool ui, bool vehicle) {
     const std::uint32_t key =
-        tsp_sampler_key(tsp) | (tiled ? 0x40u : 0u) | (((tsp >> 8) & 0xFu) << 7) | (anisotropy_ << 12) | (ui ? 1u << 24 : 0u) | (vehicle ? 1u << 25 : 0u);
+        tsp_sampler_key(tsp) | (tiled ? 0x40u : 0u) | (((tsp >> 8) & 0xFu) << 7) | (anisotropy_ << 12) | (ui ? 1u << 24 : 0u) | (vehicle ? 1u << 25 : 0u) | (stable_filter_ ? 1u << 26 : 0u);
     if (auto it = samplers_.find(key); it != samplers_.end())
         return it->second;
 
-    // Filter mode 0 is point sampling; anything else is bilinear (the hardware's trilinear modes
-    // need mipmaps, which are decoded but not yet uploaded as a chain).
-    const bool bilinear = ui || vehicle || tsp_filter_mode(tsp) != 0;
+    // Stability is opt-in. Repeat-mapped world textures gain smooth minification;
+    // native point-sampled, non-tiled menu art retains its original sampling.
+    const bool bilinear = ui || vehicle || tsp_filter_mode(tsp) != 0 || (stable_filter_ && tiled);
     VkSamplerCreateInfo sci{};
     sci.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
     sci.magFilter = bilinear ? VK_FILTER_LINEAR : VK_FILTER_NEAREST;
@@ -194,17 +262,20 @@ VkSampler TextureCache::sampler_for(std::uint32_t tsp, bool tiled, bool ui, bool
     sci.maxAnisotropy = sci.anisotropyEnable
         ? std::min(static_cast<float>(anisotropy_), ctx_->caps().max_sampler_anisotropy) : 1.0f;
     // Trilinear filter modes blend between levels; the others take the nearest (dreamcomp).
-    sci.mipmapMode = (tsp_filter_mode(tsp) >= 2 || (bilinear && anisotropy_ > 1)) ? VK_SAMPLER_MIPMAP_MODE_LINEAR
+    sci.mipmapMode = (tsp_filter_mode(tsp) >= 2 || (bilinear && (anisotropy_ > 1 || (stable_filter_ && !ui)))) ? VK_SAMPLER_MIPMAP_MODE_LINEAR
                                                : VK_SAMPLER_MIPMAP_MODE_NEAREST;
     // MipMapD, as Flycast's D_Adjust_LoD_Bias table.
     static constexpr float kLodBias[16] = {0.f, -4.f, -2.f, -1.f, 0.f, 0.f, 0.f, 0.f,
                                            0.f, 0.f,  0.f,  0.f,  0.f, 0.f, 0.f, 0.f};
     sci.mipLodBias = kLodBias[(tsp >> 8) & 0xFu];
+    if(stable_filter_ && !ui) sci.mipLodBias=std::max(0.f,sci.mipLodBias);
     sci.addressModeU = address_mode(tsp_clamp_u(tsp) != 0, tsp_flip_u(tsp) != 0, tiled);
     sci.addressModeV = address_mode(tsp_clamp_v(tsp) != 0, tsp_flip_v(tsp) != 0, tiled);
     if(ui) sci.addressModeU = sci.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     sci.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     sci.borderColor = VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
+    // Keep every existing UI sampler choice, including mip blending. Pinning
+    // HD glyphs to level zero causes jagged text when their art is minified.
     sci.maxLod = VK_LOD_CLAMP_NONE;
     VkSampler sampler = VK_NULL_HANDLE;
     vkCreateSampler(ctx_->device(), &sci, nullptr, &sampler);
@@ -283,6 +354,7 @@ bool TextureCache::upload(VkCommandBuffer cmd, Entry& e, const std::vector<std::
     mai.memoryTypeIndex = type;
     if (vkAllocateMemory(ctx_->device(), &mai, nullptr, &e.memory) != VK_SUCCESS)
         return false;
+    e.gpu_bytes=req.size;
     vkBindImageMemory(ctx_->device(), e.image, e.memory, 0);
 
     VkImageMemoryBarrier to_dst{};
@@ -361,6 +433,10 @@ VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::u
     if (auto it = entries_.find(key); it != entries_.end()) {
         ++hits;
         it->second.last_frame = frame_;
+        if(it->second.shared_vehicle_hash) {
+            const auto gpu=vehicle_gpu_.find(it->second.shared_vehicle_hash);
+            if(gpu!=vehicle_gpu_.end())gpu->second.last_frame=frame_;
+        }
         return it->second.set;
     }
 
@@ -393,6 +469,49 @@ VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::u
             }
         }
     }
+    bool vehicle_replacement = false;
+    bool vehicle_deferred = false;
+    // Known static vehicle artwork has no per-car palette, so the HD image can
+    // be used without decoding the matching low-resolution VRAM image first.
+    // Painted/VQ textures still go through the native decode path below because
+    // their original colours are needed to preserve each car's selected paint.
+    if (!replacement && hashed && vehicles_.active() && !rendered_into(e.info)) {
+        const auto* static_image=vehicles_.find_static(e.info,hash,false);
+        if(static_image) {
+            auto gpu=vehicle_gpu_.find(hash);
+            if(gpu!=vehicle_gpu_.end()) {
+                replacement=static_image;
+                ++vehicles_.replaced;
+                gpu->second.last_frame=frame_;
+            } else {
+                auto pending=std::find_if(vehicle_gpu_pending_.begin(),vehicle_gpu_pending_.end(),
+                    [&](const auto& candidate){return candidate.hash==hash;});
+                if(pending==vehicle_gpu_pending_.end()) {
+                    const auto bytes=mip_upload_bytes(static_image->width,static_image->height)+65536u;
+                    if(bytes<=4u*1024u*1024u) {
+                        vehicle_gpu_pending_.push_back({hash,{key},bytes});
+                        vehicle_deferred=true;
+                    } else {
+                        replacement=static_image;
+                        ++vehicles_.replaced;
+                        vehicle_replacement=true;
+                    }
+                } else {
+                    if(std::find(pending->texture_keys.begin(),pending->texture_keys.end(),key)==pending->texture_keys.end())
+                        pending->texture_keys.push_back(key);
+                    vehicle_deferred=true;
+                }
+            }
+        }
+        vehicle_replacement = replacement != nullptr;
+        if (replacement && (replacement->width > ctx_->caps().max_texture_size ||
+                            replacement->height > ctx_->caps().max_texture_size)) {
+            replacement = nullptr;
+            vehicle_replacement = false;
+        }
+    }
+    const auto gpu_vehicle=vehicle_replacement?vehicle_gpu_.find(hash):vehicle_gpu_.end();
+    const bool use_gpu_vehicle=gpu_vehicle!=vehicle_gpu_.end();
     std::vector<std::uint32_t> pixels;
     const auto t_decode = std::chrono::steady_clock::now();
     if (!replacement || replacer_.dumping()) {
@@ -418,8 +537,7 @@ VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::u
         if (hashed)
             replacer_.dump(e.info, hash, pixels);
     }
-    bool vehicle_replacement = false;
-    if(!replacement && vehicles_.active() && !rendered_into(e.info)) {
+    if(!replacement && !vehicle_deferred && vehicles_.active() && !rendered_into(e.info)) {
         replacement=vehicles_.find(e.info,hash,vram_,vram_size_,pixels);
         vehicle_replacement=replacement!=nullptr;
         if(replacement && (replacement->width>ctx_->caps().max_texture_size || replacement->height>ctx_->caps().max_texture_size)) {
@@ -457,11 +575,29 @@ VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::u
         }
     }
     const auto t_upload = std::chrono::steady_clock::now();
-    if (replacement) mips = make_mip_chain(replacement->pixels, replacement->width, replacement->height);
-    const bool uploaded =
-        replacement
+    const bool ui_texture = replacement && replacer_.ui_texture(hash);
+    if (replacement && !use_gpu_vehicle) mips = make_mip_chain(replacement->pixels, replacement->width, replacement->height, stable_filter_ && !ui_texture);
+    else if(!use_gpu_vehicle && stable_filter_ && tiled && !rendered_into(e.info) && !std::getenv("DREAM_NO_MIPMAPS")) {
+        // Keep authored levels. Complete the old 8x8 tail, or generate a chain for
+        // repeat-mapped world textures which never supplied native mip levels.
+        const unsigned w=std::max(1u,e.info.width>>mips.size());
+        const unsigned h=std::max(1u,e.info.height>>mips.size());
+        auto tail=make_mip_chain(mips.empty()?pixels:mips.back(),w,h,true);
+        if(!tail.empty()) {
+            mips.insert(mips.end(),std::make_move_iterator(tail.begin()),std::make_move_iterator(tail.end()));
+            ++generated_mip_textures;
+        }
+    }
+    bool uploaded=false;
+    if(use_gpu_vehicle) {
+        e.image=gpu_vehicle->second.image;e.memory=gpu_vehicle->second.memory;
+        e.view=gpu_vehicle->second.view;e.gpu_bytes=gpu_vehicle->second.gpu_bytes;
+        e.owns_image=false;e.shared_vehicle_hash=hash;uploaded=true;
+    } else {
+        uploaded=replacement
             ? upload(cmd, e, replacement->pixels, replacement->width, replacement->height, mips.empty() ? nullptr : &mips)
             : upload(cmd, e, pixels, e.info.width, e.info.height, mips.empty() ? nullptr : &mips);
+    }
     upload_ns += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
                                                 std::chrono::steady_clock::now() - t_upload)
                                                 .count());
@@ -472,7 +608,7 @@ VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::u
         entries_.emplace(key, std::move(e));
         return VK_NULL_HANDLE;
     }
-    e.sampler = sampler_for(tsp, tiled, replacement && replacer_.ui_texture(hash), vehicle_replacement);
+    e.sampler = sampler_for(tsp, tiled, ui_texture, vehicle_replacement);
 
     VkDescriptorSetAllocateInfo dsai{};
     dsai.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
@@ -538,6 +674,8 @@ void TextureCache::destroy() {
     if (!ctx_ || !ctx_->device())
         return;
     invalidate();
+    for(auto& [key,entry]:vehicle_gpu_)free_entry(entry);
+    vehicle_gpu_.clear();vehicle_gpu_pending_.clear();vehicle_gpu_bytes_=0;
     if (fallback_.view)
         vkDestroyImageView(ctx_->device(), fallback_.view, nullptr);
     if (fallback_.image)

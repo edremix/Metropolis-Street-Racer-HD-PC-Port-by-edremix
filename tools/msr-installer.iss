@@ -2,7 +2,7 @@
 #error Payload is required
 #endif
 #ifndef Version
-#define Version "1.4.0"
+#define Version "1.5.0"
 #endif
 #define ProductTitle "MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix"
 [Setup]

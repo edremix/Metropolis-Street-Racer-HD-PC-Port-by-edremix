@@ -1,10 +1,10 @@
-# Installation - MSR HD 1.4.0, without ROM
+# Installation - MSR HD 1.5.0, without ROM
 
 MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix
 
-Run **MSR-HD-1.4.0-NO-ROM-Setup.exe**, choose an installation folder and select
+Run **MSR-HD-1.5.0-NO-ROM-Setup.exe**, choose an installation folder and select
 an MSR European PAL V1.009 CHD. Alternatively extract the complete
-**MSR-HD-1.4.0-NO-ROM-Setup.zip** and run **Install.cmd**. Setup verifies and copies
+**MSR-HD-1.5.0-NO-ROM-Setup.zip** and run **Install.cmd**. Setup verifies and copies
 your image into **rom/MSR.chd**; your source image is not moved or changed.
 
 The default folder is %LOCALAPPDATA%\Programs\MSR-HD. You can change it on the
@@ -23,7 +23,7 @@ Supported CHD SHA-256:
 Other regions, revisions or recompressed CHDs are not accepted by these installers.
 No ROM, original executable extraction or personal save is in the public package.
 
-For portable/RecompLauncher use **MSR-HD-1.4.0-Windows-x64.zip** instead. Extract it
+For portable/RecompLauncher use **MSR-HD-1.5.0-Windows-x64.zip** instead. Extract it
 and run **Start-Portable.cmd**, or add its folder as a local RecompLauncher build.
 Choose your own PAL CHD/GDI; the image stays external and must remain available.
 Keep GDI tracks beside the sheet in their original relative locations.
