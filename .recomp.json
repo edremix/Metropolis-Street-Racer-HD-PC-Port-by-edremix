@@ -1,0 +1,29 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Metropolis Street Racer",
+  "system": "Dreamcast",
+  "type": "recomp",
+  "project": "Metropolis Street Racer HD PC-Port by edremix",
+  "status": "released",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": "dreamcomp",
+  "approach": "Native static recompilation with optional HD textures.",
+  "original": {
+    "region": "Europe",
+    "revision": "V1.009",
+    "serial": "MK-5102250"
+  },
+  "maintainers": [
+    {
+      "name": "edremix",
+      "link": "https://github.com/edremix"
+    }
+  ],
+  "launchers": [
+    {
+      "path": "recomplauncher.json"
+    }
+  ]
+}
