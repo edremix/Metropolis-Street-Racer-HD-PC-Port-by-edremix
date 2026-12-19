@@ -1,74 +1,122 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çKËÈÙYHÚ[šËš‚ˆÚ[˜ÛYH™™X[KØ]Y[ËÜÚ[šËš‚‚ˆÚ[˜ÛYHÑËÔÑš‚‚ˆÚ[˜ÛYH[ÛÜš]O‚ˆÚ[˜ÛYHÛX]‚ˆÚ[˜ÛYHÜİ[Ï‚ˆÚ[˜ÛYHÜİX‚‚›˜[Y\ÜXÙH™X[N˜]Y[ÈÂ‚”Ú[šÎŸ”Ú[šÊ
-HÂˆÛÜÙJ
-NÂŸB‚˜›ÛÛÚ[šÎ›Ü[Š[œÚYÛ™Y˜]JHÂˆÛÜÙJ
-NÂˆ˜]WÈH˜]NÂˆËÈÑÒ[š]\ÈØY™HÈØ[YØZ[ˆÚ[ˆHÚ[™İÈ\È[™XYH[š]X[\ÙYHšY[ÈİXœŞ\İ[NÂˆËÈXXÚİXœŞ\İ[H\ÈÛİ[YÙ\\˜][K‚ˆYˆ
-TÑÒ[š]İX”Ş\İ[JÑÒS’UĞUQSÊJHÂˆ\œ›Ü—ÈHİœİš[™Ê”ÑÒ[š]İX”Ş\İ[J]Y[ÊNˆŠH
-ÈÑÑÙ]\œ›ÜŠ
-NÂˆ™]\›ˆ˜[ÙNÂˆBˆÑĞ]Y[ÔÜXÈÜXŞßNÂˆÜXË™›Ü›X]HÑĞUQS×ÔÌMÂˆÜXË˜Ú[›™[ÈHÂˆÜXË™œ™\HHİ]X×ØØ\İ[Š˜]JNÂˆİ™X[WÈHÑÓÜ[]Y[Ñ]šXÙTİ™X[JÑĞUQS×ÑU’PÑWÑQUSÔVPPÒË	œÜXË[‹[ŠNÂˆYˆ
-\İ™X[WÊHÂˆ\œ›Ü—ÈHİœİš[™Ê”ÑÓÜ[]Y[Ñ]šXÙTİ™X[NˆŠH
-ÈÑÑÙ]\œ›ÜŠ
-NÂˆ™]\›ˆ˜[ÙNÂˆBˆËÈH]šXÙHÜ[™Y\ÈØ^Hİ\È]\ÙYÛÈ][ˆ\XØ][ÛˆØ[ˆ]Y]YHÛÛY][™È™Y›Ü™BˆËÈHš\œİØ[\H\ÈYK‚ˆYˆ
-TÑÔ™\İ[YP]Y[Ôİ™X[Q]šXÙJİ™X[WÊJHÂˆ\œ›Ü—ÈHİœİš[™Ê”ÑÔ™\İ[YP]Y[Ôİ™X[Q]šXÙNˆŠH
-ÈÑÑÙ]\œ›ÜŠ
-NÂˆÛÜÙJ
-NÂˆ™]\›ˆ˜[ÙNÂˆBˆ›ØÚ×Ëœ™\Ù\™JĞ›ØÚÑœ˜[Y\È
-ˆŠNÂˆ™]\›ˆYNÂŸB‚›ÚYÚ[šÎ˜ÛÜÙJ
-HÂˆYˆ
-İ™X[WÊHÂˆÑÑ\İ›ŞP]Y[Ôİ™X[Jİ™X[WÊNÂˆİ™X[WÈH[ÂˆBˆ›ØÚ×Ë˜ÛX\Š
-NÂŸB‚›ÚYÚ[šÎ˜ÛX\Š
-HÂˆ›ØÚ×Ë˜ÛX\Š
-NÂˆ˜][ÈHKŒÂˆYˆ
-İ™X[WÊHÂˆÑĞÛX\]Y[Ôİ™X[Jİ™X[WÊNÂˆÑÔÙ]]Y[Ôİ™X[Qœ™\]Y[˜ŞT˜][Êİ™X[WË˜][ÊNÂˆBŸB‚[œÚYÛ™YÚ[šÎœ]Y]YYÜØ[\\Ê
-HÛÛœİÂˆYˆ
-\İ™X[WÊBˆ™]\›ˆÂˆÛÛœİ[]\ÈHÑÑÙ]]Y[Ôİ™X[T]Y]YY
-İ™X[WÊNÂˆYˆ
-]\ÈH
-Bˆ™]\›ˆÂˆ™]\›ˆİ]X×ØØ\İ[œÚYÛ™YŠ]\ÊHÈNÈËÈM‹Xš]İ\™[ÂŸB‚›ÚYÚ[šÎœ\Ú
-İš[M—İYİš[M—İšYÚ
-HÂˆYˆ
-\İ™X[WÊBˆ™]\›Âˆ›ØÚ×Ëœ\ÚØ˜XÚÊY
-NÂˆ›ØÚ×Ëœ\ÚØ˜XÚÊšYÚ
-NÂˆ
-ÊÜ\ÚYÂˆYˆ
-›ØÚ×ËœÚ^™J
-HĞ›ØÚÑœ˜[Y\È
-ˆŠBˆ™]\›ÂˆÛÛœİ[œÚYÛ™Y]Y]YYH]Y]YYÜØ[\\Ê
-NÂˆYˆ
-›ØÚÜÈˆ
-HÂˆYˆ
-]Y]YWÛØœÙ\˜][ÛœÈOH]Y]YYZ[—Ü]Y]YY
-BˆZ[—Ü]Y]YYH]Y]YYÂˆ
-ÊÜ]Y]YWÛØœÙ\˜][ÛœÎÂˆBˆËÈ˜[ˆHÚ[˜ÙHH\İ›ØÚÈ
-›İÛİ[[™ÈH™\Hš\œİš[
-NˆÛÛY][™ÈØ\È]YX›K‚ˆYˆ
-]Y]YYOH	‰ˆ›ØÚÜÈˆ
-Bˆ
-Êİ[™\œ[œÎÂˆYˆ
-˜]WØÛÛ›Û	‰ˆ\™Ù]ˆ
-HÂˆËÈ›ÜÜ[Û˜[ÛÛ›ÛÛˆH]Y]YH\œ›Ü‹Û[\YˆX›İ™H\™Ù]ˆ^HÛYÚH˜\İ\‹‚ˆÛÛœİ›Ø]\œ›ÜˆH
-İ]X×ØØ\İ›Ø]Š]Y]YY
-HHİ]X×ØØ\İ›Ø]Š\™Ù]
-JHÂˆİ]X×ØØ\İ›Ø]Š\™Ù]
-NÂˆ›Ø]ˆHKŒˆ
-Èİ˜Û[\
-\œ›Üˆ
-ˆX^ÜÚÙ]Ë[X^ÜÚÙ]ËX^ÜÚÙ]ÊNÂˆYˆ
-İ˜XœÊˆH˜][ÊHˆŒ™ŠHÂˆÑÔÙ]]Y[Ôİ™X[Qœ™\]Y[˜ŞT˜][Êİ™X[WËŠNÂˆ˜][ÈHÂˆBˆBˆËÈHİY\İ\È˜\ˆZXYÙˆH]šXÙNˆ›İÈ\È›ØÚÈ]Ø^H˜]\ˆ[ˆ]H[^BˆËÈ™]ÙY[ˆÚ]\ÈÛˆØÜ™Y[ˆ[™Ú]\ÈX\™Ü›İÈÚ]İ][Z]ˆ›Ü[™È\È]YX›HÛ˜ÙKˆËÈÚ\™X\ÈH]Y]YH]Û›HÜ›İÜÈ\È]YX›H›ÜˆH™\İÙˆH[‹‚ˆYˆ
-]Y]YYˆYÚİØ]\ŠHÂˆYˆ
-İ™Ù][Š‘‘PSWĞUQS×ÕPÑHŠJBˆİ™œš[Šİ\œ‹˜]Y[Îˆ›Ü]	[H\Ë	]H]Y]YYˆ‹ˆİ]X×ØØ\İ[œÚYÛ™YÛ™ÈÛ™ÏŠÑÑÙ]XÚÜÊ
-JK]Y]YY
-NÂˆ›ÜY
-ÏHĞ›ØÚÑœ˜[Y\ÎÂˆ›ØÚ×Ë˜ÛX\Š
-NÂˆ™]\›ÂˆBˆ›\Ú
+// See sink.h.
+#include "dream/audio/sink.h"
 
-NÂŸB‚›ÚYÚ[šÎ™›\Ú
+#include <SDL3/SDL.h>
 
-HÂˆYˆ
-\İ™X[WÈ›ØÚ×Ë™[\J
-JBˆ™]\›ÂˆÑÔ]]Y[Ôİ™X[Q]Jİ™X[WË›ØÚ×Ë™]J
-Kˆİ]X×ØØ\İ[Š›ØÚ×ËœÚ^™J
-H
-ˆÚ^™[ÙŠİš[M—İ
-JJNÂˆ
-ÊØ›ØÚÜÎÂˆ›ØÚ×Ë˜ÛX\Š
-NÂŸB‚ŸHËÈ˜[Y\ÜXÙH™X[N˜]Y[Â
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+
+namespace dream::audio {
+
+Sink::~Sink() {
+    close();
+}
+
+bool Sink::open(unsigned rate) {
+    close();
+    rate_ = rate;
+    // SDL_Init is safe to call again when the window has already initialised the video subsystem;
+    // each subsystem is counted separately.
+    if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
+        error_ = std::string("SDL_InitSubSystem(audio): ") + SDL_GetError();
+        return false;
+    }
+    SDL_AudioSpec spec{};
+    spec.format = SDL_AUDIO_S16;
+    spec.channels = 2;
+    spec.freq = static_cast<int>(rate);
+    stream_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+    if (!stream_) {
+        error_ = std::string("SDL_OpenAudioDeviceStream: ") + SDL_GetError();
+        return false;
+    }
+    // A device opened this way starts paused, so that an application can queue something before
+    // the first sample is due.
+    if (!SDL_ResumeAudioStreamDevice(stream_)) {
+        error_ = std::string("SDL_ResumeAudioStreamDevice: ") + SDL_GetError();
+        close();
+        return false;
+    }
+    block_.reserve(kBlockFrames * 2);
+    return true;
+}
+
+void Sink::close() {
+    if (stream_) {
+        SDL_DestroyAudioStream(stream_);
+        stream_ = nullptr;
+    }
+    block_.clear();
+}
+
+void Sink::clear() {
+    block_.clear();
+    ratio = 1.0f;
+    if (stream_) {
+        SDL_ClearAudioStream(stream_);
+        SDL_SetAudioStreamFrequencyRatio(stream_, ratio);
+    }
+}
+
+unsigned Sink::queued_samples() const {
+    if (!stream_)
+        return 0;
+    const int bytes = SDL_GetAudioStreamQueued(stream_);
+    if (bytes <= 0)
+        return 0;
+    return static_cast<unsigned>(bytes) / 4u;  // 16-bit stereo
+}
+
+void Sink::push(std::int16_t left, std::int16_t right) {
+    if (!stream_)
+        return;
+    block_.push_back(left);
+    block_.push_back(right);
+    ++pushed;
+    if (block_.size() < kBlockFrames * 2)
+        return;
+    const unsigned queued = queued_samples();
+    if (blocks > 0) {
+        if (queue_observations == 0 || queued < min_queued)
+            min_queued = queued;
+        ++queue_observations;
+    }
+    // Ran dry since the last block (not counting the very first fill): something was audible.
+    if (queued == 0 && blocks > 0)
+        ++underruns;
+    if (rate_control && target > 0) {
+        // Proportional control on the queue error, clamped. Above target: play slightly faster.
+        const float error = (static_cast<float>(queued) - static_cast<float>(target)) /
+                            static_cast<float>(target);
+        float r = 1.0f + std::clamp(error * max_skew, -max_skew, max_skew);
+        if (std::abs(r - ratio) > 0.0002f) {
+            SDL_SetAudioStreamFrequencyRatio(stream_, r);
+            ratio = r;
+        }
+    }
+    // The guest is far ahead of the device: throw this block away rather than let the delay
+    // between what is on screen and what is heard grow without limit. Dropping is audible once,
+    // whereas a queue that only grows is audible for the rest of the run.
+    if (queued > high_water) {
+        if (std::getenv("DREAM_AUDIO_TRACE"))
+            std::fprintf(stderr, "audio: drop at %llu ms, %u queued\n",
+                         static_cast<unsigned long long>(SDL_GetTicks()), queued);
+        dropped += kBlockFrames;
+        block_.clear();
+        return;
+    }
+    flush();
+}
+
+void Sink::flush() {
+    if (!stream_ || block_.empty())
+        return;
+    SDL_PutAudioStreamData(stream_, block_.data(),
+                           static_cast<int>(block_.size() * sizeof(std::int16_t)));
+    ++blocks;
+    block_.clear();
+}
+
+}  // namespace dream::audio

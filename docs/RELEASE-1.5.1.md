@@ -1,5 +1,27 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çHÈTÔˆKKŒH8 %]Y[ÈİXš[]H\]B‚ŠŠ“TÔˆHY]›ÜÛ\Èİ™Y]˜XÙ\ˆ™X[XØ\İËTÜHY™[Z^
-Š‚‚ˆÈÈÚ]	ÜÈ™]Â‚‹H[™Y]Y[ÈY™™\š[™ÈÈ™YXÙH]\ÚXÈ[\œ\[ÛœÈ[™Ü˜XÚÛHÚ[HÚ[™Ú[™ÈØ\œÈ[™™[™\š[™È™ZXÛH^\™\Ë‚‹H™\Ù\™Y\Ş[˜Ú›Û›İ\È™ZXÛH^\™H™[ØY[™È[™Ü˜YX[ÔH\ØYÈœ›ÛHKKŒÚXÚ™YXÙHØ\‹\Ù[Xİ[Ûˆİ[Ë‚‹HYYZ[š[][H]Y[È]Y]YH[[Y]HÈ[XYÛ›ÜÙH]\™HÛİ[™\ÜİY\Ë‚‚•H^Y\ˆÛÛ™š\›YY]]\ÚXÈ›İÈ^\ÈÛ[ÛİHY\ˆ™\X]YØ\ˆÚ[™Ù\È[™\š[™È˜XÙ\ÈÚ]HÙ[XİYÜ˜\XÜÈÙ][™ÜËˆHÚ[™ÙHÙ\È›İY˜]]™HŒÌLŒ”ÈÚ[][][ÛÈHÜšYÚ[˜[Ø[YH[Z[™È™[XZ[œÈ[ˆXÙK‚‚ˆÈÈİÛ›ØYÂ‚‹HTÔ‹RLKKŒKS“ËT“ÓKTÙ]\š\8 %ØÜš\X˜\ÙYÚ[™İÜÈ[œİ[\‹ˆ^˜XİH\˜Ú]™H[™[ˆ[œİ[˜ÛY‚‹HTÔ‹RLKKŒKUÚ[™İÜË^š\8 %ÜX›KÔ™XÛÛ\][˜Ú\ˆXÚØYÙKˆ[ˆİ\TÜX›K˜ÛY[™Ù[Xİ[İ\ˆİÛˆØ[YH[XYÙK‚‹HTÔ‹RLKKŒKTÛİ\˜ÙKš\8 %X]Ú[™ÈXÚšXØ[Ûİ\˜ÙH[™XÙ[œÙH›İXÙ\Ë‚‚•HX›XÈİÛ›ØYÈÛÛZ[ˆ›È“ÓKĞÒÑÑKÒTÓË^˜XİYÜšYÚ[˜[^Xİ]X›H’SœË\œÛÛ˜[Y[[ÜHØ\™Ëš]˜]HXÚY]™[Y[[\ÈÜˆ^˜XİYÜšYÚ[˜[™Y™\™[˜ÙH[XYÙ\ËˆÛ›H“ÓKYœ™YHXÚØYÙ\È\™HX›\ÚY‚‚•\È™[X\ÙH›İšY\ÈHØÜš\X˜\ÙY[œİ[\ˆ[™ÜX›HXÚØYÙKˆHİ[™[Û™HVH[œİ[\ˆØ\È›İ™XZ[›Üˆ\È™[X\ÙK‚‚ˆÈÈ˜[Y][Ûˆ[™[Z]Â‚•H^Y\ˆ\İY™\X]YØ\ˆÚ[™Ù\È[™˜XÙ\ÈY\ˆH]Y[ËXY™™\ˆY\İY[[™ÛÛ™š\›YYH[\œ\[ÛœÈ[™Ü˜XÚÛHÙ\™H™\ÛÛ™Yˆ]]ÛX]Y™[™\™\ˆÛ[ÚÙHÚXÚÜÈÛİ™\ˆİ\\[™™[™\š[™Ë]È›İ]˜[X]HÛİ[™ˆİ\ˆ\™Ø\™H[™ÛX[‹[XXÚ[™H[œİ[][ÛœÈ]™H›İ™Y[ˆ[™\[™[H\İY‚‚”ÙYHÜÙ]\JÑUT›Y
-KÚ[œİ[][Û—JS”ÕSUSÓ‹S“ËT“ÓK›Y
-H[™Ü™[™\™\ˆ›İ\×J‘S‘T‘T‹TUPSUKT‘U’QUË›Y
-KˆHÚ]T“ÓHY][Ûˆ\ÈÙ\ØØ[[™\È›İ[˜ÛYY[ˆ\È™[X\ÙK‚
+# MSR HD 1.5.1 â€” audio stability update
+
+**MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix**
+
+## What's new
+
+- Tuned audio buffering to reduce music interruptions and crackle while changing cars and rendering HD vehicle textures.
+- Preserved asynchronous vehicle texture preloading and gradual GPU uploads from 1.5.0, which reduce car-selection stalls.
+- Added minimum audio queue telemetry to help diagnose future sound issues.
+
+The player confirmed that music now plays smoothly after repeated car changes and during races with the selected graphics settings. The change does not add native 60/120 FPS simulation; the original game timing remains in place.
+
+## Downloads
+
+- `MSR-HD-1.5.1-NO-ROM-Setup.zip` â€” script-based Windows installer. Extract the archive and run `Install.cmd`.
+- `MSR-HD-1.5.1-Windows-x64.zip` â€” portable/RecompLauncher package. Run `Start-Portable.cmd` and select your own game image.
+- `MSR-HD-1.5.1-Source.zip` â€” matching technical source and license notices.
+
+The public downloads contain no ROM/CHD/GDI/ISO, extracted original executable BINs, personal memory cards, private achievement rules or extracted original reference images. Only ROM-free packages are published.
+
+This release provides the script-based installer and portable package. The standalone EXE installer was not rebuilt for this release.
+
+## Validation and limits
+
+The player tested repeated car changes and races after the audio-buffer adjustment and confirmed the interruptions and crackle were resolved. Automated renderer smoke checks cover startup and rendering, but do not evaluate sound. Other hardware and clean-machine installations have not been independently tested.
+
+See [setup](SETUP.md), [installation](INSTALLATION-NO-ROM.md) and [renderer notes](RENDERER-QUALITY-PREVIEW.md). The with-ROM edition is kept local and is not included in this release.

@@ -1,314 +1,310 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çHÚ[˜ÛYH™™X[KÜ™[™\‹İ™ZXÛWÜXÚËš‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹Ü]WÚš‚ˆÚ[˜ÛYH[ÛÜš]O‚ˆÚ[˜ÛYH\œ˜^O‚ˆÚ[˜ÛYHÚ›Û›Ï‚ˆÚ[˜ÛYHÛX]‚ˆÚ[˜ÛYHœİ™X[O‚ˆÚ[˜ÛYH[Z]Ï‚ˆÚ[˜ÛYHÜİ™X[O‚ˆÚ[˜ÛYHÜİ[Ï‚ˆÚ[˜ÛYH™XY‚‚›˜[Y\ÜXÙH™X[Nœ™[™\ˆÂœİZ[İ™ZXÛWÜZ[ÚÙ^JÛÛœİ^\™R[™›ÉˆÛÛœİİZ[İ
-ˆ‹İœÚ^™WİÚ^™JHÂˆYŠ]œHš[™^Y
+#include "dream/render/vehicle_pack.h"
+#include "dream/render/plate_hd.h"
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <fstream>
+#include <limits>
+#include <sstream>
+#include <cstdio>
+#include <thread>
 
-J\™]\›ˆÂˆ]]È[œ]]^\™WÚ\ÚÚ[œ]
-‹Ú^™K[ŠNÂˆYŠ[œ]œÚ^™J
-OŒ
-\™]\›ˆÂˆ[œ]™\˜\ÙJ[œ]˜™YÚ[Š
-JÌŒ[œ]˜™YÚ[Š
-JÌŒ
-NÂˆ™]\›ˆ
-[œ]™]J
-K[œ]œÚ^™J
-KMMMÍÍLÌ][
-NÂŸB˜›ÛÛ™ZXÛTXÚÎ›Ü[ŠÛÛœİİ™š[\Ş\İ[Nœ]	ˆ\‹İœİš[™Êˆ\œ›ÜŠHÂˆİšYœİ™X[HŠ\‹È›X[šY™\İİˆŠNÂˆYŠYŠ^ÚYŠ\œ›ÜŠJ™\œ›ÜH™ZXÛHX[šY™\İ›İ›İ[™Ü™]\›ˆ˜[ÙNßBˆXÛ\Jİ]X×ÊHİ]Z[Âˆİœİš[™È[™Nİ[œÚYÛ™YÛİ[LÂˆÚ[Jİ™Ù][™J‹[™JJHÂˆYŠ[™K™[\J
-JXÛÛ[YNÂˆİš\İš[™Üİ™X[H›İÊ[™JNØÚ\ˆ\NÜİœİš[™ÈYÑ[H[NÂˆYŠJ›İÏ\OšY™[KÏ™[Kš
-H
-\HOIÔÉÉ‰\HOIÑ	ÊHYœÚ^™J
-HOLMˆˆ\İ˜[ÛÙŠY˜™YÚ[Š
-KY™[™
+namespace dream::render {
+std::uint64_t vehicle_paint_key(const TextureInfo& t,const std::uint8_t* v,std::size_t size) {
+    if(!t.vq || t.indexed())return 0;
+    auto input=texture_hash_input(t,v,size,nullptr);
+    if(input.size()<2068)return 0;
+    input.erase(input.begin()+20,input.begin()+2068);
+    return xxh64(input.data(),input.size(),0x56454849434c4531ull);
+}
+bool VehiclePack::open(const std::filesystem::path& dir,std::string* error) {
+    std::ifstream f(dir/"manifest.tsv");
+    if(!f){if(error)*error="vehicle manifest not found";return false;}
+    decltype(static_) stat,paint;
+    std::string line;unsigned count=0;
+    while(std::getline(f,line)) {
+        if(line.empty())continue;
+        std::istringstream row(line);char type;std::string id;Entry entry;
+        if(!(row>>type>>id>>entry.w>>entry.h) || (type!='S'&&type!='D') || id.size()!=16 ||
+           !std::all_of(id.begin(),id.end(),[](char c){return (c>='0'&&c<='9')||(c>='a'&&c<='f');}) ||
+           !entry.w || !entry.h || entry.w>1024 || entry.h>1024 || ++count>8192) {
+            if(error)*error="invalid vehicle manifest";return false;
+        }
+        entry.name=id;
+        const auto key=std::stoull(id,nullptr,16);
+        if(!(type=='D'?paint:stat).emplace(key,entry).second) {
+            if(error)*error="duplicate vehicle identity";return false;
+        }
+    }
+    if(stat.empty()&&paint.empty()){if(error)*error="empty vehicle manifest";return false;}
+    std::ifstream version(dir/"format.txt");std::string format;std::getline(version,format);
+    if(!format.empty() && format.back()=='\r')format.pop_back();
+    if(!format.empty() && format!="MSR-VEHICLE-HD 2") {if(error)*error="unknown vehicle pack format";return false;}
+    directory_=dir;static_=std::move(stat);painted_=std::move(paint);
+    reference_free_=format=="MSR-VEHICLE-HD 2";
+    loaded_.clear();bytes_=0;clock_=0;return true;
+}
+VehiclePack::Loaded* VehiclePack::load(std::uint64_t key,const Entry& e) {
+    auto found=loaded_.find(key);
+    if(found!=loaded_.end()){found->second.used=++clock_;return found->second.failed?nullptr:&found->second;}
+    const bool paint=painted_.find(key)!=painted_.end();
+    // Static materials retain only the 4x HD image; painted materials also keep
+    // their native colour basis. Estimate the real cache cost to avoid needless
+    // LRU eviction while the fleet pack is being warmed.
+    const auto expected=std::size_t(e.w)*e.h*4*(paint?17:16);
+    while(!loaded_.empty() && bytes_+expected>budget) {
+        auto oldest=std::min_element(loaded_.begin(),loaded_.end(),[](const auto& a,const auto& b){return a.second.used<b.second.used;});
+        bytes_-=(oldest->second.original.pixels.size()+oldest->second.hd.pixels.size())*4;
+        loaded_.erase(oldest);
+    }
+    auto& value=loaded_[key];value.used=++clock_;
+    bool ok=expected<=budget && png::read_file(directory_/"hd"/(e.name+".png"),value.hd) &&
+        value.hd.width==e.w*4 && value.hd.height==e.h*4;
+    // Static materials never need a native reference. Paint variants in format 2
+    // derive their low-frequency colour basis from the HD art itself, in memory.
+    // Nothing extracted from the disc is required or reconstructed as a package file.
+    if(ok && paint && reference_free_) {
+        value.original.width=e.w;value.original.height=e.h;
+        value.original.pixels.resize(std::size_t(e.w)*e.h);
+        for(unsigned y=0;y<e.h;++y)for(unsigned x=0;x<e.w;++x) {
+            unsigned channels[4]{};
+            // The whole footprint is more faithful than centre-only sampling on
+            // the restored fleet's high-contrast edges (see the palette audit).
+            for(unsigned dy=0;dy<4;++dy)for(unsigned dx=0;dx<4;++dx) {
+                const auto p=value.hd.pixels[(y*4+dy)*value.hd.width+x*4+dx];
+                for(unsigned c=0;c<4;++c)channels[c]+=(p>>(c*8))&255;
+            }
+            std::uint32_t p=0;for(unsigned c=0;c<4;++c)p|=((channels[c]+8)/16)<<(c*8);
+            value.original.pixels[y*e.w+x]=p;
+        }
+    } else if(ok && paint) {
+        ok=png::read_file(directory_/"originals"/(e.name+".png"),value.original) && value.original.width==e.w && value.original.height==e.h;
+    }
+    if(!ok) {value.failed=true;value.original={};value.hd={};++failed;return nullptr;}
+    bytes_+=(value.original.pixels.size()+value.hd.pixels.size())*4;
+    return &value;
+}
+std::size_t VehiclePack::preload(std::size_t max_bytes) {
+    const auto limit=std::min(max_bytes,budget);
+    std::size_t count=0;
+    auto warm=[&](std::uint64_t key,const Entry& entry,bool paint) {
+        if(loaded_.count(key))return;
+        const auto expected=std::size_t(entry.w)*entry.h*4*(paint?17:16);
+        if(expected>limit || bytes_>limit-expected)return;
+        if(load(key,entry))++count;
+    };
+    // Cars are selected before their body textures are first drawn. Prioritise
+    // palette-dependent body artwork so the bounded warm-up prevents those menu
+    // hitches; static trim, glass and badges can be loaded on demand afterwards.
+    for(const auto& [key,entry]:painted_)warm(key,entry,true);
+    for(const auto& [key,entry]:static_)warm(key,entry,false);
+    return count;
+}
+bool VehiclePack::preload_async(std::size_t max_bytes) {
+    if (!active() || async_preload_)
+        return false;
+    auto state = std::make_shared<AsyncPreloadState>();
+    const auto directory = directory_;
+    const auto cache_budget = budget;
+    const auto limit = std::min(max_bytes, cache_budget);
+    try {
+        std::thread([state, directory, cache_budget, limit] {
+            try {
+                auto staged = std::make_unique<VehiclePack>();
+                std::string error;
+                if (staged->open(directory, &error)) {
+                    staged->budget = cache_budget;
+                    const auto start = std::chrono::steady_clock::now();
+                    const auto count = staged->preload(limit);
+                    const auto elapsed = std::chrono::duration<double, std::milli>(
+                        std::chrono::steady_clock::now() - start).count();
+                    std::lock_guard lock(state->mutex);
+                    state->staged = std::move(staged);
+                    state->count = count;
+                    state->milliseconds = elapsed;
+                }
+            } catch (...) {
+                // A failed background warm-up must leave the synchronous cache path usable.
+            }
+            std::lock_guard lock(state->mutex);
+            state->done = true;
+        }).detach();
+    } catch (...) {
+        return false;
+    }
+    async_preload_ = std::move(state);
+    return true;
+}
+void VehiclePack::publish_async_preload() {
+    if (!async_preload_)
+        return;
+    std::unique_ptr<VehiclePack> staged;
+    {
+        std::lock_guard lock(async_preload_->mutex);
+        if (!async_preload_->done)
+            return;
+        staged = std::move(async_preload_->staged);
+        async_preloaded_ = async_preload_->count;
+        async_preload_ms_ = async_preload_->milliseconds;
+    }
+    async_preload_.reset();
+    if (!staged)
+        return;
 
-K×JÚ\ˆÊ^Ü™]\›ˆ
-ÏIÌ	É‰˜ÏIÎIÊ_
-ÏIØIÉ‰˜ÏIÙ‰ÊNßJHˆY[KÈY[Kš[KÏŒL[KšŒL
-ÊØÛİ[NLŠHÂˆYŠ\œ›ÜŠJ™\œ›ÜHš[˜[Y™ZXÛHX[šY™\İÜ™]\›ˆ˜[ÙNÂˆBˆ[K›˜[YOZYÂˆÛÛœİ]]ÈÙ^O\İœİİ[
-Y[‹MŠNÂˆYŠJ\OOIÑ	ÏÜZ[œİ]
-K™[\XÙJÙ^K[JKœÙXÛÛ™
-HÂˆYŠ\œ›ÜŠJ™\œ›ÜH™\XØ]H™ZXÛHY[]HÜ™]\›ˆ˜[ÙNÂˆBˆBˆYŠİ]™[\J
-I‰œZ[™[\J
-J^ÚYŠ\œ›ÜŠJ™\œ›ÜH™[\H™ZXÛHX[šY™\İÜ™]\›ˆ˜[ÙNßBˆİšYœİ™X[H™\œÚ[ÛŠ\‹È™›Ü›X]ŠNÜİœİš[™È›Ü›X]Üİ™Ù][™J™\œÚ[Û‹›Ü›X]
-NÂˆYŠY›Ü›X]™[\J
-H	‰ˆ›Ü›X]˜˜XÚÊ
-OOI×‰ÊY›Ü›X]œÜØ˜XÚÊ
-NÂˆYŠY›Ü›X]™[\J
-H	‰ˆ›Ü›X]OH“TÔ‹U‘RPÓKRˆŠHÚYŠ\œ›ÜŠJ™\œ›ÜH[šÛ›İÛˆ™ZXÛHXÚÈ›Ü›X]Ü™]\›ˆ˜[ÙNßBˆ\™XİÜWÏY\Üİ]X×Ï\İ›[İ™Jİ]
-NÜZ[YÏ\İ›[İ™JZ[
-NÂˆ™Y™\™[˜ÙWÙœ™YWÏY›Ü›X]OH“TÔ‹U‘RPÓKRˆÂˆØYYË˜ÛX\Š
-NØ]\×ÏLØÛØÚ×ÏLÜ™]\›ˆYNÂŸB•™ZXÛTXÚÎ“ØYY
-ˆ™ZXÛTXÚÎ›ØY
-İZ[İÙ^KÛÛœİ[IˆJHÂˆ]]È›İ[™[ØYYË™š[™
-Ù^JNÂˆYŠ›İ[™O[ØYYË™[™
+    // Merge on the render thread, where returned image pointers cannot be in use
+    // concurrently. Existing demand-loaded entries win; staged entries fill the
+    // remaining cache budget and can be evicted normally afterwards.
+    for (auto it = staged->loaded_.begin(); it != staged->loaded_.end();) {
+        auto node = staged->loaded_.extract(it++);
+        if (loaded_.find(node.key()) != loaded_.end())
+            continue;
+        const auto cost = (node.mapped().original.pixels.size() +
+                           node.mapped().hd.pixels.size()) * sizeof(std::uint32_t);
+        while (!loaded_.empty() && bytes_ + cost > budget) {
+            auto oldest = std::min_element(loaded_.begin(), loaded_.end(),
+                [](const auto& a, const auto& b) { return a.second.used < b.second.used; });
+            bytes_ -= (oldest->second.original.pixels.size() +
+                       oldest->second.hd.pixels.size()) * sizeof(std::uint32_t);
+            loaded_.erase(oldest);
+        }
+        if (cost > budget)
+            continue;
+        node.mapped().used = ++clock_;
+        bytes_ += cost;
+        loaded_.insert(std::move(node));
+    }
+    failed += staged->failed;
+}
+std::vector<std::pair<std::uint64_t,const png::Image*>> VehiclePack::static_images() const {
+    std::vector<std::pair<std::uint64_t,const png::Image*>> images;
+    images.reserve(static_.size());
+    for(const auto& [key,entry]:static_) {
+        const auto it=loaded_.find(key);
+        if(it!=loaded_.end() && !it->second.failed && !it->second.hd.pixels.empty())
+            images.emplace_back(key,&it->second.hd);
+    }
+    return images;
+}
+const png::Image* VehiclePack::loaded_static(std::uint64_t hash) const {
+    const auto it=loaded_.find(hash);
+    if(it==loaded_.end() || it->second.failed || it->second.hd.pixels.empty())return nullptr;
+    return &it->second.hd;
+}
+const png::Image* VehiclePack::find(const TextureInfo& t,std::uint64_t hash,
+        const std::uint8_t* v,std::size_t size,const std::vector<std::uint32_t>& pixels) {
+    publish_async_preload();
+    if(!active())return nullptr;
+    auto it=static_.find(hash);bool paint=false;std::uint64_t key=hash;const Entry* entry=nullptr;
+    if(it!=static_.end())entry=&it->second;
+    else if(t.vq) {
+        key=vehicle_paint_key(t,v,size);auto p=painted_.find(key);
+        if(p!=painted_.end()){entry=&p->second;paint=true;}
+    }
+    if(!entry) {
+        if(!t.vq && !t.indexed() && !t.mipmapped && t.format==PixelFormat::Rgb565 && make_hd_plate(pixels,t.width,t.height,scratch_)) {
+            ++replaced;++plates;return &scratch_;
+        }
+        return nullptr;
+    }
+    if(entry->w!=t.width || entry->h!=t.height)return nullptr;
+    auto* value=load(key,*entry);if(!value)return nullptr;
+    if(!paint){++replaced;return &value->hd;}
+    if(pixels.size()!=std::size_t(t.width)*t.height)return nullptr;
+    scratch_.width=value->hd.width;scratch_.height=value->hd.height;
+    scratch_.pixels.resize(value->hd.pixels.size());
+    struct AxisSample {unsigned lo,hi;float blend;};
+    std::vector<AxisSample> x_samples(scratch_.width),y_samples(scratch_.height);
+    for(unsigned x=0;x<scratch_.width;++x) {
+        const float s=std::clamp((x+.5f)/4.f-.5f,0.f,float(t.width-1));
+        const unsigned lo=unsigned(s);
+        x_samples[x]={lo,std::min(lo+1,t.width-1),s-lo};
+    }
+    for(unsigned y=0;y<scratch_.height;++y) {
+        const float s=std::clamp((y+.5f)/4.f-.5f,0.f,float(t.height-1));
+        const unsigned lo=unsigned(s);
+        y_samples[y]={lo,std::min(lo+1,t.height-1),s-lo};
+    }
+    // Carry the native palette into the HD image. Interpolate the difference from
+    // the reference palette, rather than tinting windows, badges or lights globally.
+    // Horizontal samples are shared by all output rows that touch the same source row;
+    // computing the full 2D bilinear footprint again for every 4x output pixel did
+    // redundant work on the render thread while selecting or first seeing a car.
+    using HorizontalSample = std::array<float, 6>; // reference RGB, current RGB
+    std::array<std::vector<HorizontalSample>, 2> horizontal_rows;
+    std::array<unsigned, 2> cached_source_rows{std::numeric_limits<unsigned>::max(),
+                                                std::numeric_limits<unsigned>::max()};
+    const auto recolour_start = std::chrono::steady_clock::now();
+    for (unsigned y = 0; y < scratch_.height; ++y) {
+        const auto& ys = y_samples[y];
+        const auto ensure_horizontal_row = [&](unsigned source_y, unsigned protected_slot) {
+            for (unsigned slot = 0; slot < cached_source_rows.size(); ++slot)
+                if (cached_source_rows[slot] == source_y)
+                    return slot;
 
-J^Ù›İ[™OœÙXÛÛ™\ÙYJÊØÛØÚ×ÎÜ™]\›ˆ›İ[™OœÙXÛÛ™™˜Z[YÛ[‰™›İ[™OœÙXÛÛ™ßBˆÛÛœİ›ÛÛZ[\Z[YË™š[™
-Ù^JHO\Z[YË™[™
+            const unsigned slot = protected_slot < cached_source_rows.size()
+                                     ? 1u - protected_slot
+                                     : 0u;
+            auto& row = horizontal_rows[slot];
+            row.resize(scratch_.width);
+            const auto source_row = std::size_t(source_y) * t.width;
+            for (unsigned x = 0; x < scratch_.width; ++x) {
+                const auto& xs = x_samples[x];
+                const auto p0 = source_row + xs.lo;
+                const auto p1 = source_row + xs.hi;
+                const float f = xs.blend;
+                const auto original0 = value->original.pixels[p0];
+                const auto original1 = value->original.pixels[p1];
+                const auto current0 = pixels[p0];
+                const auto current1 = pixels[p1];
+                for (unsigned channel = 0; channel < 3; ++channel) {
+                    const unsigned shift = channel * 8;
+                    const float original_a = float((original0 >> shift) & 255);
+                    const float original_b = float((original1 >> shift) & 255);
+                    const float current_a = float((current0 >> shift) & 255);
+                    const float current_b = float((current1 >> shift) & 255);
+                    row[x][channel] = original_a * (1.f - f) + original_b * f;
+                    row[x][channel + 3] = current_a * (1.f - f) + current_b * f;
+                }
+            }
+            cached_source_rows[slot] = source_y;
+            return slot;
+        };
 
-NÂˆËÈİ]XÈX]\šX[È™]Z[ˆÛ›HH[XYÙNÈZ[YX]\šX[È[ÛÈÙY\ˆËÈZ\ˆ˜]]™HÛÛİ\ˆ˜\Ú\Ëˆ\İ[X]HH™X[ØXÚHÛÜİÈ]›ÚY™YY\ÜÂˆËÈ•H]šXİ[ÛˆÚ[HH›Y]XÚÈ\È™Z[™ÈØ\›YY‚ˆÛÛœİ]]È^XİY\İœÚ^™Wİ
-KÊJ™Kš
-
-ŠZ[ÌMÎŒMŠNÂˆÚ[J[ØYYË™[\J
-H	‰ˆ]\×ÊÙ^XİY˜YÙ]
-HÂˆ]]ÈÛ\İ\İ›Z[—Ù[[Y[
-ØYYË˜™YÚ[Š
-KØYYË™[™
-
-K×JÛÛœİ]]ÉˆKÛÛœİ]]ÉˆŠ^Ü™]\›ˆKœÙXÛÛ™\ÙY‹œÙXÛÛ™\ÙYßJNÂˆ]\×ËOJÛ\İOœÙXÛÛ™›ÜšYÚ[˜[œ^[ËœÚ^™J
-JÛÛ\İOœÙXÛÛ™šœ^[ËœÚ^™J
-JJÂˆØYYË™\˜\ÙJÛ\İ
-NÂˆBˆ]]Éˆ˜[YO[ØYYÖÚÙ^WNİ˜[YK\ÙYJÊØÛØÚ×ÎÂˆ›ÛÛÚÏY^XİYXYÙ]	‰ˆ™Îœ™XYÙš[J\™XİÜWËÈš‹ÊK›˜[YJÈ‹œ™ÈŠK˜[YKš
-H	‰‚ˆ˜[YKšÚYOYKÊ	‰ˆ˜[YKššZYÚOYKš
-ÂˆËÈİ]XÈX]\šX[È™]™\ˆ™YYH˜]]™H™Y™\™[˜ÙKˆZ[˜\šX[È[ˆ›Ü›X]‚ˆËÈ\š]™HZ\ˆİËYœ™\]Y[˜ŞHÛÛİ\ˆ˜\Ú\Èœ›ÛHH\]Ù[‹[ˆY[[ÜK‚ˆËÈ›İ[™È^˜XİYœ›ÛHH\ØÈ\È™\]Z\™YÜˆ™XÛÛœİXİY\ÈHXÚØYÙHš[K‚ˆYŠÚÈ	‰ˆZ[	‰ˆ™Y™\™[˜ÙWÙœ™YWÊHÂˆ˜[YK›ÜšYÚ[˜[ÚYYKÎİ˜[YK›ÜšYÚ[˜[šZYÚYKšÂˆ˜[YK›ÜšYÚ[˜[œ^[Ëœ™\Ú^™JİœÚ^™Wİ
-KÊJ™Kš
-NÂˆ›ÜŠ[œÚYÛ™YOLŞOKšÊÊŞJY›ÜŠ[œÚYÛ™YLŞKÎÊÊŞ
-HÂˆ[œÚYÛ™YÚ[›™[ÖÍ^ßNÂˆËÈHÚÛH›Ûİš[\È[Ü™H˜Z][[ˆÙ[™K[Û›HØ[\[™ÈÛ‚ˆËÈH™\İÜ™Y›Y]	ÜÈYÚXÛÛ˜\İYÙ\È
-ÙYHH[]H]Y]
-K‚ˆ›ÜŠ[œÚYÛ™YOLÙOÊÊÙJY›ÜŠ[œÚYÛ™YLÙÊÊÙ
-HÂˆÛÛœİ]]È]˜[YKšœ^[ÖÊJ
-ÙJJ˜[YKšÚY
-Ş
-
-ÙNÂˆ›ÜŠ[œÚYÛ™YÏLØÏÊÊØÊXÚ[›™[ÖØ×JÏJŠÊ
-JIŒMNÂˆBˆİZ[Ì—İLÙ›ÜŠ[œÚYÛ™YÏLØÏÊÊØÊ\J
-Ú[›™[ÖØ×JÎ
-KÌMŠO
-Ê
-NÂˆ˜[YK›ÜšYÚ[˜[œ^[ÖŞJ™KÊŞO\ÂˆBˆH[ÙHYŠÚÈ	‰ˆZ[
-HÂˆÚÏ\™Îœ™XYÙš[J\™XİÜWËÈ›ÜšYÚ[˜[È‹ÊK›˜[YJÈ‹œ™ÈŠK˜[YK›ÜšYÚ[˜[
-H	‰ˆ˜[YK›ÜšYÚ[˜[ÚYOYKÈ	‰ˆ˜[YK›ÜšYÚ[˜[šZYÚOYKšÂˆBˆYŠ[ÚÊHİ˜[YK™˜Z[Y]YNİ˜[YK›ÜšYÚ[˜[^ßNİ˜[YKš^ßNÊÊÙ˜Z[YÜ™]\›ˆ[ßBˆ]\×ÊÏJ˜[YK›ÜšYÚ[˜[œ^[ËœÚ^™J
-Jİ˜[YKšœ^[ËœÚ^™J
-JJÂˆ™]\›ˆ	˜[YNÂŸBœİœÚ^™Wİ™ZXÛTXÚÎœ™[ØY
-İœÚ^™WİX^Ø]\ÊHÂˆÛÛœİ]]È[Z]\İ›Z[ŠX^Ø]\ËYÙ]
-NÂˆİœÚ^™WİÛİ[LÂˆ]]ÈØ\›OVÉ—JİZ[İÙ^KÛÛœİ[Iˆ[K›ÛÛZ[
-HÂˆYŠØYYË˜Ûİ[
-Ù^JJ\™]\›ÂˆÛÛœİ]]È^XİY\İœÚ^™Wİ
-[KÊJ™[Kš
-
-ŠZ[ÌMÎŒMŠNÂˆYŠ^XİY›[Z]]\×Ï›[Z]Y^XİY
-\™]\›ÂˆYŠØY
-Ù^K[JJJÊØÛİ[ÂˆNÂˆËÈØ\œÈ\™HÙ[XİY™Y›Ü™HZ\ˆ›ÙH^\™\È\™Hš\œİ˜]Û‹ˆš[Üš]\ÙBˆËÈ[]KY\[™[›ÙH\ÛÜšÈÛÈH›İ[™YØ\›K]\™]™[ÈÜÙHY[BˆËÈ]Ú\ÎÈİ]XÈš[KÛ\ÜÈ[™˜YÙ\ÈØ[ˆ™HØYYÛˆ[X[™Y\Ø\™Ë‚ˆ›ÜŠÛÛœİ]]ÉˆÚÙ^K[WNœZ[YÊ]Ø\›JÙ^K[KYJNÂˆ›ÜŠÛÛœİ]]ÉˆÚÙ^K[WNœİ]X×Ê]Ø\›JÙ^K[K˜[ÙJNÂˆ™]\›ˆÛİ[ÂŸB˜›ÛÛ™ZXÛTXÚÎœ™[ØYØ\Ş[˜ÊİœÚ^™WİX^Ø]\ÊHÂˆYˆ
-XXİ]™J
-H\Ş[˜×Ü™[ØYÊBˆ™]\›ˆ˜[ÙNÂˆ]]Èİ]HHİ›XZÙWÜÚ\™Y\Ş[˜Ô™[ØYİ]OŠ
-NÂˆÛÛœİ]]È\™XİÜHH\™XİÜWÎÂˆÛÛœİ]]ÈØXÚWØYÙ]HYÙ]ÂˆÛÛœİ]]È[Z]Hİ›Z[ŠX^Ø]\ËØXÚWØYÙ]
-NÂˆHÂˆİ™XY
-Üİ]K\™XİÜKØXÚWØYÙ][Z]HÂˆHÂˆ]]ÈİYÙYHİ›XZÙWİ[š\]YO™ZXÛTXÚÏŠ
-NÂˆİœİš[™È\œ›ÜÂˆYˆ
-İYÙYO›Ü[Š\™XİÜK	™\œ›ÜŠJHÂˆİYÙYO˜YÙ]HØXÚWØYÙ]ÂˆÛÛœİ]]Èİ\Hİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
-NÂˆÛÛœİ]]ÈÛİ[HİYÙYOœ™[ØY
-[Z]
-NÂˆÛÛœİ]]È[\ÙYHİ˜Ú›Û›Î™\˜][ÛİX›Kİ›Z[OŠˆİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
-HHİ\
-K˜Ûİ[
-
-NÂˆİ›ØÚ×ÙİX\™ØÚÊİ]KO›]]^
-NÂˆİ]KOœİYÙYHİ›[İ™JİYÙY
-NÂˆİ]KO˜Ûİ[HÛİ[Âˆİ]KO›Z[\ÙXÛÛ™ÈH[\ÙYÂˆBˆHØ]Ú
-‹‹ŠHÂˆËÈH˜Z[Y˜XÚÙÜ›İ[™Ø\›K]\]\İX]™HHŞ[˜Ú›Û›İ\ÈØXÚH]\ØX›K‚ˆBˆİ›ØÚ×ÙİX\™ØÚÊİ]KO›]]^
-NÂˆİ]KO™Û™HHYNÂˆJK™]XÚ
-
-NÂˆHØ]Ú
-‹‹ŠHÂˆ™]\›ˆ˜[ÙNÂˆBˆ\Ş[˜×Ü™[ØYÈHİ›[İ™Jİ]JNÂˆ™]\›ˆYNÂŸB›ÚY™ZXÛTXÚÎœX›\ÚØ\Ş[˜×Ü™[ØY
-
-HÂˆYˆ
-X\Ş[˜×Ü™[ØYÊBˆ™]\›Âˆİ[š\]YWÜ™ZXÛTXÚÏˆİYÙYÂˆÂˆİ›ØÚ×ÙİX\™ØÚÊ\Ş[˜×Ü™[ØYËO›]]^
-NÂˆYˆ
-X\Ş[˜×Ü™[ØYËO™Û™JBˆ™]\›ÂˆİYÙYHİ›[İ™J\Ş[˜×Ü™[ØYËOœİYÙY
-NÂˆ\Ş[˜×Ü™[ØYYÈH\Ş[˜×Ü™[ØYËO˜Ûİ[Âˆ\Ş[˜×Ü™[ØYÛ\×ÈH\Ş[˜×Ü™[ØYËO›Z[\ÙXÛÛ™ÎÂˆBˆ\Ş[˜×Ü™[ØYËœ™\Ù]
-
-NÂˆYˆ
-\İYÙY
-Bˆ™]\›Â‚ˆËÈY\™ÙHÛˆH™[™\ˆ™XYÚ\™H™]\›™Y[XYÙHÚ[\œÈØ[››İ™H[ˆ\ÙBˆËÈÛÛ˜İ\œ™[Kˆ^\İ[™È[X[™[ØYY[šY\ÈÚ[ÈİYÙY[šY\Èš[BˆËÈ™[XZ[š[™ÈØXÚHYÙ][™Ø[ˆ™H]šXİY›Ü›X[HY\Ø\™Ë‚ˆ›Üˆ
-]]È]HİYÙYO›ØYYË˜™YÚ[Š
-NÈ]OHİYÙYO›ØYYË™[™
-
-NÊHÂˆ]]È›ÙHHİYÙYO›ØYYË™^˜Xİ
-]
-ÊÊNÂˆYˆ
-ØYYË™š[™
-›ÙKšÙ^J
-JHOHØYYË™[™
-
-JBˆÛÛ[YNÂˆÛÛœİ]]ÈÛÜİH
-›ÙK›X\Y
-
-K›ÜšYÚ[˜[œ^[ËœÚ^™J
-H
-Âˆ›ÙK›X\Y
-
-Kšœ^[ËœÚ^™J
-JH
-ˆÚ^™[ÙŠİZ[Ì—İ
-NÂˆÚ[H
-[ØYYË™[\J
-H	‰ˆ]\×È
-ÈÛÜİˆYÙ]
-HÂˆ]]ÈÛ\İHİ›Z[—Ù[[Y[
-ØYYË˜™YÚ[Š
-KØYYË™[™
-
-Kˆ×JÛÛœİ]]ÉˆKÛÛœİ]]ÉˆŠHÈ™]\›ˆKœÙXÛÛ™\ÙY‹œÙXÛÛ™\ÙYÈJNÂˆ]\×ÈOH
-Û\İOœÙXÛÛ™›ÜšYÚ[˜[œ^[ËœÚ^™J
-H
-ÂˆÛ\İOœÙXÛÛ™šœ^[ËœÚ^™J
-JH
-ˆÚ^™[ÙŠİZ[Ì—İ
-NÂˆØYYË™\˜\ÙJÛ\İ
-NÂˆBˆYˆ
-ÛÜİˆYÙ]
-BˆÛÛ[YNÂˆ›ÙK›X\Y
-
-K\ÙYH
-ÊØÛØÚ×ÎÂˆ]\×È
-ÏHÛÜİÂˆØYYËš[œÙ\
-İ›[İ™J›ÙJJNÂˆBˆ˜Z[Y
-ÏHİYÙYO™˜Z[YÂŸBœİ™XİÜİœZ\İZ[İÛÛœİ™Î’[XYÙJˆ™ZXÛTXÚÎœİ]X×Ú[XYÙ\Ê
-HÛÛœİÂˆİ™XİÜİœZ\İZ[İÛÛœİ™Î’[XYÙJˆ[XYÙ\ÎÂˆ[XYÙ\Ëœ™\Ù\™Jİ]X×ËœÚ^™J
-JNÂˆ›ÜŠÛÛœİ]]ÉˆÚÙ^K[WNœİ]X×ÊHÂˆÛÛœİ]]È][ØYYË™š[™
-Ù^JNÂˆYŠ]O[ØYYË™[™
-
-H	‰ˆZ]OœÙXÛÛ™™˜Z[Y	‰ˆZ]OœÙXÛÛ™šœ^[Ë™[\J
-JBˆ[XYÙ\Ë™[\XÙWØ˜XÚÊÙ^K	š]OœÙXÛÛ™š
-NÂˆBˆ™]\›ˆ[XYÙ\ÎÂŸB˜ÛÛœİ™Î’[XYÙJˆ™ZXÛTXÚÎ›ØYYÜİ]XÊİZ[İ\Ú
-HÛÛœİÂˆÛÛœİ]]È][ØYYË™š[™
-\Ú
-NÂˆYŠ]O[ØYYË™[™
-
-H]OœÙXÛÛ™™˜Z[Y]OœÙXÛÛ™šœ^[Ë™[\J
-J\™]\›ˆ[Âˆ™]\›ˆ	š]OœÙXÛÛ™šÂŸB˜ÛÛœİ™Î’[XYÙJˆ™ZXÛTXÚÎ™š[™
-ÛÛœİ^\™R[™›ÉˆİZ[İ\ÚˆÛÛœİİZ[İ
-ˆ‹İœÚ^™WİÚ^™KÛÛœİİ™XİÜİZ[Ì—İ‰ˆ^[ÊHÂˆX›\ÚØ\Ş[˜×Ü™[ØY
-
-NÂˆYŠXXİ]™J
-J\™]\›ˆ[Âˆ]]È]\İ]X×Ë™š[™
-\Ú
-NØ›ÛÛZ[Y˜[ÙNÜİZ[İÙ^OZ\ÚØÛÛœİ[Jˆ[O[[ÂˆYŠ]O\İ]X×Ë™[™
-
-JY[OIš]OœÙXÛÛ™Âˆ[ÙHYŠœJHÂˆÙ^O]™ZXÛWÜZ[ÚÙ^J‹Ú^™JNØ]]È\Z[YË™š[™
-Ù^JNÂˆYŠO\Z[YË™[™
-
-J^Ù[OIœOœÙXÛÛ™ÜZ[]YNßBˆBˆYŠY[JHÂˆYŠ]œH	‰ˆ]š[™^Y
-
-H	‰ˆ]›Z\X\Y	‰ˆ™›Ü›X]OT^[›Ü›X]”™ØMH	‰ˆXZÙWÚÜ]J^[ËÚYšZYÚØÜ˜]ÚÊJHÂˆ
-ÊÜ™\XÙYÊÊÜ]\ÎÜ™]\›ˆ	œØÜ˜]ÚÎÂˆBˆ™]\›ˆ[ÂˆBˆYŠ[KOÈO]ÚY[KOšO]šZYÚ
-\™]\›ˆ[Âˆ]]Êˆ˜[YO[ØY
-Ù^K
-™[JNÚYŠ]˜[YJ\™]\›ˆ[ÂˆYŠ\Z[
-^ÊÊÜ™\XÙYÜ™]\›ˆ	˜[YKOšßBˆYŠ^[ËœÚ^™J
-HO\İœÚ^™Wİ
-ÚY
-JšZYÚ
-\™]\›ˆ[ÂˆØÜ˜]ÚËÚY]˜[YKOšÚYÜØÜ˜]ÚËšZYÚ]˜[YKOššZYÚÂˆØÜ˜]ÚËœ^[Ëœ™\Ú^™J˜[YKOšœ^[ËœÚ^™J
-JNÂˆİXİ^\ÔØ[\Hİ[œÚYÛ™YËNÙ›Ø]›[™ßNÂˆİ™XİÜ^\ÔØ[\OˆÜØ[\\ÊØÜ˜]ÚËÚY
-KWÜØ[\\ÊØÜ˜]ÚËšZYÚ
-NÂˆ›ÜŠ[œÚYÛ™YLŞØÜ˜]ÚËÚYÊÊŞ
-HÂˆÛÛœİ›Ø]Ï\İ˜Û[\
-
-
-ËYŠKÍ™‹KY‹™‹›Ø]
-ÚYLJJNÂˆÛÛœİ[œÚYÛ™YÏ][œÚYÛ™Y
-ÊNÂˆÜØ[\\ÖŞO^ÛËİ›Z[ŠÊÌKÚYLJKË[ßNÂˆBˆ›ÜŠ[œÚYÛ™YOLŞOØÜ˜]ÚËšZYÚÊÊŞJHÂˆÛÛœİ›Ø]Ï\İ˜Û[\
-
-JËYŠKÍ™‹KY‹™‹›Ø]
-šZYÚLJJNÂˆÛÛœİ[œÚYÛ™YÏ][œÚYÛ™Y
-ÊNÂˆWÜØ[\\ÖŞWO^ÛËİ›Z[ŠÊÌKšZYÚLJKË[ßNÂˆBˆËÈØ\œHH˜]]™H[]H[ÈH[XYÙKˆ[\œÛ]HHY™™\™[˜ÙHœ›ÛBˆËÈH™Y™\™[˜ÙH[]K˜]\ˆ[ˆ[[™ÈÚ[™İÜË˜YÙ\ÈÜˆYÚÈÛØ˜[K‚ˆËÈÜš^›Û[Ø[\\È\™HÚ\™YH[İ]]›İÜÈ]İXÚHØ[YHÛİ\˜ÙH›İÎÂˆËÈÛÛ\][™ÈH[‘š[[™X\ˆ›Ûİš[YØZ[ˆ›Üˆ]™\Hİ]]^[YˆËÈ™Y[™[ÛÜšÈÛˆH™[™\ˆ™XYÚ[HÙ[Xİ[™ÈÜˆš\œİÙYZ[™ÈHØ\‹‚ˆ\Ú[™ÈÜš^›Û[Ø[\HHİ˜\œ˜^O›Ø]ÈËÈ™Y™\™[˜ÙH‘Ğ‹İ\œ™[‘Ğ‚ˆİ˜\œ˜^Oİ™XİÜÜš^›Û[Ø[\O‹ˆÜš^›Û[Ü›İÜÎÂˆİ˜\œ˜^O[œÚYÛ™YˆØXÚYÜÛİ\˜ÙWÜ›İÜŞÜİ›[Y\šX×Û[Z]Ï[œÚYÛ™Y›X^
-
-Kˆİ›[Y\šX×Û[Z]Ï[œÚYÛ™Y›X^
-
-_NÂˆÛÛœİ]]È™XÛÛİ\—Üİ\Hİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
-NÂˆ›Üˆ
-[œÚYÛ™YHHÈHØÜ˜]ÚËšZYÚÈ
-ÊŞJHÂˆÛÛœİ]]Éˆ\ÈHWÜØ[\\ÖŞWNÂˆÛÛœİ]]È[œİ\™WÚÜš^›Û[Ü›İÈHÉ—J[œÚYÛ™YÛİ\˜ÙWŞK[œÚYÛ™Y›İXİYÜÛİ
-HÂˆ›Üˆ
-[œÚYÛ™YÛİHÈÛİØXÚYÜÛİ\˜ÙWÜ›İÜËœÚ^™J
-NÈ
-ÊÜÛİ
-BˆYˆ
-ØXÚYÜÛİ\˜ÙWÜ›İÜÖÜÛİHOHÛİ\˜ÙWŞJBˆ™]\›ˆÛİÂ‚ˆÛÛœİ[œÚYÛ™YÛİH›İXİYÜÛİØXÚYÜÛİ\˜ÙWÜ›İÜËœÚ^™J
-BˆÈ]HH›İXİYÜÛİˆˆNÂˆ]]Éˆ›İÈHÜš^›Û[Ü›İÜÖÜÛİNÂˆ›İËœ™\Ú^™JØÜ˜]ÚËÚY
-NÂˆÛÛœİ]]ÈÛİ\˜ÙWÜ›İÈHİœÚ^™Wİ
-Ûİ\˜ÙWŞJH
-ˆÚYÂˆ›Üˆ
-[œÚYÛ™YHÈØÜ˜]ÚËÚYÈ
-ÊŞ
-HÂˆÛÛœİ]]ÉˆÈHÜØ[\\ÖŞNÂˆÛÛœİ]]ÈHÛİ\˜ÙWÜ›İÈ
-ÈË›ÎÂˆÛÛœİ]]ÈHHÛİ\˜ÙWÜ›İÈ
-ÈËšNÂˆÛÛœİ›Ø]ˆHË˜›[™ÂˆÛÛœİ]]ÈÜšYÚ[˜[H˜[YKO›ÜšYÚ[˜[œ^[ÖÜNÂˆÛÛœİ]]ÈÜšYÚ[˜[HH˜[YKO›ÜšYÚ[˜[œ^[ÖÜWNÂˆÛÛœİ]]Èİ\œ™[H^[ÖÜNÂˆÛÛœİ]]Èİ\œ™[HH^[ÖÜWNÂˆ›Üˆ
-[œÚYÛ™YÚ[›™[HÈÚ[›™[ÎÈ
-ÊØÚ[›™[
-HÂˆÛÛœİ[œÚYÛ™YÚYHÚ[›™[
-ˆÂˆÛÛœİ›Ø]ÜšYÚ[˜[ØHH›Ø]
-
-ÜšYÚ[˜[ˆÚY
-H	ˆMJNÂˆÛÛœİ›Ø]ÜšYÚ[˜[ØˆH›Ø]
-
-ÜšYÚ[˜[HˆÚY
-H	ˆMJNÂˆÛÛœİ›Ø]İ\œ™[ØHH›Ø]
-
-İ\œ™[ˆÚY
-H	ˆMJNÂˆÛÛœİ›Ø]İ\œ™[ØˆH›Ø]
-
-İ\œ™[HˆÚY
-H	ˆMJNÂˆ›İÖŞVØÚ[›™[HHÜšYÚ[˜[ØH
-ˆ
-K™ˆHŠH
-ÈÜšYÚ[˜[Øˆ
-ˆÂˆ›İÖŞVØÚ[›™[
-È×HHİ\œ™[ØH
-ˆ
-K™ˆHŠH
-Èİ\œ™[Øˆ
-ˆÂˆBˆBˆØXÚYÜÛİ\˜ÙWÜ›İÜÖÜÛİHHÛİ\˜ÙWŞNÂˆ™]\›ˆÛİÂˆNÂ‚ˆÛÛœİ[œÚYÛ™Yİ×ÜÛİH[œİ\™WÚÜš^›Û[Ü›İÊ\Ë›ËŠNÂˆÛÛœİ[œÚYÛ™YYÚÜÛİH\ËšHOH\Ë›ÂˆÈİ×ÜÛİˆˆ[œİ\™WÚÜš^›Û[Ü›İÊ\ËšKİ×ÜÛİ
-NÂˆÛÛœİ]]ÉˆİÈHÜš^›Û[Ü›İÜÖÛİ×ÜÛİNÂˆÛÛœİ]]ÉˆYÚHÜš^›Û[Ü›İÜÖÚYÚÜÛİNÂˆÛÛœİ›Ø]HH\Ë˜›[™Âˆ›Üˆ
-[œÚYÛ™YHÈØÜ˜]ÚËÚYÈ
-ÊŞ
-HÂˆÛÛœİ]]ÈˆHİœÚ^™Wİ
-JH
-ˆØÜ˜]ÚËÚY
-ÈÂˆ]]Èİ]H˜[YKOšœ^[ÖÛ—H	ˆ™ŒNÂˆ›Üˆ
-[œÚYÛ™YÚ[›™[HÈÚ[›™[ÎÈ
-ÊØÚ[›™[
-HÂˆÛÛœİ›Ø]ÜšYÚ[˜[HİÖŞVØÚ[›™[H
-ˆ
-K™ˆHJH
-ÈYÚŞVØÚ[›™[H
-ˆNÂˆÛÛœİ›Ø]İ\œ™[HİÖŞVØÚ[›™[
-È×H
-ˆ
-K™ˆHJH
-ÂˆYÚŞVØÚ[›™[
-È×H
-ˆNÂˆÛÛœİ›Ø]]Z[H›Ø]
-
-˜[YKOšœ^[ÖÛ—Hˆ
-Ú[›™[
-ˆ
-JH	ˆMJHHÜšYÚ[˜[ÂˆÛÛœİ›Ø]ØZ[ˆHİ˜Û[\
-
-İ\œ™[
-È™ŠHÈ
-ÜšYÚ[˜[
-È™ŠK™‹‹™ŠNÂˆÛÛœİ]]ÈÛÛİ\ˆH[œÚYÛ™Y
-İ˜Û[\
-İ››İ[™
-İ\œ™[
-È]Z[
-ˆØZ[ŠKM[
-JNÂˆİ]HÛÛİ\ˆ
-Ú[›™[
-ˆ
-NÂˆBˆØÜ˜]ÚËœ^[ÖÛ—HHİ]ÂˆBˆBˆ™XÛÛİ\—ÛœÈ
-ÏHİ]X×ØØ\İİZ[İŠİ˜Ú›Û›Î™\˜][Û—ØØ\İİ˜Ú›Û›Î›˜[›ÜÙXÛÛ™ÏŠˆİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
-HH™XÛÛİ\—Üİ\
-Bˆ˜Ûİ[
-
-JNÂˆ
-ÊÜ™\XÙYÊÊÜ™XÛÛİ\™YÜ™]\›ˆ	œØÜ˜]ÚÎÂŸB˜ÛÛœİ™Î’[XYÙJˆ™ZXÛTXÚÎ™š[™Üİ]XÊÛÛœİ^\™R[™›ÉˆİZ[İ\Ú›ÛÛÛİ[Ü™\XÙ[Y[
-HÂˆX›\ÚØ\Ş[˜×Ü™[ØY
-
-NÂˆÛÛœİ]]È]\İ]X×Ë™š[™
-\Ú
-NÂˆYŠ]O\İ]X×Ë™[™
-
-H]OœÙXÛÛ™ÈO]ÚY]OœÙXÛÛ™šO]šZYÚ
-\™]\›ˆ[Âˆ]]Êˆ˜[YO[ØY
-\Ú]OœÙXÛÛ™
-NÂˆYŠ]˜[YJ\™]\›ˆ[ÂˆYŠÛİ[Ü™\XÙ[Y[
-JÊÜ™\XÙYÂˆ™]\›ˆ	˜[YKOšÂŸBŸB
+        const unsigned low_slot = ensure_horizontal_row(ys.lo, 2);
+        const unsigned high_slot = ys.hi == ys.lo
+                                       ? low_slot
+                                       : ensure_horizontal_row(ys.hi, low_slot);
+        const auto& low = horizontal_rows[low_slot];
+        const auto& high = horizontal_rows[high_slot];
+        const float fy = ys.blend;
+        for (unsigned x = 0; x < scratch_.width; ++x) {
+            const auto n = std::size_t(y) * scratch_.width + x;
+            auto out = value->hd.pixels[n] & 0xff000000u;
+            for (unsigned channel = 0; channel < 3; ++channel) {
+                const float original = low[x][channel] * (1.f - fy) + high[x][channel] * fy;
+                const float current = low[x][channel + 3] * (1.f - fy) +
+                                      high[x][channel + 3] * fy;
+                const float detail = float((value->hd.pixels[n] >> (channel * 8)) & 255) - original;
+                const float gain = std::clamp((current + 8.f) / (original + 8.f), 0.f, 2.f);
+                const auto colour = unsigned(std::clamp(std::lround(current + detail * gain), 0l, 255l));
+                out |= colour << (channel * 8);
+            }
+            scratch_.pixels[n] = out;
+        }
+    }
+    recolour_ns += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                                   std::chrono::steady_clock::now() - recolour_start)
+                                                   .count());
+    ++replaced;++recoloured;return &scratch_;
+}
+const png::Image* VehiclePack::find_static(const TextureInfo& t,std::uint64_t hash,bool count_replacement) {
+    publish_async_preload();
+    const auto it=static_.find(hash);
+    if(it==static_.end() || it->second.w!=t.width || it->second.h!=t.height)return nullptr;
+    auto* value=load(hash,it->second);
+    if(!value)return nullptr;
+    if(count_replacement)++replaced;
+    return &value->hd;
+}
+}

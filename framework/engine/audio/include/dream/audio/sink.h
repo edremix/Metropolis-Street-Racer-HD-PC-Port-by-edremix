@@ -1,21 +1,77 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çKËÈ]Y[Èİ]]
-Ô‹JK‚‹ËÂ‹ËÈHRPĞH›ÙXÙ\ÈÛ™Hİ\™[ÈØ[\H\ˆŒHÒˆXÚÈÙˆHİY\İ	ÜÈš\X[ÛØÚËˆHÜİ	ÜÂ‹ËÈÛİ[™]šXÙHÛÛœİ[Y\ÈØ[\\ÈÛˆ]ÈİÛˆ™X[ÛØÚÈ[™™]™\ˆØZ]ËˆÜÙHÛÈÛØÚÜÈ\™H›İB‹ËÈØ[YHÛØÚË[™]™\][™È]ÚİØ\™X›İ]]Y[Èİ]]›ÛİÜÈœ›ÛH]ˆ[ˆHİY\İ˜\İ\‚‹ËÈ[ˆ™X[[YH[™Ø[\\È[H\ÛİÙ\ˆ[™H]šXÙH[œÈK‚‹ËÂ‹ËÈ\È\È[X™\˜][HH]Y]YH[™›İH™\Ø[\\‹ˆH][˜Ú\ˆ[™XYHXÙ\ÈHİY\İYØZ[œİ‹ËÈHØ[ÛØÚÈ[ˆÚ[™İÙY[ÙKÛÈHÛÈ˜]\ÈYÜ™YHÈÚ][ˆHš]\ˆÙˆHœ˜[YNÈHÚ[šÂ‹ËÈÛ›H\ÈÈXœÛÜ˜ˆ]š]\ˆ[™Ø^HZ[›HÚ[ˆ]Ûİ[›İˆH]H]™YYÈ[Ü™H[‚‹ËÈ]Ú[ÚİÈ\\ÈH›Û‹^™\›È›ÜYÜˆİ\™YÛİ[ÚXÚ\ÈHÚYÛ˜[ÈÈÛÛY][™Â‹ËÈÛ]™\™\ˆ˜]\ˆ[ˆH™X\ÛÛˆÈÈ]›İË‚ˆÜ˜YÛXHÛ˜ÙB‚ˆÚ[˜ÛYHÜİ[‚ˆÚ[˜ÛYHİš[™Ï‚ˆÚ[˜ÛYH™XİÜ‚‚œİXİÑĞ]Y[Ôİ™X[NÂ‚›˜[Y\ÜXÙH™X[N˜]Y[ÈÂ‚˜Û\ÜÈÚ[šÈÂœX›XÎ‚ˆÚ[šÊ
-HHY˜][Âˆ”Ú[šÊ
-NÂˆÚ[šÊÛÛœİÚ[šÉŠHH[]NÂˆÚ[šÉˆÜ\˜]ÜJÛÛœİÚ[šÉŠHH[]NÂ‚ˆËÈÜ[œÈHY˜][^X˜XÚÈ]šXÙH\ÈM‹Xš]İ\™[È]˜]Xˆ˜[ÙHÚ]\œ›ÜŠ
-HÙ]Ú[‚ˆËÈ\™H\È›È]šXÙKÚXÚ\È[ˆÜ™[˜\Hİ]ÛÛYHÛˆHZ[XXÚ[™H[™›İH˜Z[\™HÛÜˆËÈİÜ[™ÈH[ˆ›Ü‹‚ˆ›ÛÛÜ[Š[œÚYÛ™Y˜]HHL
-NÂˆ›ÚYÛÜÙJ
-NÂˆ›ÛÛ\×ÛÜ[Š
-HÛÛœİ›Ù^Ù\È™]\›ˆİ™X[WÈOH[ÈB‚ˆËÈÛ™Hİ\™[ÈØ[\Hœ›ÛHHRPĞKˆY™™\™Y[[H›ØÚÈ\ÈÛÜÙ[™[™Ë‚ˆ›ÚY\Ú
-İš[M—İYİš[M—İšYÚ
-NÂˆËÈÙ[™ÈÚ]]™\ˆ\ÈY™™\™YÚ]\ˆÜˆ›İ]š[ÈH›ØÚËˆ›ÜˆH[™ÙˆH[‹‚ˆ›ÚY›\Ú
+// Audio output (WP2.5).
+//
+// The AICA produces one stereo sample per 44.1 kHz tick of the guest's virtual clock. The host's
+// sound device consumes samples on its own real clock and never waits. Those two clocks are not the
+// same clock, and everything awkward about audio output follows from that: run the guest faster
+// than real time and samples pile up, slower and the device runs dry.
+//
+// This is deliberately a queue and not a resampler. The launcher already paces the guest against
+// the wall clock in windowed mode, so the two rates agree to within the jitter of a frame; the sink
+// only has to absorb that jitter and say plainly when it could not. A title that needs more than
+// that will show up as a non-zero dropped or starved count, which is the signal to do something
+// cleverer rather than a reason to do it now.
+#pragma once
 
-NÂˆËÈ\ØØ\™Ø[\\Èœ›ÛH[ˆX˜[™Û™Y[Y[[™HÚ]İ]™[Ü[š[™ÈH]šXÙK‚ˆ›ÚYÛX\Š
-NÂ‚ˆËÈİÈX[HØ[\\ÈH]šXÙHİ[\ÈÈ^KˆH][˜Ú\ˆ\Ù\È]È[HİY\İ\ÂˆËÈZXYˆœ›ÛHHİY\İ\È™Z[™ˆÚ[ˆ]™\ÜË‚ˆ[œÚYÛ™Y]Y]YYÜØ[\\Ê
-HÛÛœİÂ‚ˆËÈİÈ[H]Y]YH\È[İÙYÈÙ]™Y›Ü™HØ[\\È\™H›ÜYˆ›İYÚHHšYÙˆHÙXÛÛ™ˆËÈ]ŒHÒˆ[›İYÚÈšYHİ]HÛİÈœ˜[YKÚÜ[›İYÚ]Ûİ[™İ^\È[ˆİ\Ú]BˆËÈXİ\™K‚ˆ[œÚYÛ™YYÚİØ]\ˆHNLÂ‚ˆËÈ[˜[ZXÈ˜]HÛÛ›Û
-™X[XÛÛ\
-NˆHİY\İ	ÜÈÛØÚÈ[™HÛİ[™Ø\™	ÜÈ™]™\ˆYÜ™YBˆËÈ^XİKÛÈH]Y]YHšYÈ[[]İ™\™›İÜÈ
-H›ÜY›ØÚËHÛXÚÊHÜˆ[œÈH
-[‚ˆËÈ[™\œ[‹HÜ˜XÚÛJKˆXXÚ›ØÚÈYÙ\ÈÑ	ÜÈ^X˜XÚÈ˜][ÈH][ÜİX^ÜÚÙ]Ø
-H	KˆËÈ˜\ˆ™[İÈÚ][[Û™HX\œÈ\È]Ú
-HÈÛH]Y]YH]\™Ù]Ø[\\Ëˆ›Ü[™È\ÂˆËÈÙ\›ÜˆHØ\ÙH˜]HÛÛ›ÛØ[››İš^İXÚ\ÈHİY\İ]š[™È™Y[ˆ]\ÙY‚ˆ[œÚYÛ™Y\™Ù]HÌÌÈËÈÌ\È]ŒHÒˆ›ÛÛH›ÜˆHÛİÈœ˜[YKÚÜ[›İYÚ›ÜˆŞ[˜Âˆ›Ø]X^ÜÚÙ]ÈHŒYÂˆ›ÛÛ˜]WØÛÛ›ÛHYNÂ‚ˆİZ[İ\ÚYH›ÜYH›ØÚÜÈH[™\œ[œÈHÂˆİZ[İ]Y]YWÛØœÙ\˜][ÛœÈHÂˆ[œÚYÛ™YZ[—Ü]Y]YYHÂˆ›Ø]˜][ÈHKŒÈËÈH^X˜XÚÈ˜][È\İÙ]ˆÛÛœİİœİš[™Éˆ\œ›ÜŠ
-HÛÛœİ›Ù^Ù\È™]\›ˆ\œ›Ü—ÎÈB‚œš]˜]N‚ˆİ]XÈÛÛœİ^ˆİœÚ^™WİĞ›ØÚÑœ˜[Y\ÈHLLÈËÈİ\™[Èœ˜[Y\È\ˆÙ[™‚ˆÑĞ]Y[Ôİ™X[Jˆİ™X[WÈH[Âˆİ™XİÜİš[M—İˆ›ØÚ×ÎÂˆ[œÚYÛ™Y˜]WÈHLÂˆİœİš[™È\œ›Ü—ÎÂŸNÂ‚ŸHËÈ˜[Y\ÜXÙH™X[N˜]Y[Â
+#include <cstdint>
+#include <string>
+#include <vector>
+
+struct SDL_AudioStream;
+
+namespace dream::audio {
+
+class Sink {
+public:
+    Sink() = default;
+    ~Sink();
+    Sink(const Sink&) = delete;
+    Sink& operator=(const Sink&) = delete;
+
+    // Opens the default playback device as 16-bit stereo at `rate`. False with error() set when
+    // there is no device, which is an ordinary outcome on a build machine and not a failure worth
+    // stopping a run for.
+    bool open(unsigned rate = 44100);
+    void close();
+    bool is_open() const noexcept { return stream_ != nullptr; }
+
+    // One stereo sample from the AICA. Buffered until a block is worth sending.
+    void push(std::int16_t left, std::int16_t right);
+    // Sends whatever is buffered, whether or not it fills a block. For the end of a run.
+    void flush();
+    // Discard samples from an abandoned timeline without reopening the device.
+    void clear();
+
+    // How many samples the device still has to play. The launcher uses it to tell "the guest is
+    // ahead" from "the guest is behind" when it reports.
+    unsigned queued_samples() const;
+
+    // How full the queue is allowed to get before samples are dropped. Roughly a fifth of a second
+    // at 44.1 kHz: enough to ride out a slow frame, short enough that sound stays in step with the
+    // picture.
+    unsigned high_water = 8192;
+
+    // Dynamic rate control (dreamcomp): the guest's clock and the sound card's never agree
+    // exactly, so the queue drifts until it overflows (a dropped block, a click) or runs dry (an
+    // underrun, a crackle). Each block nudges SDL's playback ratio by at most `max_skew` (0.5 %,
+    // far below what anyone hears as pitch) to hold the queue at `target` samples. Dropping is
+    // kept for the case rate control cannot fix, such as the guest having been paused.
+    unsigned target = 3072;   // ~70 ms at 44.1 kHz: room for a slow frame, short enough for sync
+    float max_skew = 0.005f;
+    bool rate_control = true;
+
+    std::uint64_t pushed = 0, dropped = 0, blocks = 0, underruns = 0;
+    std::uint64_t queue_observations = 0;
+    unsigned min_queued = 0;
+    float ratio = 1.0f;  // the playback ratio last set
+    const std::string& error() const noexcept { return error_; }
+
+private:
+    static constexpr std::size_t kBlockFrames = 512;  // stereo frames per send
+
+    SDL_AudioStream* stream_ = nullptr;
+    std::vector<std::int16_t> block_;
+    unsigned rate_ = 44100;
+    std::string error_;
+};
+
+}  // namespace dream::audio

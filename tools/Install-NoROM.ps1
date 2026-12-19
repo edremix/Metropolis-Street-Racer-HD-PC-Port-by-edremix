@@ -1,93 +1,61 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•ç\\˜[JÜİš[™×I\İ[˜][Û‹Üİš[™×I›ÛQš[KÜİÚ]ÚI[˜][™YÜİÚ]ÚI›ÔÚÜİ]ËÜİš[™×I™]šY]ÊCB‰\œ›ÜXİ[Û”™Y™\™[˜ÙOIÔİÜ	ÃB‰]OIÓTÔˆHY]›ÜÛ\Èİ™Y]˜XÙ\ˆ™X[XØ\İËTÜHY™[Z^	ÃB‰^XİY›ÛOIÍ˜L™™LÎŒLÌMŒÍ˜MØMÍLY˜ÌNLÙL˜ŒØ™ŒŒMÍØMÌŒMÌMÌÉÃBYU\HP\ÜÙ[X›S˜[YHŞ\İ[K•Ú[™İÜË‘›Ü›\ÃBYU\HP\ÜÙ[X›S˜[YHŞ\İ[K‘˜]Ú[™ÃB‰^[ØYR›Ú[‹T]	ÔØÜš\›Ûİ	Ü^[ØY	ÃBšYˆ
-[›İ	\İ[˜][ÛŠHÉ\İ[˜][ÛR›Ú[‹T]	[“ĞĞSTUH	Ô›ÙÜ˜[\×TÔ‹R	ßCBšYˆ
-[›İ	[˜][™Y
-HÃBˆÔŞ\İ[K•Ú[™İÜË‘›Ü›\Ë\XØ][Û—N‘[˜X›Uš\İX[İ[\Ê
-CBˆ	›Ü›OS™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë‘›Ü›NÉ›Ü›K•^I]CBˆ	Ù]\XÛÛR›Ú[‹T]	^[ØY	Ø\ÜÙ]×\Ü‹ZšXÛÉÎÚYŠ\İT]S]\˜[]	Ù]\XÛÛŠ^É›Ü›K’XÛÛS™]ËSØš™XİŞ\İ[K‘˜]Ú[™Ë’XÛÛŠ	Ù]\XÛÛŠ_CBˆ	›Ü›KÛY[Ú^™OS™]ËSØš™XİŞ\İ[K‘˜]Ú[™Ë”Ú^™JÌJNÉ›Ü›K”İ\ÜÚ][ÛIĞÙ[\”ØÜ™Y[‰ÎÉ›Ü›K‘›Ü›P›Ü™\”İ[OIÑš^YX[ÙÉÎÉ›Ü›K“X^[Z^™P›ŞI˜[ÙCBˆ	›Ü›K‘›ÛS™]ËSØš™XİŞ\İ[K‘˜]Ú[™Ë‘›Û
-	ÔÙYÛÙHRIËL
-CBˆ	[›ÏS™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë“X™[É[›Ë•^IÔ™[X\ÙHKKŒHH›ËT“ÓH[œİ[][Û‹ˆÙ[XİH[œİ[][Ûˆ›Û\ˆ[™[İ\ˆİ\ÜYSŒKŒHÒ‰ÎÉ[›Ë”Ù]›İ[™ÊNM‹ŒL
-NÉ›Ü›KÛÛ›ÛËY
-	[›ÊCBˆ	S™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë“X™[É•^IÒ[œİ[][Ûˆ›Û\‰ÎÉ”Ù]›İ[™ÊNÍKMLJNÉ›Ü›KÛÛ›ÛËY
-	
-CBˆ	\İ›ŞS™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë•^›ŞÉ\İ›Ş•^I\İ[˜][ÛÉ\İ›Ş”Ù]›İ[™ÊNLËM
-NÉ›Ü›KÛÛ›ÛËY
-	\İ›Ş
-CBˆ	œ›İÜÙOS™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë]ÛÉœ›İÜÙK•^IĞœ›İÜÙK‹‹‰ÎÉœ›İÜÙK”Ù]›İ[™ÊMÌLKLLÌ
-NÉ›Ü›KÛÛ›ÛËY
-	œ›İÜÙJCBˆ	œ›İÜÙKYĞÛXÚÊÉS™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë‘›Û\œ›İÜÙ\‘X[ÙÎÉ‘\ØÜš\[ÛIÔÙ[XİHTÔˆ[œİ[][Ûˆ›Û\‰ÎÉ”Ù[XİY]I\İ›Ş•^ÚYŠ	”ÚİÑX[ÙÊ
-HY\H	ÓÒÉÊ^É\İ›Ş•^I”Ù[XİY]NÉ‘\ÜÜÙJ
-_JCBˆ	S™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë“X™[É•^IÑØ[YH“ÓH
-˜Ú
-IÎÉ”Ù]›İ[™ÊNM‹MŒJNÉ›Ü›KÛÛ›ÛËY
-	
-CBˆ	›ÛP›ŞS™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë•^›ŞÉ›ÛP›Ş•^I›ÛQš[NÉ›ÛP›Ş”Ù]›İ[™ÊNMÌM
-NÉ›Ü›KÛÛ›ÛËY
-	›ÛP›Ş
-CBˆ	œ›İÜÙT›ÛOS™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë]ÛÉœ›İÜÙT›ÛK•^IĞœ›İÜÙK‹‹‰ÎÉœ›İÜÙT›ÛK”Ù]›İ[™ÊMÌMLLÌ
-NÉ›Ü›KÛÛ›ÛËY
-	œ›İÜÙT›ÛJCBˆ	œ›İÜÙT›ÛKYĞÛXÚÊÉS™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë“Ü[‘š[QX[ÙÎÉ•]OIÔÙ[XİTÔˆSŒKŒHÒ	ÎÉ‘š[\IÑ™X[XØ\İÒ
-
-‹˜Ú
-_
-‹˜Ú	ÎÚYŠ	”ÚİÑX[ÙÊ
-HY\H	ÓÒÉÊ^É›ÛP›Ş•^I‘š[S˜[Y_NÉ‘\ÜÜÙJ
-_JCBˆ	[œİ[S™]ËSØš™XİŞ\İ[K•Ú[™İÜË‘›Ü›\Ë]ÛÉ[œİ[•^IÒ[œİ[	ÎÉ[œİ[”Ù]›İ[™ÊLŒŒÌMŒÍŠNÉ[œİ[‘X[ÙÔ™\İ[IÓÒÉÎÉ›Ü›KÛÛ›ÛËY
-	[œİ[
-NÉ›Ü›KXØÙ\]ÛI[œİ[BˆYŠ	™]šY]Ê^É›Ü›K”ÚİÒ[•\ÚØ˜\I˜[ÙNÉ›Ü›K“ÜXÚ]OLÉ›Ü›K”ÚİÊ
-NÖÔŞ\İ[K•Ú[™İÜË‘›Ü›\Ë\XØ][Û—N‘Ñ]™[Ê
-NÉš]X\S™]ËSØš™XİŞ\İ[K‘˜]Ú[™Ëš]X\
-	›Ü›K•ÚY	›Ü›K’ZYÚ
-NÉ›Ü›K‘˜]ÕĞš]X\
-	š]X\
-™]ËSØš™XİŞ\İ[K‘˜]Ú[™Ë”™Xİ[™ÛJ	›Ü›K•ÚY	›Ü›K’ZYÚ
-JJNÉš]X\”Ø]™J	™]šY]ËÔŞ\İ[K‘˜]Ú[™Ë’[XYÚ[™Ë’[XYÙQ›Ü›X]N”™ÊNÉš]X\‘\ÜÜÙJ
-NÉ›Ü›K‘\ÜÜÙJ
-NÙ^]CBˆYŠ	›Ü›K”ÚİÑX[ÙÊ
-H[™H	ÓÒÉÊ^É›Ü›K‘\ÜÜÙJ
-NÙ^]_CBˆ	\İ[˜][ÛI\İ›Ş•^É›ÛQš[OI›ÛP›Ş•^É›Ü›K‘\ÜÜÙJ
-CBŸCBHÃBˆYŠ[›İ
-\İT]S]\˜[]	^[ØYT]\HÛÛZ[™\ŠJ^İ›İÈ	ÕH^[ØY›Û\ˆ\ÈZ\ÜÚ[™Ëˆ^˜XİH[\™HÙ]\’T™Y›Ü™H[›š[™È[œİ[˜ÛY‰ßCBˆYŠ[›İ	›ÛQš[H[Üˆ[›İ
-\İT]S]\˜[]	›ÛQš[HT]\HXYŠJ^İ›İÈ	ÔÙ[XİHİ\ÜYTÔˆSŒKŒHØ[YH“ÓH
-˜Ú
-KˆHš[HØ\È›İ›İ[™‰ßCBˆYŠÔŞ\İ[K’SË”]N‘Ù]^[œÚ[ÛŠ	›ÛQš[JH[™H	Ë˜Ú	Ê^İ›İÈ	ĞH™X[XØ\İÒ
-˜Ú
-H\È™\]Z\™Y‰ßCBˆÜš]KRÜİ	Õ™\šYZ[™ÈHØ[YH“ÓK‹‹‰ÃBˆYŠ
-Ù]Qš[R\ÚS]\˜[]	›ÛQš[HP[ÛÜš]HÒLMŠK’\Ú•ÓİÙ\’[˜\šX[
-
-H[™H	^XİY›ÛJ^İ›İÈ	ÕH“ÓHÙ\È›İX]ÚHİ\ÜYSŒKŒHÒˆİ\ˆ™YÚ[ÛœË™]š\Ú[ÛœÈ[™™XÛÛ\™\ÜÙYÒÈ\™H›İXØÙ\Y‰ßCBˆ	\™Ù]VÔŞ\İ[K’SË”]N‘Ù][]
-	\İ[˜][ÛŠK•š[Q[™
-	×	ÊNÉÛİ\˜ÙOVÔŞ\İ[K’SË”]N‘Ù][]
-	^[ØY
-K•š[Q[™
-	×	ÊCBˆ	š]™T›ÛİVÔŞ\İ[K’SË”]N‘Ù]]›Ûİ
-	\™Ù]
-K•š[Q[™
-	×	ÊCBˆYŠ	\™Ù]Y\H	š]™T›Ûİ[Üˆ	\™Ù]Y\H	Ûİ\˜ÙH[Üˆ	Ûİ\˜ÙK”İ\ÕÚ]
-	\™Ù]
-É×	ËÔŞ\İ[K”İš[™ĞÛÛ\\š\ÛÛ—N“Ü™[˜[YÛ›Ü™PØ\ÙJJ^İ›İÈ	ĞÚÛÜÙHHYXØ]Y[œİ[][Ûˆ›Û\‹›İHš]™H›ÛİÜˆHÙ]\›Û\‹‰ßCBˆÔŞ\İ[K’SË‘\™XİÜWNÜ™X]Q\™XİÜJ	\™Ù]
-_İ]S[Bˆ›Ü™XXÚ
-	ˆ[ˆÙ]PÚ[][HS]\˜[]	Ûİ\˜ÙHT™Xİ\œÙHQš[J^ÃBˆ	™[]]™OI‹‘[˜[YK”İXœİš[™Ê	Ûİ\˜ÙK“[™İ
-ÌJNÉÏR›Ú[‹T]	\™Ù]	™[]]™CBˆYŠ	™[]]™K”İ\ÕÚ]
-	Ù]W	ÊHX[™
-\İT]S]\˜[]	ÊJ^ØÛÛ[Y_CBˆÔŞ\İ[K’SË‘\™XİÜWNÜ™X]Q\™XİÜJÔŞ\İ[K’SË”]N‘Ù]\™XİÜS˜[YJ	ÊJ_İ]S[BˆÔŞ\İ[K’SË‘š[WNÛÜJ	‹‘[˜[YK	Ë	YJCBˆCBˆ	›ÛQ\İR›Ú[‹T]	\™Ù]	Ü›ÛWTÔ‹˜Ú	ÎÖÔŞ\İ[K’SË‘\™XİÜWNÜ™X]Q\™XİÜJÔŞ\İ[K’SË”]N‘Ù]\™XİÜS˜[YJ	›ÛQ\İ
-J_İ]S[Bˆ	\Õ˜[Y[œİ[Y›ÛOJ\İT]S]\˜[]	›ÛQ\İ
-HX[™
-
-Ù]Qš[R\ÚS]\˜[]	›ÛQ\İP[ÛÜš]HÒLMŠK’\Ú•ÓİÙ\’[˜\šX[
-
-HY\H	^XİY›ÛJCBˆYŠ[›İ	\Õ˜[Y[œİ[Y›ÛHX[™ÔŞ\İ[K’SË”]N‘Ù][]
-	›ÛQš[JH[™H	›ÛQ\İ
-^ÖÔŞ\İ[K’SË‘š[WNÛÜJ	›ÛQš[K	›ÛQ\İ	YJ_CBˆYŠ
-Ù]Qš[R\ÚS]\˜[]	›ÛQ\İP[ÛÜš]HÒLMŠK’\Ú•ÓİÙ\’[˜\šX[
-
-H[™H	^XİY›ÛJ^İ›İÈ	ÕH[œİ[Y“ÓH˜Z[Y™\šYšXØ][Û‹‰ßCBˆYŠ[›İ	›ÔÚÜİ]Ê^ÃBˆ	Ú[S™]ËSØš™XİPÛÛSØš™XİÔØÜš\”Ú[ÉÚÜİ]IÚ[Ü™X]TÚÜİ]
-
-›Ú[‹T]
-Ñ[š\›Û›Y[N‘Ù]›Û\”]
-	Ñ\ÚİÜ	ÊJH	ÓTÔˆ›šÉÊJCBˆ	ÚÜİ]•\™Ù]]R›Ú[‹T]	[•ÒS‘Tˆ	ÔŞ\İ[LÌ—Ú[™İÜÔİÙ\”Ú[ŒKŒİÙ\œÚ[™^IÃBˆ	ÚÜİ]\™İ[Y[ÏIËS›Ô›Ùš[HQ^Xİ][Û”ÛXŞH\\ÜÈUÚ[™İÔİ[HY[ˆQš[H‰ÊÊ›Ú[‹T]	\™Ù]	ÑÜ˜\XÜËTİ\œÌIÊJÉÈ‰ÎÉÚÜİ]’XÛÛ“ØØ][ÛJ›Ú[‹T]	\™Ù]	Ø\ÜÙ]×\Ü‹ZšXÛÉÊJÉË	ÎÉÚÜİ]•ÛÜšÚ[™Ñ\™XİÜOI\™Ù]ÉÚÜİ]”Ø]™J
-CBˆCBˆÜš]KRÜİ
-	Ò[œİ[Yˆ	ÊÉ\™Ù]
-CBˆYŠ[›İ	[˜][™Y
-^Öİ›ÚYVÔŞ\İ[K•Ú[™İÜË‘›Ü›\Ë“Y\ÜØYÙP›ŞN”ÚİÊ
-	Ò[œİ[][ÛˆÛÛ\]K‰ÊÖÑ[š\›Û›Y[N“™]Ó[™JÉÔİ\Ú]İ\STÔ‹˜ÛY[‰ÊÖÑ[š\›Û›Y[N“™]Ó[™JÉ\™Ù]
-K	]J_CBˆ^]BŸXØ]ÚÃBˆÜš]KQ\œ›ÜˆSY\ÜØYÙH	Ë‘^Ù\[Û‹“Y\ÜØYÙHQ\œ›ÜXİ[ÛˆÛÛ[YCBˆYŠ[›İ	[˜][™Y
-^Öİ›ÚYVÔŞ\İ[K•Ú[™İÜË‘›Ü›\Ë“Y\ÜØYÙP›ŞN”ÚİÊ	Ë‘^Ù\[Û‹“Y\ÜØYÙK	]K	ÓÒÉË	Ñ\œ›Ü‰Ê_CBˆ^]ƒBŸCB
+param([string]$Destination,[string]$RomFile,[switch]$Unattended,[switch]$NoShortcuts,[string]$Preview)
+$ErrorActionPreference='Stop'
+$Title='MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix'
+$ExpectedRom='6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173'
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+$Payload=Join-Path $PSScriptRoot 'payload'
+if (-not $Destination) {$Destination=Join-Path $env:LOCALAPPDATA 'Programs\MSR-HD'}
+if (-not $Unattended) {
+ [System.Windows.Forms.Application]::EnableVisualStyles()
+ $form=New-Object System.Windows.Forms.Form;$form.Text=$Title
+ $setupIcon=Join-Path $Payload 'assets\msr-hd.ico';if(Test-Path -LiteralPath $setupIcon){$form.Icon=New-Object System.Drawing.Icon($setupIcon)}
+ $form.ClientSize=New-Object System.Drawing.Size(700,285);$form.StartPosition='CenterScreen';$form.FormBorderStyle='FixedDialog';$form.MaximizeBox=$false
+ $form.Font=New-Object System.Drawing.Font('Segoe UI',10)
+ $intro=New-Object System.Windows.Forms.Label;$intro.Text='Release 1.5.1 - No-ROM installation. Select the installation folder and your supported PAL V1.009 CHD.';$intro.SetBounds(18,16,660,50);$form.Controls.Add($intro)
+ $l=New-Object System.Windows.Forms.Label;$l.Text='Installation folder';$l.SetBounds(18,75,150,25);$form.Controls.Add($l)
+ $destBox=New-Object System.Windows.Forms.TextBox;$destBox.Text=$Destination;$destBox.SetBounds(18,103,540,28);$form.Controls.Add($destBox)
+ $browse=New-Object System.Windows.Forms.Button;$browse.Text='Browse...';$browse.SetBounds(570,101,110,30);$form.Controls.Add($browse)
+ $browse.Add_Click({$d=New-Object System.Windows.Forms.FolderBrowserDialog;$d.Description='Select the MSR HD installation folder';$d.SelectedPath=$destBox.Text;if($d.ShowDialog() -eq 'OK'){$destBox.Text=$d.SelectedPath};$d.Dispose()})
+ $l=New-Object System.Windows.Forms.Label;$l.Text='Game ROM (.chd)';$l.SetBounds(18,142,160,25);$form.Controls.Add($l)
+ $romBox=New-Object System.Windows.Forms.TextBox;$romBox.Text=$RomFile;$romBox.SetBounds(18,170,540,28);$form.Controls.Add($romBox)
+ $browseRom=New-Object System.Windows.Forms.Button;$browseRom.Text='Browse...';$browseRom.SetBounds(570,168,110,30);$form.Controls.Add($browseRom)
+ $browseRom.Add_Click({$d=New-Object System.Windows.Forms.OpenFileDialog;$d.Title='Select MSR PAL V1.009 CHD';$d.Filter='Dreamcast CHD (*.chd)|*.chd';if($d.ShowDialog() -eq 'OK'){$romBox.Text=$d.FileName};$d.Dispose()})
+ $install=New-Object System.Windows.Forms.Button;$install.Text='Install';$install.SetBounds(520,230,160,36);$install.DialogResult='OK';$form.Controls.Add($install);$form.AcceptButton=$install
+ if($Preview){$form.ShowInTaskbar=$false;$form.Opacity=0;$form.Show();[System.Windows.Forms.Application]::DoEvents();$bitmap=New-Object System.Drawing.Bitmap($form.Width,$form.Height);$form.DrawToBitmap($bitmap,(New-Object System.Drawing.Rectangle(0,0,$form.Width,$form.Height)));$bitmap.Save($Preview,[System.Drawing.Imaging.ImageFormat]::Png);$bitmap.Dispose();$form.Dispose();exit 0}
+ if($form.ShowDialog() -ne 'OK'){$form.Dispose();exit 1}
+ $Destination=$destBox.Text;$RomFile=$romBox.Text;$form.Dispose()
+}
+try {
+ if(-not(Test-Path -LiteralPath $Payload -PathType Container)){throw 'The payload folder is missing. Extract the entire setup ZIP before running Install.cmd.'}
+ if(-not $RomFile -or -not(Test-Path -LiteralPath $RomFile -PathType Leaf)){throw 'Select the supported MSR PAL V1.009 game ROM (.chd). The file was not found.'}
+ if([System.IO.Path]::GetExtension($RomFile) -ne '.chd'){throw 'A Dreamcast CHD (.chd) is required.'}
+ Write-Host 'Verifying the game ROM...'
+ if((Get-FileHash -LiteralPath $RomFile -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedRom){throw 'The ROM does not match the supported PAL V1.009 CHD. Other regions, revisions and recompressed CHDs are not accepted.'}
+ $target=[System.IO.Path]::GetFullPath($Destination).TrimEnd('\');$source=[System.IO.Path]::GetFullPath($Payload).TrimEnd('\')
+ $driveRoot=[System.IO.Path]::GetPathRoot($target).TrimEnd('\')
+ if($target -eq $driveRoot -or $target -eq $source -or $source.StartsWith($target+'\',[System.StringComparison]::OrdinalIgnoreCase)){throw 'Choose a dedicated installation folder, not a drive root or the setup folder.'}
+ [System.IO.Directory]::CreateDirectory($target)|Out-Null
+ foreach($f in Get-ChildItem -LiteralPath $source -Recurse -File){
+  $relative=$f.FullName.Substring($source.Length+1);$to=Join-Path $target $relative
+  if($relative.StartsWith('data\') -and (Test-Path -LiteralPath $to)){continue}
+  [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($to))|Out-Null
+  [System.IO.File]::Copy($f.FullName,$to,$true)
+ }
+ $romDest=Join-Path $target 'rom\MSR.chd';[System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($romDest))|Out-Null
+ $hasValidInstalledRom=(Test-Path -LiteralPath $romDest) -and ((Get-FileHash -LiteralPath $romDest -Algorithm SHA256).Hash.ToLowerInvariant() -eq $ExpectedRom)
+ if(-not $hasValidInstalledRom -and [System.IO.Path]::GetFullPath($RomFile) -ne $romDest){[System.IO.File]::Copy($RomFile,$romDest,$true)}
+ if((Get-FileHash -LiteralPath $romDest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedRom){throw 'The installed ROM failed verification.'}
+ if(-not $NoShortcuts){
+  $shell=New-Object -ComObject WScript.Shell;$shortcut=$shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'MSR HD.lnk'))
+  $shortcut.TargetPath=Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+  $shortcut.Arguments='-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "'+(Join-Path $target 'Graphics-Start.ps1')+'"';$shortcut.IconLocation=(Join-Path $target 'assets\msr-hd.ico')+',0';$shortcut.WorkingDirectory=$target;$shortcut.Save()
+ }
+ Write-Host ('Installed: '+$target)
+ if(-not $Unattended){[void][System.Windows.Forms.MessageBox]::Show(('Installation complete.'+[Environment]::NewLine+'Start with Start-MSR.cmd in:'+[Environment]::NewLine+$target),$Title)}
+ exit 0
+}catch{
+ Write-Error -Message $_.Exception.Message -ErrorAction Continue
+ if(-not $Unattended){[void][System.Windows.Forms.MessageBox]::Show($_.Exception.Message,$Title,'OK','Error')}
+ exit 2
+}

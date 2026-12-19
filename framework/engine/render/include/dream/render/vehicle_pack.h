@@ -1,28 +1,62 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çHÜ˜YÛXHÛ˜ÙBˆÚ[˜ÛYH™™X[KÜ™[™\‹İ^\™WÜXÚËš‚ˆÚ[˜ÛYHÜİ[‚ˆÚ[˜ÛYHY[[ÜO‚ˆÚ[˜ÛYH]]^‚ˆÚ[˜ÛYH][]O‚‚›˜[Y\ÜXÙH™X[Nœ™[™\ˆÂ‹ËÈHÛÛİ\‹Z[™\[™[Y[]H›ÜˆTÔ‰ÜÈ”HZ[^\™\ËˆH˜]]™H[]B‹ËÈÚ[™Ù\ÈÚ]HÙ[XİYZ[ÈH^[[™XÙ\È[™Uˆ^[İ]È›İ‚œİZ[İ™ZXÛWÜZ[ÚÙ^JÛÛœİ^\™R[™›É‹ÛÛœİİZ[İ
-‹İœÚ^™Wİ
-NÂ˜Û\ÜÈ™ZXÛTXÚÈÂœX›XÎ‚ˆ›ÛÛÜ[ŠÛÛœİİ™š[\Ş\İ[Nœ]	‹İœİš[™Êˆ\œ›Ü[[ŠNÂˆ›ÛÛXİ]™J
-HÛÛœİÜ™]\›ˆ\İ]X×Ë™[\J
-H\Z[YË™[\J
-NßBˆİœÚ^™WİÚ^™J
-HÛÛœİÜ™]\›ˆİ]X×ËœÚ^™J
-JÜZ[YËœÚ^™J
-NßBˆ›ÛÛ\×Üİ]XÊİZ[İ\Ú
-HÛÛœİÜ™]\›ˆİ]X×Ë˜ÛÛZ[œÊ\Ú
-NßBˆ›ÛÛ\×ÜZ[Y
-ÛÛœİ^\™R[™›ÉˆÛÛœİİZ[İ
-ˆ‹İœÚ^™WİÚ^™JHÛÛœİÂˆÛÛœİ]]ÈÙ^O]™ZXÛWÜZ[ÚÙ^J‹Ú^™JNÂˆ™]\›ˆÙ^H	‰ˆZ[YË˜ÛÛZ[œÊÙ^JNÂˆBˆËÈİ]XÈ™\XÙ[Y[ÈÛ‰İ™YYHİY\İ	ÜÈXÛÙY^[ËÛÈ]BˆËÈ™[™\™\ˆ™\ÛÛ™H[H™Y›Ü™HÜ[™[™È[YHXÛÙ[™ÈHÜšYÚ[˜[^\™K‚ˆÛÛœİ™Î’[XYÙJˆš[™Üİ]XÊÛÛœİ^\™R[™›É‹İZ[İ\Ú›ÛÛÛİ[Ü™\XÙ[Y[]YJNÂˆËÈØY™ZXÛH‘ÜÈ[ÈH›İ[™YÔHØXÚH™Y›Ü™HHİY\İİ\Ë‚ˆİœÚ^™Wİ™[ØY
-İœÚ^™WİX^Ø]\Ï\İœÚ^™WİÌMŸOŒ
-NÂˆËÈØ\›HHš]˜]HİYÚ[™ÈØXÚHÛˆHÛÜšÙ\ÈX›\Ú]]H™^ÛÚİ\‚ˆ›ÛÛ™[ØYØ\Ş[˜ÊİœÚ^™WİX^Ø]\Ï\İœÚ^™WİÌMŸOŒ
-NÂˆİ™XİÜİœZ\İZ[İÛÛœİ™Î’[XYÙJˆİ]X×Ú[XYÙ\Ê
-HÛÛœİÂˆÛÛœİ™Î’[XYÙJˆØYYÜİ]XÊİZ[İ\Ú
-HÛÛœİÂˆÛÛœİ™Î’[XYÙJˆš[™
-ÛÛœİ^\™R[™›É‹İZ[İÛÛœİİZ[İ
-‹İœÚ^™WİˆÛÛœİİ™XİÜİZ[Ì—İ‰ŠNÂˆİZ[İ™\XÙYL™XÛÛİ\™YL˜Z[YL]\ÏLÂˆİœÚ^™WİØXÚWØ]\Ê
-HÛÛœİÜ™]\›ˆ]\×ÎßBˆİœÚ^™WİYÙ]\İœÚ^™WİÌMŸOŒÂˆİZ[İ™XÛÛİ\—ÛœÏLÂˆİœÚ^™Wİ˜XÚÙÜ›İ[™Ü™[ØYY
+#pragma once
+#include "dream/render/texture_pack.h"
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <utility>
 
-HÛÛœİÜ™]\›ˆ\Ş[˜×Ü™[ØYYÎßBˆİX›H˜XÚÙÜ›İ[™Ü™[ØYÛ\Ê
-HÛÛœİÜ™]\›ˆ\Ş[˜×Ü™[ØYÛ\×ÎßBœš]˜]N‚ˆİXİ[HÜİZ[Ì—İÏLLÜİœİš[™È˜[YNßNÂˆİXİØYYÜ™Î’[XYÙHÜšYÚ[˜[ÜİZ[İ\ÙYLØ›ÛÛ˜Z[YY˜[ÙNßNÂˆİXİ\Ş[˜Ô™[ØYİ]HÂˆİ›]]^]]^Âˆ›ÛÛÛ™OY˜[ÙNÂˆİ[š\]YWÜ™ZXÛTXÚÏˆİYÙYÂˆİœÚ^™WİÛİ[LÂˆİX›HZ[\ÙXÛÛ™ÏLÂˆNÂˆİ™š[\Ş\İ[Nœ]\™XİÜWÎÂˆİ[›Ü™\™YÛX\İZ[İ[Oˆİ]X×ËZ[YÎÂˆİ[›Ü™\™YÛX\İZ[İØYYˆØYYÎÂˆ™Î’[XYÙHØÜ˜]ÚÎÂˆİœÚ^™Wİ]\×ÏLÂˆİZ[İÛØÚ×ÏLÂˆ›ÛÛ™Y™\™[˜ÙWÙœ™YWÏY˜[ÙNÂˆİœÚ\™YÜ\Ş[˜Ô™[ØYİ]Oˆ\Ş[˜×Ü™[ØYÎÂˆİœÚ^™Wİ\Ş[˜×Ü™[ØYYÏLÂˆİX›H\Ş[˜×Ü™[ØYÛ\×ÏLÂˆØYY
-ˆØY
-İZ[İÛÛœİ[IŠNÂˆ›ÚYX›\ÚØ\Ş[˜×Ü™[ØY
-
-NÂŸNÂŸB
+namespace dream::render {
+// A colour-independent identity for MSR's VQ paint textures. The native palette
+// changes with the selected paint; the texel indices and UV layout do not.
+std::uint64_t vehicle_paint_key(const TextureInfo&,const std::uint8_t*,std::size_t);
+class VehiclePack {
+public:
+    bool open(const std::filesystem::path&,std::string* error=nullptr);
+    bool active() const {return !static_.empty() || !painted_.empty();}
+    std::size_t size() const {return static_.size()+painted_.size();}
+    bool has_static(std::uint64_t hash) const {return static_.contains(hash);}
+    bool has_painted(const TextureInfo& t,const std::uint8_t* v,std::size_t size) const {
+        const auto key=vehicle_paint_key(t,v,size);
+        return key && painted_.contains(key);
+    }
+    // Static replacements don't need the guest's decoded pixels, so let the
+    // renderer resolve them before spending time decoding the original texture.
+    const png::Image* find_static(const TextureInfo&,std::uint64_t hash,bool count_replacement=true);
+    // Load HD vehicle PNGs into the bounded CPU cache before the guest starts.
+    std::size_t preload(std::size_t max_bytes=std::size_t{256}<<20);
+    // Warm a private staging cache on a worker; publish it at the next lookup.
+    bool preload_async(std::size_t max_bytes=std::size_t{256}<<20);
+    std::vector<std::pair<std::uint64_t,const png::Image*>> static_images() const;
+    const png::Image* loaded_static(std::uint64_t hash) const;
+    const png::Image* find(const TextureInfo&,std::uint64_t,const std::uint8_t*,std::size_t,
+                           const std::vector<std::uint32_t>&);
+    std::uint64_t replaced=0,recoloured=0,failed=0,plates=0;
+    std::size_t cache_bytes() const {return bytes_;}
+    std::size_t budget=std::size_t{256}<<20;
+    std::uint64_t recolour_ns=0;
+    std::size_t background_preloaded() const {return async_preloaded_;}
+    double background_preload_ms() const {return async_preload_ms_;}
+private:
+    struct Entry {std::uint32_t w=0,h=0;std::string name;};
+    struct Loaded {png::Image original,hd;std::uint64_t used=0;bool failed=false;};
+    struct AsyncPreloadState {
+        std::mutex mutex;
+        bool done=false;
+        std::unique_ptr<VehiclePack> staged;
+        std::size_t count=0;
+        double milliseconds=0;
+    };
+    std::filesystem::path directory_;
+    std::unordered_map<std::uint64_t,Entry> static_,painted_;
+    std::unordered_map<std::uint64_t,Loaded> loaded_;
+    png::Image scratch_;
+    std::size_t bytes_=0;
+    std::uint64_t clock_=0;
+    bool reference_free_=false;
+    std::shared_ptr<AsyncPreloadState> async_preload_;
+    std::size_t async_preloaded_=0;
+    double async_preload_ms_=0;
+    Loaded* load(std::uint64_t,const Entry&);
+    void publish_async_preload();
+};
+}

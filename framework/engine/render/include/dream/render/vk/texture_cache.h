@@ -1,67 +1,218 @@
-Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çKËÈ^\™H\ØY[™ØXÚ[™È
-Ô‹ŒÈİ\
-KˆHİY\İ^\™H\ÈY[YšYYHHÛÈ\™Ø\™B‹ËÈÛÜ™È]\ØÜšX™H]\ÈH[]HÚ[™İÈ]\Ù\ÎÈHØXÚHXÛÙ\È]Û˜ÙK\ØYÈ]‹ËÈ[™[™È˜XÚÈH\ØÜš\ÜˆÙ]H™[™\™\ˆØ[ˆš[™‚‹ËÂ‹ËÈ[˜[Y][Ûˆ\È[X™\˜][HÛØ\œÙH›Üˆ›İÎˆHÚÛHØXÚH\È›ÜYÚ[ˆHİY\İÚ[™Ù\Â‹ËÈ[]HY[[ÜHÜˆÚ[ˆHØ[\ˆØ^\ÈšY[ÈY[[ÜH\È[İ™YÛ‹ˆ˜XÚÚ[™ÈÚXÚ^[ÈHÜš]B‹ËÈİXÚY\ÈH]\ˆÜ[Z\Ø][Û‹[™Ú[™È]Ü›Û™ÈÚİÜÈ\È^\™\È]˜Z[È\]KÚXÚ‹ËÈ\ÈH˜\ˆÛÜœÙH˜Z[\™H[ˆXÛÙ[™ÈÛ™HYØZ[‹‚ˆÜ˜YÛXHÛ˜ÙB‚ˆÚ[˜ÛYHÜİ[‚ˆÚ[˜ÛYHİš[™Ï‚ˆÚ[˜ÛYH[›Ü™\™YÛX\‚ˆÚ[˜ÛYH™XİÜ‚‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹İ^\™Kš‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹İ^\™WÜXÚËš‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹İ™ZXÛWÜXÚËš‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹İšËØÛÛ^š‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹İšËÜ™\Ûİ\˜Ù\Ëš‚‚ˆÚ[˜ÛYH[Ø[‹İ[Ø[‹š‚‚›˜[Y\ÜXÙH™X[Nœ™[™\šÈÂ‚˜Û\ÜÈ^\™PØXÚHÂœX›XÎ‚ˆ^\™PØXÚJ
-HHY˜][Âˆ•^\™PØXÚJ
-NÂˆ^\™PØXÚJÛÛœİ^\™PØXÚIŠHH[]NÂˆ^\™PØXÚIˆÜ\˜]ÜJÛÛœİ^\™PØXÚIŠHH[]NÂ‚ˆ›ÛÛÜ™X]JÛÛ^	ˆİšÑ\ØÜš\Ü”Ù]^[İ]^[İ]
-NÂˆËÈÙ]™Y›Ü™HHš\œİİY\İœ˜[YNÈXXÚÜ˜\XÜË\›Ùš[H][˜ÚÜ™X]\ÈHœ™\ÚØXÚK‚ˆ›ÚYÙ]Ø[š\Ûİ›ÜJ[œÚYÛ™Y]™[
-HÈ[š\Ûİ›ÜWÈH]™[ÈBˆ›ÚYÙ]ÜİX›WÙš[\Š›ÛÛ[˜X›Y
-HÈİX›WÙš[\—ÈH[˜X›YÈBˆ›ÚY\İ›ŞJ
-NÂ‚ˆËÈÚ[ÈHØXÚH]HİY\İ	ÜÈšY[È[™[]HY[[ÜKˆ›İ\™H›Üœ›İÙY›İÛÜYY‚ˆ›ÚYÙ]ÛY[[ÜJÛÛœİİZ[İ
-ˆœ˜[KİœÚ^™Wİœ˜[WÜÚ^™KˆÛÛœİİZ[Ì—İ
-ˆ[]WÜ˜[K[]Q›Ü›X][]WÙ›Ü›X]
-NÂˆËÈ›ÜÈ]™\][™Ë›Üˆ[œİ[˜ÙHY\ˆHİY\İ™]Üš]\È[]HY[[ÜK‚ˆ›ÚY[˜[Y]J
-NÂˆ›ÚYÙ]ÜİšYWİÚY
-İZ[Ì—İÚY
-HÂˆYˆ
-İšYWİÚYÈOHÚY
-HÂˆ[˜[Y]J
-NÂˆİšYWİÚYÈHÚYÂˆBˆBˆËÈ™K\™XYÈ[]HY[[ÜH[™›ÜÈ]™\][™ÈÛ›HYˆ]XİX[HÚ[™ÙYˆH]H™]Üš]\ÂˆËÈH[]H™YÚ\İ\œÈ˜\ˆ[Ü™HÙ[ˆ[ˆ]Ú[™Ù\ÈÚ]\È[ˆ[K[™›Ü[™ÈHØXÚBˆËÈ]™\Hœ˜[YHÛİ[XÛÙH]™\H^\™H]™\Hœ˜[YKˆ™]\›œÈYHÚ[ˆ][˜[Y]Y‚ˆ›ÛÛÙ]Ü[]JÛÛœİİZ[Ì—İ
-ˆ[]WÜ˜[K[]Q›Ü›X]›Ü›X]
-NÂˆËÈ›ÜÈH^\™\ÈÚÜÙH^[ÈYH[ˆØ™YÚ[‹[™
-HÙˆšY[ÈY[[ÜKˆ\È\ÈÚ]XZÙ\ÈBˆËÈ™[™\ˆÈ^\™HÛÜšÎˆHœ˜[YHH™[™\™\ˆ\İÜ›İH˜XÚÈ[ÈšY[ÈY[[ÜH\ÈÂˆËÈ™\XÙHÚ]]™\ˆHØXÚHXÛÙYœ›ÛHÜÙH]\È™Y›Ü™Kˆ]\È[ÛÈH\İ][ÈBˆËÈ™[™\ˆÈ^\™H\\œ›ÛHÜ™[˜\HİX›HY™™\š[™Ë™XØ]\ÙHHİX›KXY™™\™Y]BˆËÈ™]™\ˆØ[\\ÈHY™™\ˆ]\İÜ›İKˆ™]\›œÈH[X™\ˆ›ÜY‚ˆËÈ™[™\™Y
-™X[XÛÛ\
-NˆH]\È\™HHœ˜[YHH™[™\™\ˆÜ›İH˜XÚËÛÈ^\™\È\™H\™BˆËÈ™]™\ˆ\ÚY›ÜˆHXÚÈÜˆ[\ˆ˜[ÙH›ÜˆHİY\İ	ÜÈİÛˆÜš]\È
-\H”SHYÙ\ÊNˆÜÙBˆËÈ\™HÜ™[˜\H^\™H\ØYÈ[™]\İİ^H™\XÙXX›K‚ˆİœÚ^™Wİ[˜[Y]WÜ˜[™ÙJİZ[Ì—İ™YÚ[‹İZ[Ì—İ[™›ÛÛ™[™\™YHYJNÂ‚ˆËÈH\ØÜš\ÜˆÙ]›ÜˆHÛYÛÛ‰ÜÈ^\™KÜˆ’×Ó•SÒS‘HÚ[ˆ]Ø[››İ™HXÛÙY‚ˆËÈÛY\ÈHÛÛ[X[™Y™™\ˆİ]ÚYHH™[™\ˆ\ÜË\ÙY›ÜˆH\ØY‚ˆËÂˆËÈ[Y\ÈÚ]\ˆ[HÛYÛÛˆ[ˆHœ˜[YHXİX[HØ[\\È\È^\™Hİ]ÚYHH[š]ˆËÈÜ]X\™H
-™X[Nœ™[™\œÛYÛÛ—İ[\ÊKˆH^\™H]\ÈÛ›H]™\ˆX\YÛ˜ÙHXÜ›ÜÜÈ]ÂˆËÈÛYÛÛœÈ\ÈY™\ÜÙYÛ[\]ËYYÙHÚ]]™\ˆ]ÈÔÛÜ™Ø^\Ë™XØ]\ÙHX›İ™HHİY\İ	ÜÂˆËÈ™\ÛÛ][Ûˆ™\X]Y™\ÜÚ[™ÈÜ˜\ÈHİ]\›[Üİ[‹]^[ÈHÜÜÚ]HYÙH[™İ][™\ÂˆËÈ]™\H]XYˆ]\È\ÙˆHÙ^NˆHØ[YH^\™HØ[ˆ™H[YHÛ™HÛYÛÛˆ[™›İBˆËÈ[›İ\‹[™HÛÈ™YYY™™\™[Ø[\\œË‚ˆšÑ\ØÜš\Ü”Ù]Ù]
-šĞÛÛ[X[™Y™™\ˆÛYİZ[Ì—İİËİZ[Ì—İÜ›ÛÛ[Y
-NÂ‚ˆËÈH^HÜ\]YHÚ]H^\™K›İ[™Ú[ˆHÛYÛÛ‰ÜÈİÛˆ^\™HÛİ[›İ™HXÛÙYˆBˆËÈÚY\ˆ\ÈÛ›İÈØ[\K][Ø[ˆİ[Ø[ÈH˜[YÙ]›İ[™[™HÚ]H^[ˆËÈYX[œÈHİ˜^HØ[\HÚ[™Ù\È›İ[™Ë‚ˆšÑ\ØÜš\Ü”Ù]˜[˜XÚÊšĞÛÛ[X[™Y™™\ˆÛY
-NÂ‚ˆİœÚ^™WİÚ^™J
-HÛÛœİ›Ù^Ù\È™]\›ˆ[šY\×ËœÚ^™J
-NÈB‚ˆËÈX\šÜÈHİ\ÙˆH™[™\ˆ
-™X[XÛÛ\
-Kˆ]™\][™ÈH™]š[İ\È™[™\ˆ\ÙY\Èš[š\ÚYÛ‚ˆËÈHÔHH›İÈ
-HÙ™œØÜ™Y[ˆ\ÜÈØZ]ÈÛˆ]È™[˜ÙJKÛÈ[šY\È›İ\ÙYÚ[˜ÙHØ[ˆ™BˆËÈœ™YYÚ]İ]H]šXÙHØZ]ÈHX\İ™XÙ[H\ÙY\™H]šXİY\™HÚ[ˆHØXÚH\ÂˆËÈ™X\ˆH\ØÜš\ÜˆÛÛ	ÜÈ[Z]‚ˆ›ÚY™YÚ[—Ùœ˜[YJ
-NÂˆİZ[Ì—İ]šXİYHÂˆİZ[Ì—İXÛÙYH˜Z[YH]ÈHÂˆËÈÜİ[YH[ˆXÛÙWİ^\™H[™[ˆ\ØY
-[XYÙKY[[ÜKİYÚ[™ËÛÜH™XÛÜ™[™ÊK›ÜˆBˆËÈ™\Ü[™HXÚ[™È[™H
-™X[XÛÛ\
-K‚ˆİZ[İXÛÙWÛœÈH\ØYÛœÈHÂˆËÈ^\™\È›ÜY™XØ]\ÙHH™[™\™\ˆÜ›İHİ™\ˆ[NˆH›Û‹^™\›ÈÛİ[YX[œÈH]BˆËÈ™X[H\È™[™\š[™ÈÈH^\™H˜]\ˆ[ˆY\™[HİX›HY™™\š[™Ë‚ˆİZ[Ì—İİ™\Üš][ˆHÂˆİZ[Ì—İÙ[™\˜]YÛZ\İ^\™\ÈHÂˆÛÛœİİœİš[™Éˆ\œ›ÜŠ
-HÛÛœİ›Ù^Ù\È™]\›ˆ\œ›Ü—ÎÈB‚ˆËÈ^\™H[\[™È[™™\XÙ[Y[XÚÜÈ
-™X[XÛÛ\^\™WÜXÚËš
-Kˆ[˜Xİ]™H[›\ÜÈBˆËÈ][˜Ú\ˆÜ[™YHXÚÈÜˆÙ]H[\\™XİÜKˆH™\XÙY^\™H\È[ˆÜ™[˜\H[BˆËÈÚ]Y™™\™[^[Îˆ]\ÈÙ^YY[˜[Y]YHH[]HÚ[™ÙHÜˆHÜš]KX˜XÚË[™ˆËÈœ™YY^XİH\ÈHXÛÙYÛ™HÛİ[™K[™H™^XÛÙHÛÚÜÈ]\YØZ[‹‚ˆ^\™T™\XÙ\‰ˆ™\XÙ\Š
-H›Ù^Ù\È™]\›ˆ™\XÙ\—ÎÈBˆ™ZXÛTXÚÉˆ™ZXÛ\Ê
-H›Ù^Ù\È™]\›ˆ™ZXÛ\×ÎÈBˆËÈ\ØYÛ›Hİ]XÈ™ZXÛH^\™\ÈÙY[ˆ[ˆH\İ™[™\™Yœ˜[YK‚ˆ›ÚY™[ØYİš\ÚX›Wİ™ZXÛWÚ[XYÙ\ÊšĞÛÛ[X[™Y™™\ˆÛY
-NÂˆËÈ™\Ù\™HH›İ[™Y]šXÙK[ØØ[[XYÙHÛÛ™Y›Ü™HØ[Y\^Hİ\ÈÛÈ™]ÛBˆËÈš\ÚX›HØ\ˆ^\™\ÈÈ›İ[ØØ]H[Ø[ˆ]šXÙHY[[ÜH\š[™ÈHœ˜[YK‚ˆ›ÛÛ™\\™Wİ™ZXÛWÙÜWÜÛÛ
+// Texture upload and caching (WP2.3 step 4). A guest texture is identified by the two hardware
+// words that describe it plus the palette window it uses; the cache decodes it once, uploads it,
+// and hands back a descriptor set the renderer can bind.
+//
+// Invalidation is deliberately coarse for now: the whole cache is dropped when the guest changes
+// palette memory or when the caller says video memory has moved on. Tracking which texels a write
+// touched is a later optimisation, and doing it wrong shows as textures that fail to update, which
+// is a far worse failure than decoding one again.
+#pragma once
 
-NÂˆİœÚ^™Wİ™ZXÛWÙÜWİ^\™WØÛİ[
+#include <cstdint>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
-HÛÛœİ›Ù^Ù\È™]\›ˆ™ZXÛWÙÜWËœÚ^™J
-NÈBˆšÑ]šXÙTÚ^™H™ZXÛWÙÜWÜ™\ÚY[Ø]\Ê
-HÛÛœİ›Ù^Ù\È™]\›ˆ™ZXÛWÙÜWØ]\×ÎÈB‚œš]˜]N‚ˆ[œÚYÛ™Y[š\Ûİ›ÜWÈHNÂˆ›ÛÛİX›WÙš[\—ÈH˜[ÙNÂˆËÈÜİY™™\ˆİÛœÈHX\[™ËÛÈ[ˆ[H[İ™\È]™]™\ˆÛÜY\Ë‚ˆİXİ[HÂˆ[J
-HHY˜][Âˆ[J[I‰ŠH›Ù^Ù\HY˜][Âˆ[IˆÜ\˜]ÜJ[I‰ŠH›Ù^Ù\HY˜][Âˆ[JÛÛœİ[IŠHH[]NÂˆ[IˆÜ\˜]ÜJÛÛœİ[IŠHH[]NÂ‚ˆšÒ[XYÙH[XYÙHH’×Ó•SÒS‘NÂˆšÑ]šXÙSY[[ÜHY[[ÜHH’×Ó•SÒS‘NÂˆšÒ[XYÙUšY]ÈšY]ÈH’×Ó•SÒS‘NÂˆšÔØ[\\ˆØ[\\ˆH’×Ó•SÒS‘NÂˆšÑ\ØÜš\Ü”Ù]Ù]H’×Ó•SÒS‘NÂˆÜİY™™\ˆİYÚ[™ÎÂˆ^\™R[™›È[™›ÎÂˆİZ[İ\İÙœ˜[YHHÂˆİZ[İÚ\™Yİ™ZXÛWÚ\ÚHÂˆšÑ]šXÙTÚ^™HÜWØ]\ÈHÂˆšÑ]šXÙTÚ^™H™ZXÛWÙÜWÛÙ™œÙ]HÂˆ›ÛÛİÛœ×Ú[XYÙHHYNÂˆ›ÛÛ™ZXÛWÙÜWÜÛÛYH˜[ÙNÂˆ›ÛÛÙY™\œ™YH˜[ÙNÂˆNÂˆËÈ\ˆ\™Ø\™HÙ^NˆÚ]HÙ^H™YYÈÈÛ›İÈ™Y›Ü™HH^\™H\ÈXÛÙY
-™X[XÛÛ\
-K‚ˆİXİY]HÂˆ›ÛÛÚÈH˜[ÙK[™^YH˜[ÙNÂˆİZ[Ì—İ[]WØ˜\ÙHH[]WØÛİ[HÂˆNÂˆİ[›Ü™\™YÛX\İZ[İY]OˆY]WÎÂˆËÈH\ÚÙˆXXÚM‹Y[H[]H˜[šË\]YÚ[ˆ[]HY[[ÜHÚ[™Ù\Ëˆ[ˆ[™^YˆËÈ^\™IÜÈØXÚHÙ^H[˜ÛY\ÈH\ÚÙˆH˜[šÜÈ]™XYËÛÈH[]H]ŞXÛ\ÂˆËÈ™]ÙY[ˆH™]Èİ]\ÈÙY\È][™ÈHØXÚH[œİXYÙˆ™KYXÛÙ[™È
-Ûİ[Ø[X\ˆÚ[™Ù\ÈBˆËÈ[]HKÍŒÈ[Y\È[ˆËœ˜[Y\ÊK‚ˆİZ[İ˜[š×Ú\ÚÖÍ^ßNÂˆ›ÚY™Z\ÚØ˜[šÜÊ
-NÂˆİZ[İœ˜[YWÈHNÂˆËÈ›İ[™š\œİ]\ÙHÛÜšÈÛÈİÚ]Ú[™ÈÈ[›İ\ˆØ\ˆØ[››İXÛÙH[™\ØYˆËÈŞ™[œÈÙˆ™\XÙ[Y[È[ˆÛ™HİY\İœ˜[YKˆY™\œ™Y[šY\È™]HXXÚœ˜[YK‚ˆ[œÚYÛ™Yİ\Ü˜Y\×İ\×Ùœ˜[YWÈHÂˆİ]XÈÛÛœİ^ˆ[œÚYÛ™YÒ\Ü˜Y\Ô\‘œ˜[YHHNÂˆËÈ\ØYİYÚ[™È
-™X[XÛÛ\
-NˆÛ™Hš[™ÈY™™\ˆ\ˆ[‹Y›YÚ™[™\ˆ[œİXYÙˆHÜİY™™\‚ˆËÈ[ØØ]YKH[™Ù\KH\ˆ^\™KˆH^\™H]Ù\È›İš]˜[È˜XÚÈÈ]ÈİÛ‹‚ˆİ]XÈÛÛœİ^ˆ[œÚYÛ™YÔİYÙTÛİÈHÂˆİ]XÈÛÛœİ^ˆšÑ]šXÙTÚ^™HÔİYÙP]\ÈHHŒÂˆÜİY™™\ˆİYÙWÜš[™×ÖÚÔİYÙTÛİ×NÂˆËÈ[šY\ÈHİY\İİ™\Ü›İH
-™X[XÛÛ\
-Nˆİ]ÙˆHØXÚH]Û˜ÙK\İ›ŞYYÛ˜ÙH›È™[™\‚ˆËÈİ[[ˆ›YÚØ[ˆØ[\H[K[œİXYÙˆH]šXÙK]ÚYHØZ]Ûˆ]™\Hİ™\Üš]K‚ˆİ™XİÜİœZ\İZ[İ[Oˆ™]\™YÎÂˆ›ÚYœ™YWÜ™]\™Y
-›ÛÛ[
-NÂˆ[œÚYÛ™YİYÙWÜÛİÈHÂˆšÑ]šXÙTÚ^™HİYÙWİ\ÙYÈHÂ‚ˆ›ÚYœ™YWÙ[J[IˆJNÂˆİXİ™ZXÛQÜT[™[™ÈÂˆİZ[İ\ÚHÂˆİ™XİÜİZ[İˆ^\™WÚÙ^\ÎÂˆšÑ]šXÙTÚ^™H\ØYØ]\ÈHÂˆNÂˆİ™XİÜ™ZXÛQÜT[™[™Ïˆ™ZXÛWÙÜWÜ[™[™×ÎÂˆİ[›Ü™\™YÛX\İZ[İ[Oˆ™ZXÛWÙÜWÎÂˆšÑ]šXÙTÚ^™H™ZXÛWÙÜWØ]\×ÈHÂˆİ]XÈÛÛœİ^ˆšÑ]šXÙTÚ^™HÕ™ZXÛQÜTÛÛ]\ÈHÍHŒÂˆİXİ™ZXÛQÜQœ™YT˜[™ÙHÂˆšÑ]šXÙTÚ^™HÙ™œÙ]HÂˆšÑ]šXÙTÚ^™HÚ^™HHÂˆNÂˆšÑ]šXÙSY[[ÜH™ZXÛWÙÜWÜÛÛÈH’×Ó•SÒS‘NÂˆšÑ]šXÙTÚ^™H™ZXÛWÙÜWÜÛÛÜÚ^™WÈHÂˆİZ[Ì—İ™ZXÛWÙÜWÜÛÛİ\WÈHRS•Ì—ÓPVÂˆ›ÛÛ™ZXÛWÙÜWÜÛÛØ][\YÈH˜[ÙNÂˆİ™XİÜ™ZXÛQÜQœ™YT˜[™ÙOˆ™ZXÛWÙÜWÙœ™YWÎÂˆ›ÛÛ[ØØ]Wİ™ZXÛWÙÜWÛY[[ÜJ[Iˆ[KÛÛœİšÓY[[ÜT™\]Z\™[Y[Éˆ™\]Z\™[Y[ÊNÂˆ›ÚY™[X\ÙWİ™ZXÛWÙÜWÛY[[ÜJ[Iˆ[JNÂˆ›ÚYÛØ[\ØÙWİ™ZXÛWÙÜWÙœ™YWÜ˜[™Ù\Ê
-NÂˆšÑ]šXÙTÚ^™HZ\İ\ØYØ]\ÊİZ[Ì—İÚYİZ[Ì—İZYÚ
-HÛÛœİÂˆšÔØ[\\ˆØ[\\—Ù›ÜŠİZ[Ì—İÜ›ÛÛ[Y›ÛÛZHH˜[ÙK›ÛÛ™ZXÛHH˜[ÙJNÂˆËÈÚYZYÚ\ÈH[XYÙH\ØYYÚXÚ›ÜˆHXÚÈ™\XÙ[Y[\È›İHİY\İ	ÜÂˆËÈÚ^™NÈ[Kš[™›ØÙY\ÈHİY\İ	ÜËÚXÚ\ÈÚ][˜[Y][Ûˆ™YYË‚ˆËÈZ\Ø
-™X[XÛÛ\
-NˆHÛX[\ˆ]™[ÈÙˆHZ\X\Y^\™KXXÚ[ˆH\İ‚ˆ›ÛÛ\ØY
-šĞÛÛ[X[™Y™™\ˆÛY[Iˆ[KÛÛœİİ™XİÜİZ[Ì—İ‰ˆ^[ËˆİZ[Ì—İÚYİZ[Ì—İZYÚˆÛÛœİİ™XİÜİ™XİÜİZ[Ì—İŠˆZ\ÈH[‹ˆ›ÛÛ™ZXÛWÙÜWİ^\™HH˜[ÙJNÂˆËÈYHÚ[ˆH^\™IÜÈ]\Èİ™\›\H™YÚ[ÛˆH™[™\™\ˆ\ÈÜš][ˆHœ˜[YH[ÎˆBˆËÈ™[™\ˆÈ^\™KÚÜÙHÛÛ[Ú[™Ù\È]™\Hœ˜[YH[™\È™]™\ˆ[\YÜˆ™\XÙY‚ˆ›ÛÛ™[™\™YÚ[ÊÛÛœİ^\™R[™›Éˆ[™›ÊHÛÛœİÂ‚ˆÛÛ^
-ˆİÈH[ÂˆšÑ\ØÜš\Ü”Ù]^[İ]^[İ]ÈH’×Ó•SÒS‘NÂˆšÑ\ØÜš\Ü”ÛÛÛÛÈH’×Ó•SÒS‘NÂˆİ[›Ü™\™YÛX\İZ[İ[Oˆ[šY\×ÎÂˆİ[›Ü™\™YÛX\İZ[Ì—İšÔØ[\\ˆØ[\\œ×ÎÂˆ[H˜[˜XÚ×ŞßNÂˆÛÛœİİZ[İ
-ˆœ˜[WÈH[ÂˆİœÚ^™Wİœ˜[WÜÚ^™WÈHÂˆİZ[Ì—İİšYWİÚYÈHÂˆİZ[Ì—İ[]WÖÌL^ßNÂˆİœİš[™È\œ›Ü—ÎÂˆ^\™T™\XÙ\ˆ™\XÙ\—ÎÂˆ™ZXÛTXÚÈ™ZXÛ\×ÎÂˆİ™XİÜİœZ\İZ[Ì—İİZ[Ì—İˆÜš][—Ü˜[™Ù\×ÎÂŸNÂ‚ŸHËÈ˜[Y\ÜXÙH™X[Nœ™[™\šÂ
+#include "dream/render/texture.h"
+#include "dream/render/texture_pack.h"
+#include "dream/render/vehicle_pack.h"
+#include "dream/render/vk/context.h"
+#include "dream/render/vk/resources.h"
+
+#include <vulkan/vulkan.h>
+
+namespace dream::render::vk {
+
+class TextureCache {
+public:
+    TextureCache() = default;
+    ~TextureCache();
+    TextureCache(const TextureCache&) = delete;
+    TextureCache& operator=(const TextureCache&) = delete;
+
+    bool create(Context& ctx, VkDescriptorSetLayout layout);
+    // Set before the first guest frame; each graphics-profile launch creates a fresh cache.
+    void set_anisotropy(unsigned level) { anisotropy_ = level; }
+    void set_stable_filter(bool enabled) { stable_filter_ = enabled; }
+    void destroy();
+
+    // Points the cache at the guest's video and palette memory. Both are borrowed, not copied.
+    void set_memory(const std::uint8_t* vram, std::size_t vram_size,
+                    const std::uint32_t* palette_ram, PaletteFormat palette_format);
+    // Drops everything, for instance after the guest rewrites palette memory.
+    void invalidate();
+    void set_stride_width(std::uint32_t width) {
+        if (stride_width_ != width) {
+            invalidate();
+            stride_width_ = width;
+        }
+    }
+    // Re-reads palette memory and drops everything only if it actually changed. A title rewrites
+    // the palette registers far more often than it changes what is in them, and dropping the cache
+    // every frame would decode every texture every frame. Returns true when it invalidated.
+    bool set_palette(const std::uint32_t* palette_ram, PaletteFormat format);
+    // Drops the textures whose pixels lie in [begin, end) of video memory. This is what makes a
+    // render to texture work: the frame the renderer just wrote back into video memory has to
+    // replace whatever the cache decoded from those bytes before. It is also the test that tells a
+    // render to texture apart from ordinary double buffering, because a double-buffered title
+    // never samples the buffer it just wrote. Returns the number dropped.
+    // `rendered` (dreamcomp): the bytes are a frame the renderer wrote back, so textures there are
+    // never hashed for a pack or dump. False for the guest's own writes (dirty VRAM pages): those
+    // are ordinary texture uploads and must stay replaceable.
+    std::size_t invalidate_range(std::uint32_t begin, std::uint32_t end, bool rendered = true);
+
+    // The descriptor set for a polygon's texture, or VK_NULL_HANDLE when it cannot be decoded.
+    // `cmd` is a command buffer outside a render pass, used for the upload.
+    //
+    // `tiled` is whether any polygon in the frame actually samples this texture outside the unit
+    // square (dream::render::polygon_tiles). A texture that is only ever mapped once across its
+    // polygons is addressed clamp-to-edge whatever its TSP word says, because above the guest's
+    // resolution repeat addressing wraps the outermost half-texel to the opposite edge and outlines
+    // every quad. It is part of the key: the same texture can be tiled by one polygon and not by
+    // another, and the two need different samplers.
+    VkDescriptorSet get(VkCommandBuffer cmd, std::uint32_t tcw, std::uint32_t tsp, bool tiled);
+
+    // A 1x1 opaque white texture, bound when a polygon's own texture could not be decoded. The
+    // shader is told not to sample, but Vulkan still wants a valid set bound, and a white texel
+    // means a stray sample changes nothing.
+    VkDescriptorSet fallback(VkCommandBuffer cmd);
+
+    std::size_t size() const noexcept { return entries_.size(); }
+
+    // Marks the start of a render (dreamcomp). Everything a previous render used has finished on
+    // the GPU by now (the offscreen pass waits on its fence), so entries not used since can be
+    // freed without a device wait; the least recently used are evicted here when the cache is
+    // near the descriptor pool's limit.
+    void begin_frame();
+    std::uint32_t evicted = 0;
+    std::uint32_t decoded = 0, failed = 0, hits = 0;
+    // Host time in decode_texture and in upload (image, memory, staging, copy recording), for the
+    // report and the pacing line (dreamcomp).
+    std::uint64_t decode_ns = 0, upload_ns = 0;
+    // Textures dropped because the renderer wrote over them: a non-zero count means the title
+    // really is rendering to a texture rather than merely double buffering.
+    std::uint32_t overwritten = 0;
+    std::uint32_t generated_mip_textures = 0;
+    const std::string& error() const noexcept { return error_; }
+
+    // Texture dumping and replacement packs (dreamcomp, texture_pack.h). Inactive unless the
+    // launcher opened a pack or set a dump directory. A replaced texture is an ordinary entry
+    // with different pixels: it is keyed, invalidated by a palette change or a write-back, and
+    // freed exactly as the decoded one would be, and the next decode looks it up again.
+    TextureReplacer& replacer() noexcept { return replacer_; }
+    VehiclePack& vehicles() noexcept { return vehicles_; }
+    // Upload only static vehicle textures seen in the last rendered frame.
+    void preload_visible_vehicle_images(VkCommandBuffer cmd);
+    // Reserve the bounded device-local image pool before gameplay starts so newly
+    // visible car textures do not allocate Vulkan device memory during a frame.
+    bool prepare_vehicle_gpu_pool();
+    std::size_t vehicle_gpu_texture_count() const noexcept { return vehicle_gpu_.size(); }
+    VkDeviceSize vehicle_gpu_resident_bytes() const noexcept { return vehicle_gpu_bytes_; }
+
+private:
+    unsigned anisotropy_ = 1;
+    bool stable_filter_ = false;
+    // HostBuffer owns a mapping, so an Entry moves but never copies.
+    struct Entry {
+        Entry() = default;
+        Entry(Entry&&) noexcept = default;
+        Entry& operator=(Entry&&) noexcept = default;
+        Entry(const Entry&) = delete;
+        Entry& operator=(const Entry&) = delete;
+
+        VkImage image = VK_NULL_HANDLE;
+        VkDeviceMemory memory = VK_NULL_HANDLE;
+        VkImageView view = VK_NULL_HANDLE;
+        VkSampler sampler = VK_NULL_HANDLE;
+        VkDescriptorSet set = VK_NULL_HANDLE;
+        HostBuffer staging;
+        TextureInfo info;
+        std::uint64_t last_frame = 0;
+        std::uint64_t shared_vehicle_hash = 0;
+        VkDeviceSize gpu_bytes = 0;
+        VkDeviceSize vehicle_gpu_offset = 0;
+        bool owns_image = true;
+        bool vehicle_gpu_pooled = false;
+        bool hd_deferred = false;
+    };
+    // Per hardware key: what the key needs to know before the texture is decoded (dreamcomp).
+    struct Meta {
+        bool ok = false, indexed = false;
+        std::uint32_t palette_base = 0, palette_count = 0;
+    };
+    std::unordered_map<std::uint64_t, Meta> meta_;
+    // A hash of each 16-entry palette bank, updated when palette memory changes. An indexed
+    // texture's cache key includes the hash of the banks it reads, so a palette that cycles
+    // between a few states keeps hitting the cache instead of re-decoding (Soulcalibur changes a
+    // palette 1,363 times in 3,000 frames).
+    std::uint64_t bank_hash_[64]{};
+    void rehash_banks();
+    std::uint64_t frame_ = 1;
+    // Bound first-use HD work so switching to another car cannot decode and upload
+    // dozens of replacements in one guest frame. Deferred entries retry each frame.
+    unsigned hd_upgrades_this_frame_ = 0;
+    static constexpr unsigned kHdUpgradesPerFrame = 1;
+    // Upload staging (dreamcomp): one ring buffer per in-flight render instead of a host buffer
+    // allocated -- and kept -- per texture. A texture that does not fit falls back to its own.
+    static constexpr unsigned kStageSlots = 4;
+    static constexpr VkDeviceSize kStageBytes = 8u << 20;
+    HostBuffer stage_ring_[kStageSlots];
+    // Entries the guest overwrote (dreamcomp): out of the cache at once, destroyed once no render
+    // still in flight can sample them, instead of a device-wide wait on every overwrite.
+    std::vector<std::pair<std::uint64_t, Entry>> retired_;
+    void free_retired(bool all);
+    unsigned stage_slot_ = 0;
+    VkDeviceSize stage_used_ = 0;
+
+    void free_entry(Entry& e);
+    struct VehicleGpuPending {
+        std::uint64_t hash = 0;
+        std::vector<std::uint64_t> texture_keys;
+        VkDeviceSize upload_bytes = 0;
+    };
+    std::vector<VehicleGpuPending> vehicle_gpu_pending_;
+    std::unordered_map<std::uint64_t, Entry> vehicle_gpu_;
+    VkDeviceSize vehicle_gpu_bytes_ = 0;
+    static constexpr VkDeviceSize kVehicleGpuPoolBytes = 36u << 20;
+    struct VehicleGpuFreeRange {
+        VkDeviceSize offset = 0;
+        VkDeviceSize size = 0;
+    };
+    VkDeviceMemory vehicle_gpu_pool_ = VK_NULL_HANDLE;
+    VkDeviceSize vehicle_gpu_pool_size_ = 0;
+    std::uint32_t vehicle_gpu_pool_type_ = UINT32_MAX;
+    bool vehicle_gpu_pool_attempted_ = false;
+    std::vector<VehicleGpuFreeRange> vehicle_gpu_free_;
+    bool allocate_vehicle_gpu_memory(Entry& entry, const VkMemoryRequirements& requirements);
+    void release_vehicle_gpu_memory(Entry& entry);
+    void coalesce_vehicle_gpu_free_ranges();
+    VkDeviceSize mip_upload_bytes(std::uint32_t width,std::uint32_t height) const;
+    VkSampler sampler_for(std::uint32_t tsp, bool tiled, bool ui = false, bool vehicle = false);
+    // `width` x `height` is the image uploaded, which for a pack replacement is not the guest's
+    // size; `entry.info` keeps the guest's, which is what invalidation needs.
+    // `mips` (dreamcomp): the smaller levels of a mipmapped texture, each half the last.
+    bool upload(VkCommandBuffer cmd, Entry& entry, const std::vector<std::uint32_t>& pixels,
+                std::uint32_t width, std::uint32_t height,
+                const std::vector<std::vector<std::uint32_t>>* mips = nullptr,
+                bool vehicle_gpu_texture = false);
+    // True when the texture's bytes overlap a region the renderer has written a frame into: a
+    // render to texture, whose content changes every frame and is never dumped or replaced.
+    bool rendered_into(const TextureInfo& info) const;
+
+    Context* ctx_ = nullptr;
+    VkDescriptorSetLayout layout_ = VK_NULL_HANDLE;
+    VkDescriptorPool pool_ = VK_NULL_HANDLE;
+    std::unordered_map<std::uint64_t, Entry> entries_;
+    std::unordered_map<std::uint32_t, VkSampler> samplers_;
+    Entry fallback_{};
+    const std::uint8_t* vram_ = nullptr;
+    std::size_t vram_size_ = 0;
+    std::uint32_t stride_width_ = 0;
+    std::uint32_t palette_[1024]{};
+    std::string error_;
+    TextureReplacer replacer_;
+    VehiclePack vehicles_;
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> written_ranges_;
+};
+
+}  // namespace dream::render::vk
