@@ -1,698 +1,591 @@
-// See texture_cache.h.
-#include "dream/render/vk/texture_cache.h"
-#include <iterator>
+Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çKËÈÙYH^\™WØØXÚKš‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹İšËİ^\™WØØXÚKš‚ˆÚ[˜ÛYH]\˜]Ü‚‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹Ü™Ëš‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹ÛZ\ØÚZ[‹š‚‚ˆÚ[˜ÛYHÜİX‚ˆÚ[˜ÛYH[ÛÜš]O‚ˆÚ[˜ÛYHÚ›Û›Ï‚ˆÚ[˜ÛYHÜİ[Ï‚ˆÚ[˜ÛYHÜİš[™Ï‚‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹İÜš‚‚›˜[Y\ÜXÙH™X[Nœ™[™\šÈÂ‚›˜[Y\ÜXÙHÂ‚˜ÛÛœİ^ˆİZ[Ì—İÓX^^\™\ÈHŒÂ‚‹ËÈ™\X][™Z\œ›ÜˆÛ›H\ØÜšX™HÚ]\[œÈİ]ÚYHH[š]Ü]X\™KˆHÛYÛÛˆ]™]™\ˆÛÙ\Â‹ËÈ\™HØ[››İ[[H\\œ›ÛHÛ[\[™È]HİY\İ	ÜÈİÛˆ™\ÛÛ][Û‹[™X›İ™H]Û[\[™Â‹ËÈ\ÈHÛ›HÛ™H]Ù\È›İ™]ÚH˜\ˆYÙHÙˆH^\™H›ÜˆHİ]\›[Üİ[‹]^[‚•šÔØ[\\Y™\ÜÓ[ÙHY™\Ü×Û[ÙJ›ÛÛÛ[\›ÛÛ›\›ÛÛ[Y
+HÂˆYˆ
+Û[\][Y
+Bˆ™]\›ˆ’×ÔĞSTT—ĞQ‘TÔ×ÓSÑWĞÓSTÕ×ÑQÑNÂˆ™]\›ˆ›\È’×ÔĞSTT—ĞQ‘TÔ×ÓSÑWÓRT”“Ô‘QÔ‘TPUˆ’×ÔĞSTT—ĞQ‘TÔ×ÓSÑWÔ‘TPUÂŸB‚ŸHËÈ˜[Y\ÜXÙB‚•^\™PØXÚNŸ•^\™PØXÚJ
+HÂˆ\İ›ŞJ
+NÂŸB‚˜›ÛÛ^\™PØXÚN˜Ü™X]JÛÛ^	ˆİšÑ\ØÜš\Ü”Ù]^[İ]^[İ]
+HÂˆİÈH	˜İÂˆ^[İ]ÈH^[İ]ÂˆšÑ\ØÜš\Ü”ÛÛÚ^™HÚ^™^ßNÂˆÚ^™K\HH’×ÑTĞÔ’TÔ—ÕTWĞÓÓP’S‘QÒSPQÑWÔĞSTTÂˆÚ^™K™\ØÜš\ÜÛİ[HÓX^^\™\ÎÂˆšÑ\ØÜš\Ü”ÛÛÜ™X]R[™›ÈÚ^ßNÂˆÚKœÕ\HH’×ÔÕ•PÕT‘WÕTWÑTĞÔ’TÔ—ÔÓÓĞÔ‘PUWÒS‘“ÎÂˆÚK›X^Ù]ÈHÓX^^\™\ÎÂˆÚKœÛÛÚ^™PÛİ[HNÂˆÚKœÛÛÚ^™\ÈH	œÚ^™NÂˆÚK™›YÜÈH’×ÑTĞÔ’TÔ—ÔÓÓĞÔ‘PUWÑ”‘QWÑTĞÔ’TÔ—ÔÑUĞ’UÂˆYˆ
+šĞÜ™X]Q\ØÜš\Ü”ÛÛ
+İ™]šXÙJ
+K	™ÚK[‹	œÛÛÊHOH’×ÔÕPĞÑTÔÊHÂˆ\œ›Ü—ÈHšĞÜ™X]Q\ØÜš\Ü”ÛÛ˜Z[YÂˆ™]\›ˆ˜[ÙNÂˆBˆ™]\›ˆYNÂŸB‚›ÚY^\™PØXÚNœÙ]ÛY[[ÜJÛÛœİİZ[İ
+ˆœ˜[KİœÚ^™Wİœ˜[WÜÚ^™KˆÛÛœİİZ[Ì—İ
+ˆ[]WÜ˜[K[]Q›Ü›X][]WÙ›Ü›X]
+HÂˆœ˜[WÈHœ˜[NÂˆœ˜[WÜÚ^™WÈHœ˜[WÜÚ^™NÂˆYˆ
+[]WÜ˜[JBˆ[œXÚ×Ü[]J[]WÜ˜[K[]WÙ›Ü›X][]WÊNÂˆ™Z\ÚØ˜[šÜÊ
+NÂˆ[˜[Y]J
+NÂŸB‚›ÚY^\™PØXÚNœ™Z\ÚØ˜[šÜÊ
+HÂˆ›Üˆ
+[œÚYÛ™YˆHÈˆÈ
+ÊØŠHÂˆİZ[İHĞ‘ŒPÑMŒŒŒÌ][Âˆ›Üˆ
+[œÚYÛ™YHHÈHMÈ
+ÊÚJHH
+ˆ[]WÖØˆ
+ˆMˆ
+ÈWJH
+ˆLPŒİ[Âˆ˜[š×Ú\ÚÖØ—HHÂˆBŸB‚›ÚY^\™PØXÚN™œ™YWÜ™]\™Y
+›ÛÛ[
+HÂˆİœÚ^™WİÙY\HÂˆ›Üˆ
+İœÚ^™WİHHÈH™]\™YËœÚ^™J
+NÈ
+ÊÚJHÂˆYˆ
+[™]\™YÖÚWK™š\œİ
+ÈÔİYÙTÛİÈœ˜[YWÊBˆœ™YWÙ[J™]\™YÖÚWKœÙXÛÛ™
+NÂˆ[ÙHYˆ
+ÙY\OHJBˆ™]\™YÖÚÙY\
+Ê×HHİ›[İ™J™]\™YÖÚWJNÂˆ[ÙBˆ
+ÊÚÙY\ÂˆBˆ™]\™YËœ™\Ú^™JÙY\
+NÂŸB‚›ÚY^\™PØXÚN˜™YÚ[—Ùœ˜[YJ
+HÂˆ
+ÊÙœ˜[YWÎÂˆİ\Ü˜Y\×İ\×Ùœ˜[YWÈHÂˆİYÙWÜÛİÈH
+İYÙWÜÛİÈ
+ÈJH	HÔİYÙTÛİÎÂˆİYÙWİ\ÙYÈHÂˆœ™YWÜ™]\™Y
+˜[ÙJNÂˆËÈX]™HXY›ÛÛH[™\ˆHÛÛ
+ÓX^^\™\È\ØÜš\ÜˆÙ]ÊH›ÜˆÛ™Hœ˜[YIÜÈ™]È^\™\Ë‚ˆÛÛœİ^ˆİœÚ^™WİÒYÚHMLÍ‹ÓİÈHLÂˆYˆ
+[šY\×ËœÚ^™J
+HÒYÚXİÈXİËO™]šXÙJ
+JBˆ™]\›Âˆİ™XİÜİœZ\İZ[İİZ[İˆYÙNÈËÈ\İÙœ˜[YKÙ^BˆYÙKœ™\Ù\™J[šY\×ËœÚ^™J
+JNÂˆ›Üˆ
+ÛÛœİ]]ÉˆÚÙ^KWHˆ[šY\×ÊHYÙK™[\XÙWØ˜XÚÊK›\İÙœ˜[YKÙ^JNÂˆİœÛÜ
+YÙK˜™YÚ[Š
+KYÙK™[™
 
-#include "dream/render/png.h"
-#include "dream/render/mip_chain.h"
+JNÂˆ›Üˆ
+İœÚ^™WİHHÈHYÙKœÚ^™J
+H	‰ˆ[šY\×ËœÚ^™J
+HˆÓİÎÈ
+ÊÚJHÂˆYˆ
+YÙVÚWK™š\œİHœ˜[YWÈHJBˆœ™XZÎÈËÈ\ÙYHH™[™\ˆ]\İš[š\ÚYÜˆ\ÈÛ™NˆÙY\ˆ]]È]H[šY\×Ë™š[™
+YÙVÚWKœÙXÛÛ™
+NÂˆœ™YWÙ[J]OœÙXÛÛ™
+NÂˆ[šY\×Ë™\˜\ÙJ]
+NÂˆ
+ÊÙ]šXİYÂˆBŸB‚›ÚY^\™PØXÚNš[˜[Y]J
+HÂˆYˆ
+XİÈXİËO™]šXÙJ
+JBˆ™]\›ÂˆšÑ]šXÙUØZ]YJİËO™]šXÙJ
+JNÂˆ›Üˆ
+]]ÉˆÚÙ^KWHˆ[šY\×ÊHœ™YWÙ[JJNÂˆ[šY\×Ë˜ÛX\Š
+NÂˆœ™YWÜ™]\™Y
+YJNÂŸB‚›ÚY^\™PØXÚN™œ™YWÙ[J[IˆJHÂˆYˆ
+KœÙ]
+BˆšÑœ™YQ\ØÜš\Ü”Ù]ÊİËO™]šXÙJ
+KÛÛËK	™KœÙ]
+NÂˆYˆ
+K›İÛœ×Ú[XYÙJHÂˆYˆ
+KšY]ÊBˆšÑ\İ›ŞR[XYÙUšY]ÊİËO™]šXÙJ
+KKšY]Ë[ŠNÂˆYˆ
+Kš[XYÙJBˆšÑ\İ›ŞR[XYÙJİËO™]šXÙJ
+KKš[XYÙK[ŠNÂˆYˆ
+K™ZXÛWÙÜWÜÛÛY
+Bˆ™[X\ÙWİ™ZXÛWÙÜWÛY[[ÜJJNÂˆ[ÙHYˆ
+K›Y[[ÜJBˆšÑœ™YSY[[ÜJİËO™]šXÙJ
+KK›Y[[ÜK[ŠNÂˆBˆKœİYÚ[™Ë™\İ›ŞJ
+NÂŸB‚•šÑ]šXÙTÚ^™H^\™PØXÚN›Z\İ\ØYØ]\ÊİZ[Ì—İÚYİZ[Ì—İZYÚ
+HÛÛœİÂˆšÑ]šXÙTÚ^™Hİ[LÂˆÚ[JYJHÂˆİ[
+ÏJİ]X×ØØ\İšÑ]šXÙTÚ^™OŠÚY
+JšZYÚ
+
+ÌM]JIŸ•šÑ]šXÙTÚ^™^ÌM_NÂˆYŠÚYOLH	‰ˆZYÚOLJXœ™XZÎÂˆÚY\İ›X^
+]KÚYŒJNÚZYÚ\İ›X^
+]KZYÚŒJNÂˆBˆ™]\›ˆİ[ÂŸB‚˜›ÛÛ^\™PØXÚNœ™\\™Wİ™ZXÛWÙÜWÜÛÛ
 
-#include <cstdlib>
-#include <algorithm>
-#include <chrono>
-#include <cstdio>
-#include <cstring>
+HÂˆYˆ
+™ZXÛWÙÜWÜÛÛÊBˆ™]\›ˆYNÂˆYˆ
+™ZXÛWÙÜWÜÛÛØ][\YÊBˆ™]\›ˆ˜[ÙNÂˆ™ZXÛWÙÜWÜÛÛØ][\YÈHYNÂˆYˆ
+XİÈXİËO™]šXÙJ
+JBˆ™]\›ˆ˜[ÙNÂ‚ˆËÈX]ÚH[XYÙH›Ü›X][[™È[™\ØYÙH\ÙYH\ØY
 
-#include "dream/render/tsp.h"
+KˆH[H›Ø™BˆËÈİ\Y\ÈHÛÛ\]X›HY[[ÜH\H™Y›Ü™H[HØ\ˆ\ÈÙ[XİY‚ˆšÒ[XYÙPÜ™X]R[™›È[XYÙWÚ[™›ŞßNÂˆ[XYÙWÚ[™›ËœÕ\HH’×ÔÕ•PÕT‘WÕTWÒSPQÑWĞÔ‘PUWÒS‘“ÎÂˆ[XYÙWÚ[™›Ëš[XYÙU\HH’×ÒSPQÑWÕTWÌ‘Âˆ[XYÙWÚ[™›Ë™›Ü›X]H’×Ñ“Ô“PUÔÎNÕS“Ô“NÂˆ[XYÙWÚ[™›Ë™^[HÌKK_NÂˆ[XYÙWÚ[™›Ë›Z\]™[ÈHNÂˆ[XYÙWÚ[™›Ë˜\œ˜^S^Y\œÈHNÂˆ[XYÙWÚ[™›ËœØ[\\ÈH’×ÔĞSTWĞÓÕS•ÌWĞ’UÂˆ[XYÙWÚ[™›Ë[[™ÈH’×ÒSPQÑWÕSS‘×ÓÔSPSÂˆ[XYÙWÚ[™›Ë\ØYÙHH’×ÒSPQÑWÕTĞQÑWÕS”Ñ‘T—ÑÕĞ’U’×ÒSPQÑWÕTĞQÑWÔĞSTQĞ’UÂˆ[XYÙWÚ[™›Ëš[š]X[^[İ]H’×ÒSPQÑWÓVSÕUÕS‘Q’S‘QÂ‚ˆšÒ[XYÙH›Ø™HH’×Ó•SÒS‘NÂˆYˆ
+šĞÜ™X]R[XYÙJİËO™]šXÙJ
+K	š[XYÙWÚ[™›Ë[‹	œ›Ø™JHOH’×ÔÕPĞÑTÔÊBˆ™]\›ˆ˜[ÙNÂˆšÓY[[ÜT™\]Z\™[Y[È™\]Z\™[Y[ŞßNÂˆšÑÙ][XYÙSY[[ÜT™\]Z\™[Y[ÊİËO™]šXÙJ
+K›Ø™K	œ™\]Z\™[Y[ÊNÂˆšÑ\İ›ŞR[XYÙJİËO™]šXÙJ
+K›Ø™K[ŠNÂ‚ˆÛÛœİİZ[Ì—İ\HHš[™ÛY[[ÜWİ\JˆİËOœ\ÚXØ[Ù]šXÙJ
+K™\]Z\™[Y[Ë›Y[[ÜU\Pš]Ë’×ÓQSSÔ–WÔ“ÔT•WÑU’PÑWÓĞĞSĞ’U
+NÂˆYˆ
+\HOHRS•Ì—ÓPV
+Bˆ™]\›ˆ˜[ÙNÂ‚ˆšÓY[[ÜP[ØØ]R[™›È[ØØ][ÛßNÂˆ[ØØ][Û‹œÕ\HH’×ÔÕ•PÕT‘WÕTWÓQSSÔ–WĞSĞĞUWÒS‘“ÎÂˆ[ØØ][Û‹˜[ØØ][Û”Ú^™HHÕ™ZXÛQÜTÛÛ]\ÎÂˆ[ØØ][Û‹›Y[[ÜU\R[™^H\NÂˆYˆ
+šĞ[ØØ]SY[[ÜJİËO™]šXÙJ
+K	˜[ØØ][Û‹[‹	™ZXÛWÙÜWÜÛÛÊHOH’×ÔÕPĞÑTÔÊBˆ™]\›ˆ˜[ÙNÂ‚ˆ™ZXÛWÙÜWÜÛÛÜÚ^™WÈHÕ™ZXÛQÜTÛÛ]\ÎÂˆ™ZXÛWÙÜWÜÛÛİ\WÈH\NÂˆ™ZXÛWÙÜWÙœ™YWËœ\ÚØ˜XÚÊÌ™ZXÛWÙÜWÜÛÛÜÚ^™WßJNÂˆ™]\›ˆYNÂŸB‚˜›ÛÛ^\™PØXÚN˜[ØØ]Wİ™ZXÛWÙÜWÛY[[ÜJ[Iˆ[KˆÛÛœİšÓY[[ÜT™\]Z\™[Y[Éˆ™\]Z\™[Y[ÊHÂˆYˆ
+]™ZXÛWÙÜWÜÛÛÈ	‰ˆ\™\\™Wİ™ZXÛWÙÜWÜÛÛ
 
-namespace dream::render::vk {
+JBˆ™]\›ˆ˜[ÙNÂˆYˆ
+J™\]Z\™[Y[Ë›Y[[ÜU\Pš]È	ˆ
+]H™ZXÛWÙÜWÜÛÛİ\WÊJJBˆ™]\›ˆ˜[ÙNÂ‚ˆÛÛœİšÑ]šXÙTÚ^™H[YÛ›Y[Hİ›X^šÑ]šXÙTÚ^™OŠ™\]Z\™[Y[Ë˜[YÛ›Y[JNÂˆ›Üˆ
+İœÚ^™Wİ[™^HÈ[™^™ZXÛWÙÜWÙœ™YWËœÚ^™J
+NÈ
+ÊÚ[™^
+HÂˆÛÛœİ]]È˜[™ÙHH™ZXÛWÙÜWÙœ™YWÖÚ[™^NÂˆÛÛœİšÑ]šXÙTÚ^™H™[XZ[™\ˆH˜[™ÙK›Ù™œÙ]	H[YÛ›Y[ÂˆÛÛœİšÑ]šXÙTÚ^™HÙ™œÙ]H™[XZ[™\ˆÈ˜[™ÙK›Ù™œÙ]
+È
+[YÛ›Y[H™[XZ[™\ŠHˆ˜[™ÙK›Ù™œÙ]ÂˆYˆ
+Ù™œÙ]˜[™ÙK›Ù™œÙ]Ù™œÙ]H˜[™ÙK›Ù™œÙ]ˆ˜[™ÙKœÚ^™JBˆÛÛ[YNÂˆÛÛœİšÑ]šXÙTÚ^™H™Yš^HÙ™œÙ]H˜[™ÙK›Ù™œÙ]ÂˆYˆ
+™\]Z\™[Y[ËœÚ^™Hˆ˜[™ÙKœÚ^™HH™Yš^
+BˆÛÛ[YNÂ‚ˆÛÛœİšÑ]šXÙTÚ^™HİY™š^ÛÙ™œÙ]HÙ™œÙ]
+È™\]Z\™[Y[ËœÚ^™NÂˆÛÛœİšÑ]šXÙTÚ^™HİY™š^H˜[™ÙKœÚ^™HH™Yš^H™\]Z\™[Y[ËœÚ^™NÂˆ™ZXÛWÙÜWÙœ™YWË™\˜\ÙJ™ZXÛWÙÜWÙœ™YWË˜™YÚ[Š
+H
+Èİ]X×ØØ\İİœ™Y™—İŠ[™^
+JNÂˆYˆ
+™Yš^
+Bˆ™ZXÛWÙÜWÙœ™YWËœ\ÚØ˜XÚÊÜ˜[™ÙK›Ù™œÙ]™Yš^JNÂˆYˆ
+İY™š^
+Bˆ™ZXÛWÙÜWÙœ™YWËœ\ÚØ˜XÚÊÜİY™š^ÛÙ™œÙ]İY™š^JNÂ‚ˆ[K›Y[[ÜHH™ZXÛWÙÜWÜÛÛÎÂˆ[K™ZXÛWÙÜWÛÙ™œÙ]HÙ™œÙ]Âˆ[K™ZXÛWÙÜWÜÛÛYHYNÂˆ[K™ÜWØ]\ÈH™\]Z\™[Y[ËœÚ^™NÂˆ™]\›ˆYNÂˆBˆ™]\›ˆ˜[ÙNÂŸB‚›ÚY^\™PØXÚNœ™[X\ÙWİ™ZXÛWÙÜWÛY[[ÜJ[Iˆ[JHÂˆYˆ
+Y[K™ZXÛWÙÜWÜÛÛY
+Bˆ™]\›Âˆ™ZXÛWÙÜWÙœ™YWËœ\ÚØ˜XÚÊÙ[K™ZXÛWÙÜWÛÙ™œÙ][K™ÜWØ]\ßJNÂˆÛØ[\ØÙWİ™ZXÛWÙÜWÙœ™YWÜ˜[™Ù\Ê
+NÂˆ[K›Y[[ÜHH’×Ó•SÒS‘NÂˆ[K™ZXÛWÙÜWÛÙ™œÙ]HÂˆ[K™ZXÛWÙÜWÜÛÛYH˜[ÙNÂˆ[K™ÜWØ]\ÈHÂŸB‚›ÚY^\™PØXÚN˜ÛØ[\ØÙWİ™ZXÛWÙÜWÙœ™YWÜ˜[™Ù\Ê
+HÂˆİœÛÜ
+™ZXÛWÙÜWÙœ™YWË˜™YÚ[Š
+K™ZXÛWÙÜWÙœ™YWË™[™
 
-namespace {
+Kˆ×JÛÛœİ]]ÉˆKÛÛœİ]]ÉˆŠHÈ™]\›ˆK›Ù™œÙ]‹›Ù™œÙ]ÈJNÂˆİœÚ^™Wİİ]HÂˆ›Üˆ
+ÛÛœİ]]Éˆ˜[™ÙHˆ™ZXÛWÙÜWÙœ™YWÊHÂˆYˆ
+\˜[™ÙKœÚ^™JBˆÛÛ[YNÂˆYˆ
+İ]	‰ˆ™ZXÛWÙÜWÙœ™YWÖÛİ]HWK›Ù™œÙ]
+È™ZXÛWÙÜWÙœ™YWÖÛİ]HWKœÚ^™HOH˜[™ÙK›Ù™œÙ]
+Bˆ™ZXÛWÙÜWÙœ™YWÖÛİ]HWKœÚ^™H
+ÏH˜[™ÙKœÚ^™NÂˆ[ÙBˆ™ZXÛWÙÜWÙœ™YWÖÛİ]
+Ê×HH˜[™ÙNÂˆBˆ™ZXÛWÙÜWÙœ™YWËœ™\Ú^™Jİ]
+NÂŸB‚›ÚY^\™PØXÚNœ™[ØYİš\ÚX›Wİ™ZXÛWÚ[XYÙ\ÊšĞÛÛ[X[™Y™™\ˆÛY
+HÂˆYŠXİÈXİËO™]šXÙJ
+H]™ZXÛ\×Ë˜Xİ]™J
+J\™]\›ÂˆÛÛœİ^ˆšÑ]šXÙTÚ^™Hİ[ØYÙ]LÌJŒLJŒLNÂˆÛÛœİ^ˆšÑ]šXÙTÚ^™Hœ˜[YWØYÙ]MJŒLJŒLNÂˆšÑ]šXÙTÚ^™H\ØYYİ\×Ùœ˜[YOLÂˆ›ÜŠ]]È]]™ZXÛWÙÜWÜ[™[™×Ë˜™YÚ[Š
+NÚ]O]™ZXÛWÙÜWÜ[™[™×Ë™[™
 
-constexpr std::uint32_t kMaxTextures = 2048;
+NÊHÂˆYŠ™ZXÛWÙÜWË™š[™
+]Oš\Ú
+HO]™ZXÛWÙÜWË™[™
 
-// Repeat and mirror only describe what happens outside the unit square. A polygon that never goes
-// there cannot tell them apart from clamping at the guest's own resolution, and above it clamping
-// is the only one that does not fetch the far edge of the texture for the outermost half-texel.
-VkSamplerAddressMode address_mode(bool clamp, bool flip, bool tiled) {
-    if (clamp || !tiled)
-        return VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-    return flip ? VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT : VK_SAMPLER_ADDRESS_MODE_REPEAT;
-}
+JHÚ]]™ZXÛWÙÜWÜ[™[™×Ë™\˜\ÙJ]
+NØÛÛ[YNßBˆÛÛœİ]]Êˆ[XYÙO]™ZXÛ\×Ë›ØYYÜİ]XÊ]Oš\Ú
+NÂˆYŠZ[XYÙJHÚ]]™ZXÛWÙÜWÜ[™[™×Ë™\˜\ÙJ]
+NØÛÛ[YNßBˆÛÛœİšÑ]šXÙTÚ^™H\İ[X]O[Z\İ\ØYØ]\Ê[XYÙKOÚY[XYÙKOšZYÚ
+JÍMLÍNÂˆYŠ\İ[X]O™œ˜[YWØYÙ]
+HÚ]]™ZXÛWÙÜWÜ[™[™×Ë™\˜\ÙJ]
+NØÛÛ[YNßBˆYŠ\ØYYİ\×Ùœ˜[YJÙ\İ[X]O™œ˜[YWØYÙ]
+Xœ™XZÎÂˆYŠ™ZXÛWÙÜWØ]\×ÊÙ\İ[X]Oİ[ØYÙ]
+HÂˆËÈ™XÛZ[HHX\İ™XÙ[H\ÙYØ\ˆX]\šX[ˆœ˜[YH›İ[™\šY\È\™BˆËÈ™[˜ÙYHH™[™\™\ˆ™Y›Ü™H™\\™J
+KÛÈ\ÙH[XYÙ\È\™HYK‚ˆ]]ÈÛ\İ]™ZXÛWÙÜWË™[™
 
-}  // namespace
+NÂˆ›ÜŠ]]ÈØ[™Y]O]™ZXÛWÙÜWË˜™YÚ[Š
+NØØ[™Y]HO]™ZXÛWÙÜWË™[™
 
-TextureCache::~TextureCache() {
-    destroy();
-}
+NÊÊØØ[™Y]JBˆYŠØ[™Y]KOœÙXÛÛ™›\İÙœ˜[YOœ˜[YWÈ	‰‚ˆ
+Û\İO]™ZXÛWÙÜWË™[™
 
-bool TextureCache::create(Context& ctx, VkDescriptorSetLayout layout) {
-    ctx_ = &ctx;
-    layout_ = layout;
-    VkDescriptorPoolSize size{};
-    size.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    size.descriptorCount = kMaxTextures;
-    VkDescriptorPoolCreateInfo dpci{};
-    dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    dpci.maxSets = kMaxTextures;
-    dpci.poolSizeCount = 1;
-    dpci.pPoolSizes = &size;
-    dpci.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-    if (vkCreateDescriptorPool(ctx.device(), &dpci, nullptr, &pool_) != VK_SUCCESS) {
-        error_ = "vkCreateDescriptorPool failed";
-        return false;
-    }
-    return true;
-}
+HØ[™Y]KOœÙXÛÛ™›\İÙœ˜[YOÛ\İOœÙXÛÛ™›\İÙœ˜[YJJBˆÛ\İXØ[™Y]NÂˆYŠÛ\İO]™ZXÛWÙÜWË™[™
 
-void TextureCache::set_memory(const std::uint8_t* vram, std::size_t vram_size,
-                              const std::uint32_t* palette_ram, PaletteFormat palette_format) {
-    vram_ = vram;
-    vram_size_ = vram_size;
-    if (palette_ram)
-        unpack_palette(palette_ram, palette_format, palette_);
-    rehash_banks();
-    invalidate();
-}
+JXœ™XZÎÂˆÛÛœİ]]ÈÛÚ\Ú[Û\İO™š\œİÂˆ›ÜŠ]]È^\™OY[šY\×Ë˜™YÚ[Š
+Nİ^\™HOY[šY\×Ë™[™
 
-void TextureCache::rehash_banks() {
-    for (unsigned b = 0; b < 64; ++b) {
-        std::uint64_t h = 0xCBF29CE484222325ull;
-        for (unsigned i = 0; i < 16; ++i) h = (h ^ palette_[b * 16 + i]) * 0x100000001B3ull;
-        bank_hash_[b] = h;
-    }
-}
+NÊHÂˆYŠ^\™KOœÙXÛÛ™œÚ\™Yİ™ZXÛWÚ\ÚO[ÛÚ\Ú
+HÂˆœ™YWÙ[J^\™KOœÙXÛÛ™
+NÂˆ^\™OY[šY\×Ë™\˜\ÙJ^\™JNÂˆH[ÙH
+Êİ^\™NÂˆBˆ™ZXÛWÙÜWØ]\×ËO[Û\İOœÙXÛÛ™™ÜWØ]\ÎÂˆœ™YWÙ[JÛ\İOœÙXÛÛ™
+NÂˆ™ZXÛWÙÜWË™\˜\ÙJÛ\İ
+NÂˆÛÛ[YNÂˆBˆ]]ÈZ\Ï[XZÙWÛZ\ØÚZ[Š[XYÙKOœ^[Ë[XYÙKOÚY[XYÙKOšZYÚİX›WÙš[\—ÊNÂˆ[H[NÂˆ[Kš[™›ËÚYZ[XYÙKOÚYÙ[Kš[™›ËšZYÚZ[XYÙKOšZYÚÙ[K›\İÙœ˜[YOYœ˜[YWÎÂˆYŠ]\ØY
+ÛY[K[XYÙKOœ^[Ë[XYÙKOÚY[XYÙKOšZYÚZ\Ë™[\J
+OÛ[‰›Z\ËYJJHÂˆ™]\™YË™[\XÙWØ˜XÚÊœ˜[YWËİ›[İ™J[JJNÂˆ]]™ZXÛWÙÜWÜ[™[™×Ë™\˜\ÙJ]
+NÂˆÛÛ[YNÂˆBˆ™ZXÛWÙÜWØ]\×ÊÏY[K™ÜWØ]\ÎÂˆ\ØYYİ\×Ùœ˜[YJÏY\İ[X]NÂˆ™ZXÛWÙÜWË™[\XÙJ]Oš\Úİ›[İ™J[JJNÂˆ›ÜŠÛÛœİ]]ÈÙ^Nš]O^\™WÚÙ^\ÊHÂˆ]]È^\™OY[šY\×Ë™š[™
+Ù^JNÂˆYŠ^\™HOY[šY\×Ë™[™
 
-void TextureCache::free_retired(bool all) {
-    std::size_t keep = 0;
-    for (std::size_t i = 0; i < retired_.size(); ++i) {
-        if (all || retired_[i].first + kStageSlots < frame_)
-            free_entry(retired_[i].second);
-        else if (keep != i)
-            retired_[keep++] = std::move(retired_[i]);
-        else
-            ++keep;
-    }
-    retired_.resize(keep);
-}
+JHÂˆœ™YWÙ[J^\™KOœÙXÛÛ™
+NÂˆ[šY\×Ë™\˜\ÙJ^\™JNÂˆBˆBˆ]]™ZXÛWÙÜWÜ[™[™×Ë™\˜\ÙJ]
+NÂˆBŸB‚˜›ÛÛ^\™PØXÚNœÙ]Ü[]JÛÛœİİZ[Ì—İ
+ˆ[]WÜ˜[K[]Q›Ü›X]›Ü›X]
+HÂˆYˆ
+\[]WÜ˜[JBˆ™]\›ˆ˜[ÙNÂˆİZ[Ì—İ[œXÚÙYÌL^ßNÂˆ[œXÚ×Ü[]J[]WÜ˜[K›Ü›X][œXÚÙY
+NÂˆYˆ
+İ›Y[XÛ\
+[œXÚÙY[]WËÚ^™[Ùˆ[]WÊHOH
+Bˆ™]\›ˆ˜[ÙNÂˆİ›Y[XÜJ[]WË[œXÚÙYÚ^™[Ùˆ[]WÊNÂˆËÈ›İ[™È\Èœ™YY
+™X[XÛÛ\
+Nˆ[™^Y[šY\È\™HÙ^YYHHÛÛ[ÙˆH[]H˜[šÜÂˆËÈ^H™XY
+˜[š×Ú\ÚÊKÛÈH^\™\È›ÜˆH™]È[]H\™HY™™\™[Ù^\È[™HÛˆËÈÛ™\Èİ^HØXÚY›ÜˆÚ[ˆH[]HÛÛY\È˜XÚËˆ•H]šXİ[Ûˆ[ˆ™YÚ[—Ùœ˜[YJ
+H›İ[™È]‚ˆËÈ\È\ÙYÈ›ÜHÚÛHØXÚHÚ]H]šXÙHØZ]Ûˆ]™\HÚ[™ÙK‚ˆ™Z\ÚØ˜[šÜÊ
+NÂˆ™]\›ˆYNÂŸB‚œİœÚ^™Wİ^\™PØXÚNš[˜[Y]WÜ˜[™ÙJİZ[Ì—İ™YÚ[‹İZ[Ì—İ[™›ÛÛ™[™\™Y
+HÂˆYˆ
+XİÈXİËO™]šXÙJ
+H[™H™YÚ[ŠBˆ™]\›ˆÂˆËÈ™[Y[X™\™YÛÈH™[™\ˆ\™Ù]\È™]™\ˆ[\YÜˆ™\XÙYˆ]ÈÛÛ[\ÈHœ˜[YK[™ˆËÈ]™\Hœ˜[YHÛİ[™HH™]È^\™K‚ˆYˆ
+™[™\™Y	‰ˆ™\XÙ\—Ë˜Xİ]™J
+H	‰‚ˆİ™š[™
+Üš][—Ü˜[™Ù\×Ë˜™YÚ[Š
+KÜš][—Ü˜[™Ù\×Ë™[™
 
-void TextureCache::begin_frame() {
-    ++frame_;
-    stage_slot_ = (stage_slot_ + 1) % kStageSlots;
-    stage_used_ = 0;
-    free_retired(false);
-    // Leave headroom under the pool (kMaxTextures descriptor sets) for one frame's new textures.
-    constexpr std::size_t kHigh = 1536, kLow = 1024;
-    if (entries_.size() < kHigh || !ctx_ || !ctx_->device())
-        return;
-    std::vector<std::pair<std::uint64_t, std::uint64_t>> age;  // last_frame, key
-    age.reserve(entries_.size());
-    for (const auto& [key, e] : entries_) age.emplace_back(e.last_frame, key);
-    std::sort(age.begin(), age.end());
-    for (std::size_t i = 0; i < age.size() && entries_.size() > kLow; ++i) {
-        if (age[i].first >= frame_ - 1)
-            break;  // used by the render that just finished or this one: keep
-        auto it = entries_.find(age[i].second);
-        free_entry(it->second);
-        entries_.erase(it);
-        ++evicted;
-    }
-}
+Kİ›XZÙWÜZ\Š™YÚ[‹[™
+JHOBˆÜš][—Ü˜[™Ù\×Ë™[™
 
-void TextureCache::invalidate() {
-    if (!ctx_ || !ctx_->device())
-        return;
-    vkDeviceWaitIdle(ctx_->device());
-    for (auto& [key, e] : entries_) free_entry(e);
-    entries_.clear();
-    free_retired(true);
-}
+H	‰‚ˆÜš][—Ü˜[™Ù\×ËœÚ^™J
+H
+BˆÜš][—Ü˜[™Ù\×Ë™[\XÙWØ˜XÚÊ™YÚ[‹[™
+NÂˆİ™XİÜİZ[İˆÛÛYYÂˆ›Üˆ
+ÛÛœİ]]ÉˆÚÙ^KWHˆ[šY\×ÊHÂˆÛÛœİİZ[Ì—İÈHKš[™›Ë˜Y™\ÜÎÂˆÛÛœİİZ[Ì—İ]\ÈHKš[™›ËœÚ^™WØ]\Ê
+NÂˆËÈ[ˆ[HHXÛÙ\ˆ™Z™XİY\È›È^[È[™›ÈÚ^™NÈ]\ÈÙ\ÛÈH˜Z[\™H\ÂˆËÈ›İ™]šYY]™\Hœ˜[YK[™HÜš]HØ[››İXZÙH]İ[K‚ˆYˆ
+]\ÈOH
+BˆÛÛ[YNÂˆYˆ
+È[™	‰ˆ™YÚ[ˆÈ
+È]\ÊBˆÛÛYYœ\ÚØ˜XÚÊÙ^JNÂˆBˆYˆ
+ÛÛYY™[\J
+JBˆ™]\›ˆÂˆ›Üˆ
+İZ[İÙ^HˆÛÛYY
+HÂˆ]]È]H[šY\×Ë™š[™
+Ù^JNÂˆYˆ
+]OH[šY\×Ë™[™
 
-void TextureCache::free_entry(Entry& e) {
-    if (e.set)
-        vkFreeDescriptorSets(ctx_->device(), pool_, 1, &e.set);
-    if (e.owns_image) {
-        if (e.view)
-            vkDestroyImageView(ctx_->device(), e.view, nullptr);
-        if (e.image)
-            vkDestroyImage(ctx_->device(), e.image, nullptr);
-        if (e.memory)
-            vkFreeMemory(ctx_->device(), e.memory, nullptr);
-    }
-    e.staging.destroy();
-}
+JBˆÛÛ[YNÂˆ™]\™YË™[\XÙWØ˜XÚÊœ˜[YWËİ›[İ™J]OœÙXÛÛ™
+JNÂˆ[šY\×Ë™\˜\ÙJ]
+NÂˆBˆİ™\Üš][ˆ
+ÏHİ]X×ØØ\İİZ[Ì—İŠÛÛYYœÚ^™J
+JNÂˆ™]\›ˆÛÛYYœÚ^™J
+NÂŸB‚•šÔØ[\\ˆ^\™PØXÚNœØ[\\—Ù›ÜŠİZ[Ì—İÜ›ÛÛ[Y›ÛÛZK›ÛÛ™ZXÛJHÂˆÛÛœİİZ[Ì—İÙ^HBˆÜÜØ[\\—ÚÙ^JÜ
+H
+[YÈHˆJH
 
-VkDeviceSize TextureCache::mip_upload_bytes(std::uint32_t width,std::uint32_t height) const {
-    VkDeviceSize total=0;
-    while(true) {
-        total+=(static_cast<VkDeviceSize>(width)*height*4+15u)&~VkDeviceSize{15};
-        if(width==1 && height==1)break;
-        width=std::max(1u,width>>1);height=std::max(1u,height>>1);
-    }
-    return total;
-}
 
-void TextureCache::preload_visible_vehicle_images(VkCommandBuffer cmd) {
-    if(!ctx_ || !ctx_->device() || !vehicles_.active())return;
-    constexpr VkDeviceSize total_budget=32u*1024u*1024u;
-    constexpr VkDeviceSize frame_budget=4u*1024u*1024u;
-    VkDeviceSize uploaded_this_frame=0;
-    for(auto it=vehicle_gpu_pending_.begin();it!=vehicle_gpu_pending_.end();) {
-        if(vehicle_gpu_.find(it->hash)!=vehicle_gpu_.end()) {it=vehicle_gpu_pending_.erase(it);continue;}
-        const auto* image=vehicles_.loaded_static(it->hash);
-        if(!image) {it=vehicle_gpu_pending_.erase(it);continue;}
-        const VkDeviceSize estimate=mip_upload_bytes(image->width,image->height)+65536u;
-        if(estimate>frame_budget) {it=vehicle_gpu_pending_.erase(it);continue;}
-        if(uploaded_this_frame+estimate>frame_budget)break;
-        if(vehicle_gpu_bytes_+estimate>total_budget) {
-            // Reclaim the least recently used car material. Frame boundaries are
-            // fenced by the renderer before prepare(), so these images are idle.
-            auto oldest=vehicle_gpu_.end();
-            for(auto candidate=vehicle_gpu_.begin();candidate!=vehicle_gpu_.end();++candidate)
-            if(candidate->second.last_frame<frame_ &&
-               (oldest==vehicle_gpu_.end() || candidate->second.last_frame<oldest->second.last_frame))
-                    oldest=candidate;
-            if(oldest==vehicle_gpu_.end())break;
-            const auto old_hash=oldest->first;
-            for(auto texture=entries_.begin();texture!=entries_.end();) {
-                if(texture->second.shared_vehicle_hash==old_hash) {
-                    free_entry(texture->second);
-                    texture=entries_.erase(texture);
-                } else ++texture;
-            }
-            vehicle_gpu_bytes_-=oldest->second.gpu_bytes;
-            free_entry(oldest->second);
-            vehicle_gpu_.erase(oldest);
-            continue;
-        }
-        auto mips=make_mip_chain(image->pixels,image->width,image->height,stable_filter_);
-        Entry entry;
-        entry.info.width=image->width;entry.info.height=image->height;entry.last_frame=frame_;
-        if(!upload(cmd,entry,image->pixels,image->width,image->height,mips.empty()?nullptr:&mips)) {
-            retired_.emplace_back(frame_,std::move(entry));
-            it=vehicle_gpu_pending_.erase(it);
-            continue;
-        }
-        vehicle_gpu_bytes_+=entry.gpu_bytes;
-        uploaded_this_frame+=estimate;
-        vehicle_gpu_.emplace(it->hash,std::move(entry));
-        for(const auto key:it->texture_keys) {
-            auto texture=entries_.find(key);
-            if(texture!=entries_.end()) {
-                free_entry(texture->second);
-                entries_.erase(texture);
-            }
-        }
-        it=vehicle_gpu_pending_.erase(it);
-    }
-}
+Üˆ
+H	ˆJHÊH
+[š\Ûİ›ÜWÈLŠH
+ZHÈ]HˆJH
+™ZXÛHÈ]HHˆJH
+İX›WÙš[\—ÈÈ]HˆˆJNÂˆYˆ
+]]È]HØ[\\œ×Ë™š[™
+Ù^JNÈ]OHØ[\\œ×Ë™[™
 
-bool TextureCache::set_palette(const std::uint32_t* palette_ram, PaletteFormat format) {
-    if (!palette_ram)
-        return false;
-    std::uint32_t unpacked[1024]{};
-    unpack_palette(palette_ram, format, unpacked);
-    if (std::memcmp(unpacked, palette_, sizeof palette_) == 0)
-        return false;
-    std::memcpy(palette_, unpacked, sizeof palette_);
-    // Nothing is freed (dreamcomp): indexed entries are keyed by the content of the palette banks
-    // they read (bank_hash_), so the textures for the new palette are different keys and the old
-    // ones stay cached for when the palette comes back. LRU eviction in begin_frame() bounds it.
-    // This used to drop the whole cache with a device wait on every change.
-    rehash_banks();
-    return true;
-}
+JBˆ™]\›ˆ]OœÙXÛÛ™Â‚ˆËÈİXš[]H\ÈÜZ[‹ˆ™\X][X\YÛÜ›^\™\ÈØZ[ˆÛ[ÛİZ[šYšXØ][ÛÂˆËÈ˜]]™HÚ[\Ø[\Y›Û‹][YY[H\™]Z[œÈ]ÈÜšYÚ[˜[Ø[\[™Ë‚ˆÛÛœİ›ÛÛš[[™X\ˆHZH™ZXÛHÜÙš[\—Û[ÙJÜ
+HOH
+İX›WÙš[\—È	‰ˆ[Y
+NÂˆšÔØ[\\Ü™X]R[™›ÈØÚ^ßNÂˆØÚKœÕ\HH’×ÔÕ•PÕT‘WÕTWÔĞSTT—ĞÔ‘PUWÒS‘“ÎÂˆØÚK›XYÑš[\ˆHš[[™X\ˆÈ’×Ñ’ST—ÓS‘PTˆˆ’×Ñ’ST—Ó‘PT‘TÕÂˆØÚK›Z[‘š[\ˆHØÚK›XYÑš[\ÂˆØÚK˜[š\Ûİ›ÜQ[˜X›HHš[[™X\ˆ	‰ˆİËO˜Ø\Ê
+KœØ[\\—Ø[š\Ûİ›ÜH	‰ˆ[š\Ûİ›ÜWÈˆNÂˆØÚK›X^[š\Ûİ›ÜHHØÚK˜[š\Ûİ›ÜQ[˜X›BˆÈİ›Z[Šİ]X×ØØ\İ›Ø]Š[š\Ûİ›ÜWÊKİËO˜Ø\Ê
+K›X^ÜØ[\\—Ø[š\Ûİ›ÜJHˆKŒÂˆËÈš[[™X\ˆš[\ˆ[Ù\È›[™™]ÙY[ˆ]™[ÎÈHİ\œÈZÙHH™X\™\İ
+™X[XÛÛ\
+K‚ˆØÚK›Z\X\[ÙHH
+ÜÙš[\—Û[ÙJÜ
+HHˆ
+š[[™X\ˆ	‰ˆ
+[š\Ûİ›ÜWÈˆH
+İX›WÙš[\—È	‰ˆ]ZJJJJHÈ’×ÔĞSTT—ÓRTPTÓSÑWÓS‘PT‚ˆˆ’×ÔĞSTT—ÓRTPTÓSÑWÓ‘PT‘TÕÂˆËÈZ\X\\È›XØ\İ	ÜÈĞY\İÓÑĞšX\ÈX›K‚ˆİ]XÈÛÛœİ^ˆ›Ø]ÓÙšX\ÖÌM—HHÌ™‹M™‹L‹™‹LK™‹™‹™‹™‹™‹ˆ™‹™‹™‹™‹™‹™‹™‹™ŸNÂˆØÚK›Z\ÙšX\ÈHÓÙšX\ÖÊÜˆ
+H	ˆWNÂˆYŠİX›WÙš[\—È	‰ˆ]ZJHØÚK›Z\ÙšX\Ï\İ›X^
+™‹ØÚK›Z\ÙšX\ÊNÂˆØÚK˜Y™\ÜÓ[ÙUHHY™\Ü×Û[ÙJÜØÛ[\İJÜ
+HOHÜÙ›\İJÜ
+HOH[Y
+NÂˆØÚK˜Y™\ÜÓ[ÙUˆHY™\Ü×Û[ÙJÜØÛ[\İŠÜ
+HOHÜÙ›\İŠÜ
+HOH[Y
+NÂˆYŠZJHØÚK˜Y™\ÜÓ[ÙUHHØÚK˜Y™\ÜÓ[ÙUˆH’×ÔĞSTT—ĞQ‘TÔ×ÓSÑWĞÓSTÕ×ÑQÑNÂˆØÚK˜Y™\ÜÓ[ÙUÈH’×ÔĞSTT—ĞQ‘TÔ×ÓSÑWĞÓSTÕ×ÑQÑNÂˆØÚK˜›Ü™\ÛÛÜˆH’×Ğ“Ô‘T—ĞÓÓÔ—Ñ“ĞUÕS”ÔT‘S•Ğ“PÒÎÂˆËÈÙY\]™\H^\İ[™ÈRHØ[\\ˆÚÚXÙK[˜ÛY[™ÈZ\›[™[™Ëˆ[›š[™ÂˆËÈÛ\ÈÈ]™[™\›ÈØ]\Ù\È˜YÙÙY^Ú[ˆZ\ˆ\\ÈZ[šYšYY‚ˆØÚK›X^ÙH’×ÓÑĞÓSTÓ“Ó‘NÂˆšÔØ[\\ˆØ[\\ˆH’×Ó•SÒS‘NÂˆšĞÜ™X]TØ[\\ŠİËO™]šXÙJ
+K	œØÚK[‹	œØ[\\ŠNÂˆØ[\\œ×Ë™[\XÙJÙ^KØ[\\ŠNÂˆ™]\›ˆØ[\\ÂŸB‚˜›ÛÛ^\™PØXÚNœ™[™\™YÚ[ÊÛÛœİ^\™R[™›Éˆ[™›ÊHÛÛœİÂˆÛÛœİİZ[Ì—İÈH[™›Ë˜Y™\ÜËHH[™›Ë˜Y™\ÜÈ
+È[™›ËœÚ^™WØ]\Ê
+NÂˆ›Üˆ
+ÛÛœİ]]ÉˆØ™YÚ[‹[™HˆÜš][—Ü˜[™Ù\×ÊBˆYˆ
+È[™	‰ˆ™YÚ[ˆJBˆ™]\›ˆYNÂˆ™]\›ˆ˜[ÙNÂŸB‚˜›ÛÛ^\™PØXÚN\ØY
+šĞÛÛ[X[™Y™™\ˆÛY[IˆKÛÛœİİ™XİÜİZ[Ì—İ‰ˆ^[ËˆİZ[Ì—İÚYİZ[Ì—İZYÚˆÛÛœİİ™XİÜİ™XİÜİZ[Ì—İŠˆZ\Ëˆ›ÛÛ™ZXÛWÙÜWİ^\™JHÂˆËÈ]™\H]™[ÛÙ\È[ÈÛ™HİYÚ[™È\™XK˜\ÙH]™[š\œİ‚ˆÛÛœİİZ[Ì—İ]™[ÈH]H
+È
+Z\ÈÈİ]X×ØØ\İİZ[Ì—İŠZ\ËOœÚ^™J
+JHˆJNÂˆİ™XİÜšÑ]šXÙTÚ^™OˆÙ™œÙ]Ê]™[ÊNÂˆšÑ]šXÙTÚ^™H]\ÈHÂˆ›Üˆ
+İZ[Ì—İHÈ]™[ÎÈ
+ÊÛ
+HÂˆÙ™œÙ]ÖÛHH]\ÎÂˆÛÛœİİZ[Ì—İÈHİ›X^
+]KÚYˆ
+KHİ›X^
+]KZYÚˆ
+NÂˆ]\È
+ÏH
+İ]X×ØØ\İšÑ]šXÙTÚ^™OŠÊH
+ˆ
+ˆ
+ÈM]JH	ˆ•šÑ]šXÙTÚ^™^ÌM_NÂˆBˆ]]È]™[Ù]HHÉ—JİZ[Ì—İ
+HOˆÛÛœİİ™XİÜİZ[Ì—İ‰ˆÂˆ™]\›ˆOHÈ^[Èˆ
 
-std::size_t TextureCache::invalidate_range(std::uint32_t begin, std::uint32_t end, bool rendered) {
-    if (!ctx_ || !ctx_->device() || end <= begin)
-        return 0;
-    // Remembered so a render target is never dumped or replaced: its content is a frame, and
-    // every frame would be a new texture.
-    if (rendered && replacer_.active() &&
-        std::find(written_ranges_.begin(), written_ranges_.end(), std::make_pair(begin, end)) ==
-            written_ranges_.end() &&
-        written_ranges_.size() < 64)
-        written_ranges_.emplace_back(begin, end);
-    std::vector<std::uint64_t> doomed;
-    for (const auto& [key, e] : entries_) {
-        const std::uint32_t lo = e.info.address;
-        const std::uint32_t bytes = e.info.size_bytes();
-        // An entry the decoder rejected has no pixels and no size; it is kept so the failure is
-        // not retried every frame, and a write cannot make it stale.
-        if (bytes == 0)
-            continue;
-        if (lo < end && begin < lo + bytes)
-            doomed.push_back(key);
-    }
-    if (doomed.empty())
-        return 0;
-    for (std::uint64_t key : doomed) {
-        auto it = entries_.find(key);
-        if (it == entries_.end())
-            continue;
-        retired_.emplace_back(frame_, std::move(it->second));
-        entries_.erase(it);
-    }
-    overwritten += static_cast<std::uint32_t>(doomed.size());
-    return doomed.size();
-}
+›Z\ÊVÛHWNÂˆNÂˆšĞY™™\ˆÛİ\˜ÙHH’×Ó•SÒS‘NÂˆšÑ]šXÙTÚ^™HÛİ\˜ÙWÛÙ™œÙ]HÂˆÜİY™™\‰ˆš[™ÈHİYÙWÜš[™×ÖÜİYÙWÜÛİ×NÂˆÛÛœİšÑ]šXÙTÚ^™H]H
+İYÙWİ\ÙYÈ
+ÈM]JH	ˆ•šÑ]šXÙTÚ^™^ÌM_NÂˆİZ[İ
+ˆİH[ÂˆYˆ
+]
+È]\ÈHÔİYÙP]\È	‰ˆš[™Ë™[œİ\™J
+˜İËÔİYÙP]\Ë’×Ğ•Q‘‘T—ÕTĞQÑWÕS”Ñ‘T—ÔÔ×Ğ’U
+H	‰‚ˆš[™Ë›X\Y
 
-VkSampler TextureCache::sampler_for(std::uint32_t tsp, bool tiled, bool ui, bool vehicle) {
-    const std::uint32_t key =
-        tsp_sampler_key(tsp) | (tiled ? 0x40u : 0u) | (((tsp >> 8) & 0xFu) << 7) | (anisotropy_ << 12) | (ui ? 1u << 24 : 0u) | (vehicle ? 1u << 25 : 0u) | (stable_filter_ ? 1u << 26 : 0u);
-    if (auto it = samplers_.find(key); it != samplers_.end())
-        return it->second;
+JHÂˆİHİ]X×ØØ\İİZ[İ
+Šš[™Ë›X\Y
 
-    // Stability is opt-in. Repeat-mapped world textures gain smooth minification;
-    // native point-sampled, non-tiled menu art retains its original sampling.
-    const bool bilinear = ui || vehicle || tsp_filter_mode(tsp) != 0 || (stable_filter_ && tiled);
-    VkSamplerCreateInfo sci{};
-    sci.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-    sci.magFilter = bilinear ? VK_FILTER_LINEAR : VK_FILTER_NEAREST;
-    sci.minFilter = sci.magFilter;
-    sci.anisotropyEnable = bilinear && ctx_->caps().sampler_anisotropy && anisotropy_ > 1;
-    sci.maxAnisotropy = sci.anisotropyEnable
-        ? std::min(static_cast<float>(anisotropy_), ctx_->caps().max_sampler_anisotropy) : 1.0f;
-    // Trilinear filter modes blend between levels; the others take the nearest (dreamcomp).
-    sci.mipmapMode = (tsp_filter_mode(tsp) >= 2 || (bilinear && (anisotropy_ > 1 || (stable_filter_ && !ui)))) ? VK_SAMPLER_MIPMAP_MODE_LINEAR
-                                               : VK_SAMPLER_MIPMAP_MODE_NEAREST;
-    // MipMapD, as Flycast's D_Adjust_LoD_Bias table.
-    static constexpr float kLodBias[16] = {0.f, -4.f, -2.f, -1.f, 0.f, 0.f, 0.f, 0.f,
-                                           0.f, 0.f,  0.f,  0.f,  0.f, 0.f, 0.f, 0.f};
-    sci.mipLodBias = kLodBias[(tsp >> 8) & 0xFu];
-    if(stable_filter_ && !ui) sci.mipLodBias=std::max(0.f,sci.mipLodBias);
-    sci.addressModeU = address_mode(tsp_clamp_u(tsp) != 0, tsp_flip_u(tsp) != 0, tiled);
-    sci.addressModeV = address_mode(tsp_clamp_v(tsp) != 0, tsp_flip_v(tsp) != 0, tiled);
-    if(ui) sci.addressModeU = sci.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-    sci.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-    sci.borderColor = VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
-    // Keep every existing UI sampler choice, including mip blending. Pinning
-    // HD glyphs to level zero causes jagged text when their art is minified.
-    sci.maxLod = VK_LOD_CLAMP_NONE;
-    VkSampler sampler = VK_NULL_HANDLE;
-    vkCreateSampler(ctx_->device(), &sci, nullptr, &sampler);
-    samplers_.emplace(key, sampler);
-    return sampler;
-}
+JH
+È]ÂˆÛİ\˜ÙHHš[™Ëš[™J
+NÂˆÛİ\˜ÙWÛÙ™œÙ]H]ÂˆİYÙWİ\ÙYÈH]
+È]\ÎÂˆH[ÙHÂˆYˆ
+YKœİYÚ[™Ë™[œİ\™J
+˜İË]\Ë’×Ğ•Q‘‘T—ÕTĞQÑWÕS”Ñ‘T—ÔÔ×Ğ’U
+HYKœİYÚ[™Ë›X\Y
 
-bool TextureCache::rendered_into(const TextureInfo& info) const {
-    const std::uint32_t lo = info.address, hi = info.address + info.size_bytes();
-    for (const auto& [begin, end] : written_ranges_)
-        if (lo < end && begin < hi)
-            return true;
-    return false;
-}
+JBˆ™]\›ˆ˜[ÙNÂˆİHİ]X×ØØ\İİZ[İ
+ŠKœİYÚ[™Ë›X\Y
 
-bool TextureCache::upload(VkCommandBuffer cmd, Entry& e, const std::vector<std::uint32_t>& pixels,
-                          std::uint32_t width, std::uint32_t height,
-                          const std::vector<std::vector<std::uint32_t>>* mips) {
-    // Every level goes into one staging area, base level first.
-    const std::uint32_t levels = 1u + (mips ? static_cast<std::uint32_t>(mips->size()) : 0u);
-    std::vector<VkDeviceSize> offsets(levels);
-    VkDeviceSize bytes = 0;
-    for (std::uint32_t l = 0; l < levels; ++l) {
-        offsets[l] = bytes;
-        const std::uint32_t lw = std::max(1u, width >> l), lh = std::max(1u, height >> l);
-        bytes += (static_cast<VkDeviceSize>(lw) * lh * 4 + 15u) & ~VkDeviceSize{15};
-    }
-    auto level_data = [&](std::uint32_t l) -> const std::vector<std::uint32_t>& {
-        return l == 0 ? pixels : (*mips)[l - 1];
-    };
-    VkBuffer source = VK_NULL_HANDLE;
-    VkDeviceSize source_offset = 0;
-    HostBuffer& ring = stage_ring_[stage_slot_];
-    const VkDeviceSize at = (stage_used_ + 15u) & ~VkDeviceSize{15};
-    std::uint8_t* dst = nullptr;
-    if (at + bytes <= kStageBytes && ring.ensure(*ctx_, kStageBytes, VK_BUFFER_USAGE_TRANSFER_SRC_BIT) &&
-        ring.mapped()) {
-        dst = static_cast<std::uint8_t*>(ring.mapped()) + at;
-        source = ring.handle();
-        source_offset = at;
-        stage_used_ = at + bytes;
-    } else {
-        if (!e.staging.ensure(*ctx_, bytes, VK_BUFFER_USAGE_TRANSFER_SRC_BIT) || !e.staging.mapped())
-            return false;
-        dst = static_cast<std::uint8_t*>(e.staging.mapped());
-        source = e.staging.handle();
-    }
-    for (std::uint32_t l = 0; l < levels; ++l) {
-        const auto& data = level_data(l);
-        std::memcpy(dst + offsets[l], data.data(), data.size() * 4);
-    }
+JNÂˆÛİ\˜ÙHHKœİYÚ[™Ëš[™J
+NÂˆBˆ›Üˆ
+İZ[Ì—İHÈ]™[ÎÈ
+ÊÛ
+HÂˆÛÛœİ]]Éˆ]HH]™[Ù]J
+NÂˆİ›Y[XÜJİ
+ÈÙ™œÙ]ÖÛK]K™]J
+K]KœÚ^™J
+H
+ˆ
+NÂˆB‚ˆšÒ[XYÙPÜ™X]R[™›ÈXÚ^ßNÂˆXÚKœÕ\HH’×ÔÕ•PÕT‘WÕTWÒSPQÑWĞÔ‘PUWÒS‘“ÎÂˆXÚKš[XYÙU\HH’×ÒSPQÑWÕTWÌ‘ÂˆXÚK™›Ü›X]H’×Ñ“Ô“PUÔÎNÕS“Ô“NÂˆXÚK™^[HİÚYZYÚ_NÂˆXÚK›Z\]™[ÈH]™[ÎÂˆXÚK˜\œ˜^S^Y\œÈHNÂˆXÚKœØ[\\ÈH’×ÔĞSTWĞÓÕS•ÌWĞ’UÂˆXÚK[[™ÈH’×ÒSPQÑWÕSS‘×ÓÔSPSÂˆXÚK\ØYÙHH’×ÒSPQÑWÕTĞQÑWÕS”Ñ‘T—ÑÕĞ’U’×ÒSPQÑWÕTĞQÑWÔĞSTQĞ’UÂˆXÚKš[š]X[^[İ]H’×ÒSPQÑWÓVSÕUÕS‘Q’S‘QÂˆYˆ
+šĞÜ™X]R[XYÙJİËO™]šXÙJ
+K	šXÚK[‹	™Kš[XYÙJHOH’×ÔÕPĞÑTÔÊBˆ™]\›ˆ˜[ÙNÂ‚ˆšÓY[[ÜT™\]Z\™[Y[È™\^ßNÂˆšÑÙ][XYÙSY[[ÜT™\]Z\™[Y[ÊİËO™]šXÙJ
+KKš[XYÙK	œ™\JNÂˆÛÛœİİZ[Ì—İ\HHš[™ÛY[[ÜWİ\JİËOœ\ÚXØ[Ù]šXÙJ
+K™\K›Y[[ÜU\Pš]Ëˆ’×ÓQSSÔ–WÔ“ÔT•WÑU’PÑWÓĞĞSĞ’U
+NÂˆYˆ
+\HOHRS•Ì—ÓPV
+Bˆ™]\›ˆ˜[ÙNÂˆ›ÛÛÛÛYH™ZXÛWÙÜWİ^\™H	‰ˆ[ØØ]Wİ™ZXÛWÙÜWÛY[[ÜJK™\JNÂˆYˆ
+\ÛÛY
+HÂˆšÓY[[ÜP[ØØ]R[™›ÈXZ^ßNÂˆXZKœÕ\HH’×ÔÕ•PÕT‘WÕTWÓQSSÔ–WĞSĞĞUWÒS‘“ÎÂˆXZK˜[ØØ][Û”Ú^™HH™\KœÚ^™NÂˆXZK›Y[[ÜU\R[™^H\NÂˆYˆ
+šĞ[ØØ]SY[[ÜJİËO™]šXÙJ
+K	›XZK[‹	™K›Y[[ÜJHOH’×ÔÕPĞÑTÔÊBˆ™]\›ˆ˜[ÙNÂˆK™ÜWØ]\ÈH™\KœÚ^™NÂˆBˆYˆ
+šĞš[™[XYÙSY[[ÜJİËO™]šXÙJ
+KKš[XYÙKK›Y[[ÜKˆÛÛYÈK™ZXÛWÙÜWÛÙ™œÙ]ˆ
+HOH’×ÔÕPĞÑTÔÊBˆ™]\›ˆ˜[ÙNÂ‚ˆšÒ[XYÙSY[[ÜP˜\œšY\ˆ×ÙİßNÂˆ×ÙİœÕ\HH’×ÔÕ•PÕT‘WÕTWÒSPQÑWÓQSSÔ–WĞT”’QTÂˆ×Ùİ›Û^[İ]H’×ÒSPQÑWÓVSÕUÕS‘Q’S‘QÂˆ×Ùİ›™]Ó^[İ]H’×ÒSPQÑWÓVSÕUÕS”Ñ‘T—ÑÕÓÔSPSÂˆ×ÙİœÜ˜Ô]Y]YQ˜[Z[R[™^H’×ÔUQUQWÑSRSWÒQÓ“Ô‘QÂˆ×Ùİ™İ]Y]YQ˜[Z[R[™^H’×ÔUQUQWÑSRSWÒQÓ“Ô‘QÂˆ×Ùİš[XYÙHHKš[XYÙNÂˆ×ÙİœİXœ™\Ûİ\˜ÙT˜[™ÙHHÕ’×ÒSPQÑWĞTÔPÕĞÓÓÔ—Ğ’U]™[Ë_NÂˆ×Ùİ™İXØÙ\ÜÓX\ÚÈH’×ĞPĞÑTÔ×ÕS”Ñ‘T—ÕÔ’UWĞ’UÂˆšĞÛY\[[™P˜\œšY\ŠÛY’×ÔTSS‘WÔÕQÑWÕÔÓÑ—ÔTWĞ’U’×ÔTSS‘WÔÕQÑWÕS”Ñ‘T—Ğ’Uˆ[‹[‹K	×Ùİ
+NÂ‚ˆİ™XİÜšĞY™™\’[XYÙPÛÜOˆÛÜY\Ê]™[ÊNÂˆ›Üˆ
+İZ[Ì—İHÈ]™[ÎÈ
+ÊÛ
+HÂˆÛÜY\ÖÛHHšĞY™™\’[XYÙPÛÜ^ßNÂˆÛÜY\ÖÛK˜Y™™\“Ù™œÙ]HÛİ\˜ÙWÛÙ™œÙ]
+ÈÙ™œÙ]ÖÛNÂˆÛÜY\ÖÛKš[XYÙTİXœ™\Ûİ\˜ÙHHÕ’×ÒSPQÑWĞTÔPÕĞÓÓÔ—Ğ’U_NÂˆÛÜY\ÖÛKš[XYÙQ^[HÜİ›X^
+]KÚYˆ
+Kİ›X^
+]KZYÚˆ
+K_NÂˆBˆšĞÛYÛÜPY™™\•Ò[XYÙJÛYÛİ\˜ÙKKš[XYÙK’×ÒSPQÑWÓVSÕUÕS”Ñ‘T—ÑÕÓÔSPS]™[ËˆÛÜY\Ë™]J
+JNÂ‚ˆšÒ[XYÙSY[[ÜP˜\œšY\ˆ×Ü™XYH×ÙİÂˆ×Ü™XY›Û^[İ]H’×ÒSPQÑWÓVSÕUÕS”Ñ‘T—ÑÕÓÔSPSÂˆ×Ü™XY›™]Ó^[İ]H’×ÒSPQÑWÓVSÕUÔÒQT—Ô‘PQÓÓ“WÓÔSPSÂˆ×Ü™XYœÜ˜ĞXØÙ\ÜÓX\ÚÈH’×ĞPĞÑTÔ×ÕS”Ñ‘T—ÕÔ’UWĞ’UÂˆ×Ü™XY™İXØÙ\ÜÓX\ÚÈH’×ĞPĞÑTÔ×ÔÒQT—Ô‘PQĞ’UÂˆšĞÛY\[[™P˜\œšY\ŠÛY’×ÔTSS‘WÔÕQÑWÕS”Ñ‘T—Ğ’U’×ÔTSS‘WÔÕQÑWÑ”QÓQS•ÔÒQT—Ğ’Uˆ[‹[‹K	×Ü™XY
+NÂ‚ˆšÒ[XYÙUšY]ĞÜ™X]R[™›È˜Ú^ßNÂˆ˜ÚKœÕ\HH’×ÔÕ•PÕT‘WÕTWÒSPQÑWÕ’QU×ĞÔ‘PUWÒS‘“ÎÂˆ˜ÚKš[XYÙHHKš[XYÙNÂˆ˜ÚKšY]Õ\HH’×ÒSPQÑWÕ’QU×ÕTWÌ‘Âˆ˜ÚK™›Ü›X]H’×Ñ“Ô“PUÔÎNÕS“Ô“NÂˆ˜ÚKœİXœ™\Ûİ\˜ÙT˜[™ÙHHÕ’×ÒSPQÑWĞTÔPÕĞÓÓÔ—Ğ’U]™[Ë_NÂˆYˆ
+šĞÜ™X]R[XYÙUšY]ÊİËO™]šXÙJ
+K	˜ÚK[‹	™KšY]ÊHOH’×ÔÕPĞÑTÔÊBˆ™]\›ˆ˜[ÙNÂˆ™]\›ˆYNÂŸB‚•šÑ\ØÜš\Ü”Ù]^\™PØXÚN™Ù]
+šĞÛÛ[X[™Y™™\ˆÛYİZ[Ì—İİËİZ[Ì—İÜˆ›ÛÛ[Y
+HÂˆYˆ
+]œ˜[WÈXİÊBˆ™]\›ˆ’×Ó•SÒS‘NÂˆËÈHÚ^™H]™\È[ˆHÔÛÜ™H™\İ[ˆHÕÎÈÙÙ]\ˆ^HY[YHH^\™K[™ˆËÈHY™\ÜÚ[™ÈHÛYÛÛœÈ™YYXÚY\ÈHØ[\\ˆ›İ[™Ú]]‚ˆİZ[İÙ^HH
+İ]X×ØØ\İİZ[İŠİÊHÌŠH
+Ü	ˆÑJHˆ
+[YÈHˆJHˆËÈHØ[\\ˆİ]H
+š[\‹Û[\›\Z\XY\İˆÔš]ÈLN
+BˆËÈ\È\ÙˆH\ØÜš\ÜˆÙ]ÛÈ]\È\ÙˆHÙ^H
+™X[XÛÛ\
+N‚ˆËÈHš\œİÛYÛÛˆÈ\ÙHH^\™H›ÈÛ™Ù\ˆXÚY\È]›Üˆ[‚ˆ
+İ]X×ØØ\İİZ[İŠ
+Üˆ
+H	ˆÑ‘JHÊNÂˆËÈ[™^Y^\™\Îˆ›Û[ˆHÛÛ[ÙˆH[]H˜[šÜÈ^H™XY
+™X[XÛÛ\
+KÛÈBˆËÈ[]HÚ[™ÙHÙ[XİÈHY™™\™[[H[œİXYÙˆ[˜[Y][™È\ÈÛ™K‚ˆÂˆ]]ÈÛZ]œ™\ÚHHY]WËWÙ[\XÙJÙ^JNÂˆY]IˆY]HHZ]OœÙXÛÛ™ÂˆYˆ
+œ™\Ú
+HÂˆ^\™R[™›È›Ø™NÂˆY]K›ÚÈH\ØÜšX™Wİ^\™JİËÜİšYWİÚYË›Ø™JNÂˆY]Kš[™^YHY]K›ÚÈ	‰ˆ›Ø™Kš[™^Y
 
-    VkImageCreateInfo ici{};
-    ici.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-    ici.imageType = VK_IMAGE_TYPE_2D;
-    ici.format = VK_FORMAT_R8G8B8A8_UNORM;
-    ici.extent = {width, height, 1};
-    ici.mipLevels = levels;
-    ici.arrayLayers = 1;
-    ici.samples = VK_SAMPLE_COUNT_1_BIT;
-    ici.tiling = VK_IMAGE_TILING_OPTIMAL;
-    ici.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
-    ici.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    if (vkCreateImage(ctx_->device(), &ici, nullptr, &e.image) != VK_SUCCESS)
-        return false;
+NÂˆY]Kœ[]WØ˜\ÙHH›Ø™Kœ[]WØ˜\ÙNÂˆY]Kœ[]WØÛİ[H›Ø™K™›Ü›X]OH^[›Ü›X]”[]MÈMHˆMNÂˆBˆYˆ
+Y]Kš[™^Y
+HÂˆİZ[İHQLÍÍÎPMÑMĞÌM][Âˆ›Üˆ
+İZ[Ì—İˆHY]Kœ[]WØ˜\ÙHÈMÂˆˆ
+Y]Kœ[]WØ˜\ÙH
+ÈY]Kœ[]WØÛİ[
+HÈMˆ	‰ˆˆÈ
+ÊØŠBˆH
+ˆ˜[š×Ú\ÚÖØ—JH
+ˆLPŒİ[ÂˆÙ^HH	ˆ‘‘‘‘‘‘‘‘‘‘‘‘‘[ÈËÈÙY\ÈHİÈš]È
+ÜÚ^™K[Y
+H™XYX›BˆBˆBˆYˆ
+]]È]H[šY\×Ë™š[™
+Ù^JNÈ]OH[šY\×Ë™[™
 
-    VkMemoryRequirements req{};
-    vkGetImageMemoryRequirements(ctx_->device(), e.image, &req);
-    const std::uint32_t type = find_memory_type(ctx_->physical_device(), req.memoryTypeBits,
-                                                VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-    if (type == UINT32_MAX)
-        return false;
-    VkMemoryAllocateInfo mai{};
-    mai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-    mai.allocationSize = req.size;
-    mai.memoryTypeIndex = type;
-    if (vkAllocateMemory(ctx_->device(), &mai, nullptr, &e.memory) != VK_SUCCESS)
-        return false;
-    e.gpu_bytes=req.size;
-    vkBindImageMemory(ctx_->device(), e.image, e.memory, 0);
+JHÂˆYˆ
+]OœÙXÛÛ™šÙY™\œ™Y	‰ˆİ\Ü˜Y\×İ\×Ùœ˜[YWÈÒ\Ü˜Y\Ô\‘œ˜[YJHÂˆËÈH˜]]™K\™\ÛÛ][Ûˆ[XYÙHÙ\\È^\™Hš\ÚX›HÚ[HÛÜšÂˆËÈØ\Èİ™\ˆYÙ]ˆ™]\™H]ØY™[K[ˆ™XZ[H[H\È›İË‚ˆ™]\™YË™[\XÙWØ˜XÚÊœ˜[YWËİ›[İ™J]OœÙXÛÛ™
+JNÂˆ[šY\×Ë™\˜\ÙJ]
+NÂˆH[ÙHÂˆ
+ÊÚ]ÎÂˆ]OœÙXÛÛ™›\İÙœ˜[YHHœ˜[YWÎÂˆYŠ]OœÙXÛÛ™œÚ\™Yİ™ZXÛWÚ\Ú
+HÂˆÛÛœİ]]ÈÜO]™ZXÛWÙÜWË™š[™
+]OœÙXÛÛ™œÚ\™Yİ™ZXÛWÚ\Ú
+NÂˆYŠÜHO]™ZXÛWÙÜWË™[™
 
-    VkImageMemoryBarrier to_dst{};
-    to_dst.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    to_dst.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    to_dst.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    to_dst.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    to_dst.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    to_dst.image = e.image;
-    to_dst.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, levels, 0, 1};
-    to_dst.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0,
-                         0, nullptr, 0, nullptr, 1, &to_dst);
+JYÜKOœÙXÛÛ™›\İÙœ˜[YOYœ˜[YWÎÂˆBˆ™]\›ˆ]OœÙXÛÛ™œÙ]ÂˆBˆB‚ˆ[HNÂˆK›\İÙœ˜[YHHœ˜[YWÎÂˆYˆ
+Y\ØÜšX™Wİ^\™JİËÜİšYWİÚYËKš[™›ÊJHÂˆ
+ÊÙ˜Z[YÂˆ[šY\×Ë™[\XÙJÙ^Kİ›[İ™JJJNÈËÈ™[Y[X™\ˆH˜Z[\™HÛÈ]\È›İ™]šYY\ˆœ˜[YBˆ™]\›ˆ’×Ó•SÒS‘NÂˆBˆËÈXÚÈ[™[\ˆHY[]H\ÈHÛÛ[\ÚÛÜšÙYİ]Û›HÚ[ˆZ]\ˆ\ÈÛ‹‚ˆİZ[İ\ÚHÂˆ›ÛÛ\ÚYH˜[ÙNÂˆÛÛœİ™Î’[XYÙJˆ™\XÙ[Y[H[Âˆ›ÛÛØYÙ]ÙY™\œ™YH˜[ÙNÂˆYˆ
 
-    std::vector<VkBufferImageCopy> copies(levels);
-    for (std::uint32_t l = 0; l < levels; ++l) {
-        copies[l] = VkBufferImageCopy{};
-        copies[l].bufferOffset = source_offset + offsets[l];
-        copies[l].imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, l, 0, 1};
-        copies[l].imageExtent = {std::max(1u, width >> l), std::max(1u, height >> l), 1};
-    }
-    vkCmdCopyBufferToImage(cmd, source, e.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, levels,
-                           copies.data());
+™\XÙ\—Ë˜Xİ]™J
+H™ZXÛ\×Ë˜Xİ]™J
+JH	‰ˆ\™[™\™YÚ[ÊKš[™›ÊJHÂˆÛÛœİ]]ÈHİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
+NÂˆ\ÚYH^\™WÚ\Ú
+Kš[™›Ëœ˜[WËœ˜[WÜÚ^™WË[]WË\Ú
+NÂˆ™\XÙ\—Ëš\ÚÛ\È
+ÏBˆİ˜Ú›Û›Î™\˜][ÛİX›Kİ›Z[OŠİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
+HH
+Bˆ˜Ûİ[
 
-    VkImageMemoryBarrier to_read = to_dst;
-    to_read.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    to_read.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    to_read.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    to_read.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-    vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-                         0, 0, nullptr, 0, nullptr, 1, &to_read);
+NÂˆ™\XÙ\—Ëš\ÚY
+ÏH\ÚYÈ]HˆNÂˆBˆ›ÛÛ™ZXÛWÜİ]X×ØØ[™Y]HH˜[ÙNÂˆ›ÛÛ™ZXÛWÜZ[ØØ[™Y]HH˜[ÙNÂˆYˆ
+\ÚY	‰ˆ™ZXÛ\×Ë˜Xİ]™J
+H	‰ˆ\™[™\™YÚ[ÊKš[™›ÊJHÂˆ™ZXÛWÜİ]X×ØØ[™Y]HH™ZXÛ\×Ëš\×Üİ]XÊ\Ú
+NÂˆ™ZXÛWÜZ[ØØ[™Y]HH]™ZXÛWÜİ]X×ØØ[™Y]H	‰ˆ™ZXÛ\×Ëš\×ÜZ[Y
+Kš[™›Ëœ˜[WËœ˜[WÜÚ^™WÊNÂˆBˆÛÛœİ›ÛÛXÚ×ØØ[™Y]HH\ÚY	‰ˆ™\XÙ\—Ëœ™\XÚ[™Ê
+H	‰ˆ™\XÙ\—Ë˜ÛÛZ[œÊ\Ú
+NÂˆÛÛœİ›ÛÛ™ZXÛWØØ[™Y]HH™ZXÛWÜİ]X×ØØ[™Y]H™ZXÛWÜZ[ØØ[™Y]NÂˆÛÛœİ›ÛÛØØ[™Y]HHXÚ×ØØ[™Y]H™ZXÛWØØ[™Y]NÂˆYˆ
+ØØ[™Y]H	‰ˆİ\Ü˜Y\×İ\×Ùœ˜[YWÈHÒ\Ü˜Y\Ô\‘œ˜[YJHÂˆËÈ\ÙHH˜]]™H^\™H›Üˆ\Èœ˜[YNÈ™]HH][ˆ]\ˆœ˜[Y\Ë‚ˆØYÙ]ÙY™\œ™YHYNÂˆKšÙY™\œ™YHYNÂˆBˆYˆ
+ZØYÙ]ÙY™\œ™Y	‰ˆ\ÚY	‰ˆ™\XÙ\—Ëœ™\XÚ[™Ê
+JHÂˆ™\XÙ[Y[H™\XÙ\—Ë™š[™
+Kš[™›Ë\Ú
+NÂˆÛÛœİİZ[Ì—İ[Z]HİËO˜Ø\Ê
+K›X^İ^\™WÜÚ^™NÂˆYˆ
+™\XÙ[Y[	‰ˆ[Z]	‰‚ˆ
+™\XÙ[Y[OÚYˆ[Z]™\XÙ[Y[OšZYÚˆ[Z]
+JHÂˆİ™œš[Šİ\œ‹^\™HXÚÎˆ	]^	]H\È\™Ù\ˆ[ˆ\ÈÔH[İÜÈ
+	]JWˆ‹ˆ™\XÙ[Y[OÚY™\XÙ[Y[OšZYÚ[Z]
+NÂˆ™\XÙ[Y[H[ÂˆBˆBˆ›ÛÛ™ZXÛWÜ™\XÙ[Y[H˜[ÙNÂˆ›ÛÛ™ZXÛWÙY™\œ™YH˜[ÙNÂˆËÈÛ›İÛˆİ]XÈ™ZXÛH\ÛÜšÈ\È›È\‹XØ\ˆ[]KÛÈH[XYÙHØ[‚ˆËÈ™H\ÙYÚ]İ]XÛÙ[™ÈHX]Ú[™ÈİË\™\ÛÛ][Ûˆ”SH[XYÙHš\œİ‚ˆËÈZ[YÕ”H^\™\Èİ[ÛÈ›İYÚH˜]]™HXÛÙH]™[İÈ™XØ]\ÙBˆËÈZ\ˆÜšYÚ[˜[ÛÛİ\œÈ\™H™YYYÈ™\Ù\™HXXÚØ\‰ÜÈÙ[XİYZ[‚ˆYˆ
+\™\XÙ[Y[	‰ˆ\ÚY	‰ˆ™ZXÛ\×Ë˜Xİ]™J
+H	‰ˆ\™[™\™YÚ[ÊKš[™›ÊH	‰ˆZØYÙ]ÙY™\œ™Y
+HÂˆÛÛœİ]]Êˆİ]X×Ú[XYÙO]™ZXÛ\×Ë™š[™Üİ]XÊKš[™›Ë\Ú˜[ÙJNÂˆYŠİ]X×Ú[XYÙJHÂˆ]]ÈÜO]™ZXÛWÙÜWË™š[™
+\Ú
+NÂˆYŠÜHO]™ZXÛWÙÜWË™[™
 
-    VkImageViewCreateInfo vci{};
-    vci.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-    vci.image = e.image;
-    vci.viewType = VK_IMAGE_VIEW_TYPE_2D;
-    vci.format = VK_FORMAT_R8G8B8A8_UNORM;
-    vci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, levels, 0, 1};
-    if (vkCreateImageView(ctx_->device(), &vci, nullptr, &e.view) != VK_SUCCESS)
-        return false;
-    return true;
-}
+JHÂˆ™\XÙ[Y[\İ]X×Ú[XYÙNÂˆ
+Êİ™ZXÛ\×Ëœ™\XÙYÂˆÜKOœÙXÛÛ™›\İÙœ˜[YOYœ˜[YWÎÂˆH[ÙHÂˆ]]È[™[™Ï\İ™š[™ÚYŠ™ZXÛWÙÜWÜ[™[™×Ë˜™YÚ[Š
+K™ZXÛWÙÜWÜ[™[™×Ë™[™
 
-VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::uint32_t tsp,
-                                  bool tiled) {
-    if (!vram_ || !ctx_)
-        return VK_NULL_HANDLE;
-    // The size lives in the TSP word, the rest in the TCW; together they identify the texture, and
-    // the addressing the polygons need decides the sampler bound with it.
-    std::uint64_t key = (static_cast<std::uint64_t>(tcw) << 32) | (tsp & 0x3Fu) |
-                        (tiled ? 0x40u : 0u) |
-                        // The sampler state (filter, clamp, flip, mip D-adjust: TSP bits 8-18)
-                        // is part of the descriptor set, so it is part of the key (dreamcomp):
-                        // the first polygon to use a texture no longer decides it for all.
-                        (static_cast<std::uint64_t>((tsp >> 8) & 0x7FFu) << 7);
-    // Indexed textures: fold in the content of the palette banks they read (dreamcomp), so a
-    // palette change selects a different entry instead of invalidating this one.
-    {
-        auto [mit, fresh] = meta_.try_emplace(key);
-        Meta& meta = mit->second;
-        if (fresh) {
-            TextureInfo probe;
-            meta.ok = describe_texture(tcw, tsp, stride_width_, probe);
-            meta.indexed = meta.ok && probe.indexed();
-            meta.palette_base = probe.palette_base;
-            meta.palette_count = probe.format == PixelFormat::Palette4 ? 16u : 256u;
-        }
-        if (meta.indexed) {
-            std::uint64_t h = 0x9E3779B97F4A7C15ull;
-            for (std::uint32_t b = meta.palette_base / 16;
-                 b < (meta.palette_base + meta.palette_count) / 16 && b < 64; ++b)
-                h = (h ^ bank_hash_[b]) * 0x100000001B3ull;
-            key ^= h & 0xFFFFFFFFFFFFFF80ull;  // keeps the low bits (tsp size, tiled) readable
-        }
-    }
-    if (auto it = entries_.find(key); it != entries_.end()) {
-        ++hits;
-        it->second.last_frame = frame_;
-        if(it->second.shared_vehicle_hash) {
-            const auto gpu=vehicle_gpu_.find(it->second.shared_vehicle_hash);
-            if(gpu!=vehicle_gpu_.end())gpu->second.last_frame=frame_;
-        }
-        return it->second.set;
-    }
+KˆÉ—JÛÛœİ]]ÉˆØ[™Y]J^Ü™]\›ˆØ[™Y]Kš\ÚOZ\ÚßJNÂˆYŠ[™[™ÏO]™ZXÛWÙÜWÜ[™[™×Ë™[™
 
-    Entry e;
-    e.last_frame = frame_;
-    if (!describe_texture(tcw, tsp, stride_width_, e.info)) {
-        ++failed;
-        entries_.emplace(key, std::move(e));  // remember the failure so it is not retried per frame
-        return VK_NULL_HANDLE;
-    }
-    // Pack and dump: the identity is a content hash, worked out only when either is on.
-    std::uint64_t hash = 0;
-    bool hashed = false;
-    const png::Image* replacement = nullptr;
-    if ((replacer_.active() || vehicles_.active()) && !rendered_into(e.info)) {
-        const auto t0 = std::chrono::steady_clock::now();
-        hashed = texture_hash(e.info, vram_, vram_size_, palette_, hash);
-        replacer_.hash_ms +=
-            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0)
-                .count();
-        replacer_.hashed += hashed ? 1u : 0u;
-        if (hashed && replacer_.replacing()) {
-            replacement = replacer_.find(e.info, hash);
-            const std::uint32_t limit = ctx_->caps().max_texture_size;
-            if (replacement && limit &&
-                (replacement->width > limit || replacement->height > limit)) {
-                std::fprintf(stderr, "texture pack: %ux%u is larger than this GPU allows (%u)\n",
-                             replacement->width, replacement->height, limit);
-                replacement = nullptr;
-            }
-        }
-    }
-    bool vehicle_replacement = false;
-    bool vehicle_deferred = false;
-    // Known static vehicle artwork has no per-car palette, so the HD image can
-    // be used without decoding the matching low-resolution VRAM image first.
-    // Painted/VQ textures still go through the native decode path below because
-    // their original colours are needed to preserve each car's selected paint.
-    if (!replacement && hashed && vehicles_.active() && !rendered_into(e.info)) {
-        const auto* static_image=vehicles_.find_static(e.info,hash,false);
-        if(static_image) {
-            auto gpu=vehicle_gpu_.find(hash);
-            if(gpu!=vehicle_gpu_.end()) {
-                replacement=static_image;
-                ++vehicles_.replaced;
-                gpu->second.last_frame=frame_;
-            } else {
-                auto pending=std::find_if(vehicle_gpu_pending_.begin(),vehicle_gpu_pending_.end(),
-                    [&](const auto& candidate){return candidate.hash==hash;});
-                if(pending==vehicle_gpu_pending_.end()) {
-                    const auto bytes=mip_upload_bytes(static_image->width,static_image->height)+65536u;
-                    if(bytes<=4u*1024u*1024u) {
-                        vehicle_gpu_pending_.push_back({hash,{key},bytes});
-                        vehicle_deferred=true;
-                    } else {
-                        replacement=static_image;
-                        ++vehicles_.replaced;
-                        vehicle_replacement=true;
-                    }
-                } else {
-                    if(std::find(pending->texture_keys.begin(),pending->texture_keys.end(),key)==pending->texture_keys.end())
-                        pending->texture_keys.push_back(key);
-                    vehicle_deferred=true;
-                }
-            }
-        }
-        vehicle_replacement = replacement != nullptr;
-        if (replacement && (replacement->width > ctx_->caps().max_texture_size ||
-                            replacement->height > ctx_->caps().max_texture_size)) {
-            replacement = nullptr;
-            vehicle_replacement = false;
-        }
-    }
-    const auto gpu_vehicle=vehicle_replacement?vehicle_gpu_.find(hash):vehicle_gpu_.end();
-    const bool use_gpu_vehicle=gpu_vehicle!=vehicle_gpu_.end();
-    std::vector<std::uint32_t> pixels;
-    const auto t_decode = std::chrono::steady_clock::now();
-    if (!replacement || replacer_.dumping()) {
-        const bool decoded_ok = decode_texture(e.info, vram_, vram_size_, palette_, pixels);
-        const auto ns = static_cast<std::uint64_t>(
-            std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() -
-                                                                 t_decode)
-                .count());
-        decode_ns += ns;
-        // DREAM_TEX_SLOW=MS (dreamcomp): name every texture whose decode took longer.
-        static const double slow_ms = [] {
-            const char* v = std::getenv("DREAM_TEX_SLOW");
-            return v && *v ? std::atof(v) : -1.0;
-        }();
-        if (slow_ms >= 0 && static_cast<double>(ns) * 1e-6 > slow_ms)
-            std::fprintf(stderr, "texture decode %.2f ms: %s\n", static_cast<double>(ns) * 1e-6,
-                         e.info.describe().c_str());
-        if (!decoded_ok) {
-            ++failed;
-            entries_.emplace(key, std::move(e));
-            return VK_NULL_HANDLE;
-        }
-        if (hashed)
-            replacer_.dump(e.info, hash, pixels);
-    }
-    if(!replacement && !vehicle_deferred && vehicles_.active() && !rendered_into(e.info)) {
-        replacement=vehicles_.find(e.info,hash,vram_,vram_size_,pixels);
-        vehicle_replacement=replacement!=nullptr;
-        if(replacement && (replacement->width>ctx_->caps().max_texture_size || replacement->height>ctx_->caps().max_texture_size)) {
-            replacement=nullptr;vehicle_replacement=false;
-        }
-    }
-    // The rest of a mipmapped texture's chain (dreamcomp), down to 8x8: level l is the texture
-    // of half the size again, which mipmap_base_offset places in the chain.
-    std::vector<std::vector<std::uint32_t>> mips;
-    if (!replacement && e.info.mipmapped && !std::getenv("DREAM_NO_MIPMAPS")) {
-        for (std::uint32_t size = e.info.width / 2; size >= 8; size /= 2) {
-            TextureInfo level = e.info;
-            level.width = level.height = size;
-            std::vector<std::uint32_t> px;
-            if (!decode_texture(level, vram_, vram_size_, palette_, px))
-                break;
-            mips.push_back(std::move(px));
-        }
-        // DREAM_DUMP_MIPS=DIR (dreamcomp): every level of each mipmapped texture as PNGs, to
-        // check the chain decodes to the same picture at each size.
-        if (const char* dir = std::getenv("DREAM_DUMP_MIPS"); dir && *dir) {
-            static unsigned dumped = 0;
-            if (dumped < 64) {
-                ++dumped;
-                char name[64];
-                std::snprintf(name, sizeof name, "%06x_l0_%u.png", e.info.address, e.info.width);
-                png::write_file(std::filesystem::path(dir) / name, pixels.data(), e.info.width,
-                                e.info.height);
-                for (std::size_t l = 0; l < mips.size(); ++l) {
-                    const std::uint32_t sz = e.info.width >> (l + 1);
-                    std::snprintf(name, sizeof name, "%06x_l%zu_%u.png", e.info.address, l + 1, sz);
-                    png::write_file(std::filesystem::path(dir) / name, mips[l].data(), sz, sz);
-                }
-            }
-        }
-    }
-    const auto t_upload = std::chrono::steady_clock::now();
-    const bool ui_texture = replacement && replacer_.ui_texture(hash);
-    if (replacement && !use_gpu_vehicle) mips = make_mip_chain(replacement->pixels, replacement->width, replacement->height, stable_filter_ && !ui_texture);
-    else if(!use_gpu_vehicle && stable_filter_ && tiled && !rendered_into(e.info) && !std::getenv("DREAM_NO_MIPMAPS")) {
-        // Keep authored levels. Complete the old 8x8 tail, or generate a chain for
-        // repeat-mapped world textures which never supplied native mip levels.
-        const unsigned w=std::max(1u,e.info.width>>mips.size());
-        const unsigned h=std::max(1u,e.info.height>>mips.size());
-        auto tail=make_mip_chain(mips.empty()?pixels:mips.back(),w,h,true);
-        if(!tail.empty()) {
-            mips.insert(mips.end(),std::make_move_iterator(tail.begin()),std::make_move_iterator(tail.end()));
-            ++generated_mip_textures;
-        }
-    }
-    bool uploaded=false;
-    if(use_gpu_vehicle) {
-        e.image=gpu_vehicle->second.image;e.memory=gpu_vehicle->second.memory;
-        e.view=gpu_vehicle->second.view;e.gpu_bytes=gpu_vehicle->second.gpu_bytes;
-        e.owns_image=false;e.shared_vehicle_hash=hash;uploaded=true;
-    } else {
-        uploaded=replacement
-            ? upload(cmd, e, replacement->pixels, replacement->width, replacement->height, mips.empty() ? nullptr : &mips)
-            : upload(cmd, e, pixels, e.info.width, e.info.height, mips.empty() ? nullptr : &mips);
-    }
-    upload_ns += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-                                                std::chrono::steady_clock::now() - t_upload)
-                                                .count());
-    if (replacement && uploaded && !vehicle_replacement)
-        ++replacer_.replaced;
-    if (!uploaded) {
-        ++failed;
-        entries_.emplace(key, std::move(e));
-        return VK_NULL_HANDLE;
-    }
-    e.sampler = sampler_for(tsp, tiled, ui_texture, vehicle_replacement);
+JHÂˆÛÛœİ]]È]\Ï[Z\İ\ØYØ]\Êİ]X×Ú[XYÙKOÚYİ]X×Ú[XYÙKOšZYÚ
+JÍMLÍNÂˆYŠ]\ÏMJŒLJŒLJHÂˆ™ZXÛWÙÜWÜ[™[™×Ëœ\ÚØ˜XÚÊÚ\ÚÚÙ^_K]\ßJNÂˆ™ZXÛWÙY™\œ™Y]YNÂˆH[ÙHÂˆ™\XÙ[Y[\İ]X×Ú[XYÙNÂˆ
+Êİ™ZXÛ\×Ëœ™\XÙYÂˆ™ZXÛWÜ™\XÙ[Y[]YNÂˆBˆH[ÙHÂˆYŠİ™š[™
+[™[™ËO^\™WÚÙ^\Ë˜™YÚ[Š
+K[™[™ËO^\™WÚÙ^\Ë™[™
 
-    VkDescriptorSetAllocateInfo dsai{};
-    dsai.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-    dsai.descriptorPool = pool_;
-    dsai.descriptorSetCount = 1;
-    dsai.pSetLayouts = &layout_;
-    if (vkAllocateDescriptorSets(ctx_->device(), &dsai, &e.set) != VK_SUCCESS) {
-        ++failed;
-        error_ = "the descriptor pool is exhausted";
-        entries_.emplace(key, std::move(e));
-        return VK_NULL_HANDLE;
-    }
-    VkDescriptorImageInfo image{};
-    image.sampler = e.sampler;
-    image.imageView = e.view;
-    image.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    VkWriteDescriptorSet write{};
-    write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-    write.dstSet = e.set;
-    write.descriptorCount = 1;
-    write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    write.pImageInfo = &image;
-    vkUpdateDescriptorSets(ctx_->device(), 1, &write, 0, nullptr);
+KÙ^JOO\[™[™ËO^\™WÚÙ^\Ë™[™
 
-    ++decoded;
-    VkDescriptorSet set = e.set;
-    entries_.emplace(key, std::move(e));
-    return set;
-}
+JBˆ[™[™ËO^\™WÚÙ^\Ëœ\ÚØ˜XÚÊÙ^JNÂˆ™ZXÛWÙY™\œ™Y]YNÂˆBˆBˆBˆ™ZXÛWÜ™\XÙ[Y[H™\XÙ[Y[OH[ÂˆYˆ
+™\XÙ[Y[	‰ˆ
+™\XÙ[Y[OÚYˆİËO˜Ø\Ê
+K›X^İ^\™WÜÚ^™Hˆ™\XÙ[Y[OšZYÚˆİËO˜Ø\Ê
+K›X^İ^\™WÜÚ^™JJHÂˆ™\XÙ[Y[H[Âˆ™ZXÛWÜ™\XÙ[Y[H˜[ÙNÂˆBˆBˆÛÛœİ]]ÈÜWİ™ZXÛO]™ZXÛWÜ™\XÙ[Y[İ™ZXÛWÙÜWË™š[™
+\Ú
+N™ZXÛWÙÜWË™[™
 
-VkDescriptorSet TextureCache::fallback(VkCommandBuffer cmd) {
-    if (fallback_.set)
-        return fallback_.set;
-    fallback_.info = TextureInfo{};
-    fallback_.info.width = 1;
-    fallback_.info.height = 1;
-    const std::vector<std::uint32_t> white{0xFFFFFFFFu};
-    if (!upload(cmd, fallback_, white, 1, 1))
-        return VK_NULL_HANDLE;
-    fallback_.sampler = sampler_for(0, false);
-    VkDescriptorSetAllocateInfo dsai{};
-    dsai.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-    dsai.descriptorPool = pool_;
-    dsai.descriptorSetCount = 1;
-    dsai.pSetLayouts = &layout_;
-    if (vkAllocateDescriptorSets(ctx_->device(), &dsai, &fallback_.set) != VK_SUCCESS)
-        return VK_NULL_HANDLE;
-    VkDescriptorImageInfo image{};
-    image.sampler = fallback_.sampler;
-    image.imageView = fallback_.view;
-    image.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    VkWriteDescriptorSet write{};
-    write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-    write.dstSet = fallback_.set;
-    write.descriptorCount = 1;
-    write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    write.pImageInfo = &image;
-    vkUpdateDescriptorSets(ctx_->device(), 1, &write, 0, nullptr);
-    return fallback_.set;
-}
+NÂˆÛÛœİ›ÛÛ\ÙWÙÜWİ™ZXÛOYÜWİ™ZXÛHO]™ZXÛWÙÜWË™[™
 
-void TextureCache::destroy() {
-    if (!ctx_ || !ctx_->device())
-        return;
-    invalidate();
-    for(auto& [key,entry]:vehicle_gpu_)free_entry(entry);
-    vehicle_gpu_.clear();vehicle_gpu_pending_.clear();vehicle_gpu_bytes_=0;
-    if (fallback_.view)
-        vkDestroyImageView(ctx_->device(), fallback_.view, nullptr);
-    if (fallback_.image)
-        vkDestroyImage(ctx_->device(), fallback_.image, nullptr);
-    if (fallback_.memory)
-        vkFreeMemory(ctx_->device(), fallback_.memory, nullptr);
-    fallback_.staging.destroy();
-    for (auto& b : stage_ring_) b.destroy();
-    fallback_.set = VK_NULL_HANDLE;
-    fallback_.sampler = VK_NULL_HANDLE;
-    for (auto& [key, sampler] : samplers_) vkDestroySampler(ctx_->device(), sampler, nullptr);
-    samplers_.clear();
-    if (pool_) {
-        vkDestroyDescriptorPool(ctx_->device(), pool_, nullptr);
-        pool_ = VK_NULL_HANDLE;
-    }
-    ctx_ = nullptr;
-}
+NÂˆİ™XİÜİZ[Ì—İˆ^[ÎÂˆÛÛœİ]]ÈÙXÛÙHHİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
+NÂˆYˆ
+\™\XÙ[Y[™\XÙ\—Ë™[\[™Ê
+JHÂˆÛÛœİ›ÛÛXÛÙYÛÚÈHXÛÙWİ^\™JKš[™›Ëœ˜[WËœ˜[WÜÚ^™WË[]WË^[ÊNÂˆÛÛœİ]]ÈœÈHİ]X×ØØ\İİZ[İŠˆİ˜Ú›Û›Î™\˜][Û—ØØ\İİ˜Ú›Û›Î›˜[›ÜÙXÛÛ™ÏŠİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
+HBˆÙXÛÙJBˆ˜Ûİ[
 
-}  // namespace dream::render::vk
+JNÂˆXÛÙWÛœÈ
+ÏHœÎÂˆËÈ‘PSWÕVÔÓÕÏSTÈ
+™X[XÛÛ\
+Nˆ˜[YH]™\H^\™HÚÜÙHXÛÙHÛÚÈÛ™Ù\‹‚ˆİ]XÈÛÛœİİX›HÛİ×Û\ÈH×HÂˆÛÛœİÚ\ŠˆˆHİ™Ù][Š‘‘PSWÕVÔÓÕÈŠNÂˆ™]\›ˆˆ	‰ˆ
+ˆÈİ˜]ÙŠŠHˆLKŒÂˆJ
+NÂˆYˆ
+Ûİ×Û\ÈH	‰ˆİ]X×ØØ\İİX›OŠœÊH
+ˆYKMˆˆÛİ×Û\ÊBˆİ™œš[Šİ\œ‹^\™HXÛÙH	KŒ™ˆ\Îˆ	\×ˆ‹İ]X×ØØ\İİX›OŠœÊH
+ˆYKM‹ˆKš[™›Ë™\ØÜšX™J
+K˜×ÜİŠ
+JNÂˆYˆ
+YXÛÙYÛÚÊHÂˆ
+ÊÙ˜Z[YÂˆ[šY\×Ë™[\XÙJÙ^Kİ›[İ™JJJNÂˆ™]\›ˆ’×Ó•SÒS‘NÂˆBˆYˆ
+\ÚY
+Bˆ™\XÙ\—Ë™[\
+Kš[™›Ë\Ú^[ÊNÂˆBˆYŠ\™\XÙ[Y[	‰ˆ]™ZXÛWÙY™\œ™Y	‰ˆ™ZXÛ\×Ë˜Xİ]™J
+H	‰ˆ\™[™\™YÚ[ÊKš[™›ÊH	‰ˆZØYÙ]ÙY™\œ™Y
+HÂˆ™\XÙ[Y[]™ZXÛ\×Ë™š[™
+Kš[™›Ë\Úœ˜[WËœ˜[WÜÚ^™WË^[ÊNÂˆ™ZXÛWÜ™\XÙ[Y[\™\XÙ[Y[O[[ÂˆYŠ™\XÙ[Y[	‰ˆ
+™\XÙ[Y[OÚY˜İËO˜Ø\Ê
+K›X^İ^\™WÜÚ^™H™\XÙ[Y[OšZYÚ˜İËO˜Ø\Ê
+K›X^İ^\™WÜÚ^™JJHÂˆ™\XÙ[Y[[[İ™ZXÛWÜ™\XÙ[Y[Y˜[ÙNÂˆBˆBˆYˆ
+ZØYÙ]ÙY™\œ™Y	‰ˆØØ[™Y]H	‰ˆ
+™\XÙ[Y[™ZXÛWÙY™\œ™Y
+JBˆ
+ÊÚİ\Ü˜Y\×İ\×Ùœ˜[YWÎÂˆËÈH™\İÙˆHZ\X\Y^\™IÜÈÚZ[ˆ
+™X[XÛÛ\
+KİÛˆÈˆ]™[\ÈH^\™BˆËÈÙˆ[ˆHÚ^™HYØZ[‹ÚXÚZ\X\Ø˜\ÙWÛÙ™œÙ]XÙ\È[ˆHÚZ[‹‚ˆİ™XİÜİ™XİÜİZ[Ì—İˆZ\ÎÂˆYˆ
+\™\XÙ[Y[	‰ˆKš[™›Ë›Z\X\Y	‰ˆ\İ™Ù][Š‘‘PSWÓ“×ÓRTPTÈŠJHÂˆ›Üˆ
+İZ[Ì—İÚ^™HHKš[™›ËÚYÈÈÚ^™HHÈÚ^™HÏHŠHÂˆ^\™R[™›È]™[HKš[™›ÎÂˆ]™[ÚYH]™[šZYÚHÚ^™NÂˆİ™XİÜİZ[Ì—İˆÂˆYˆ
+YXÛÙWİ^\™J]™[œ˜[WËœ˜[WÜÚ^™WË[]WË
+JBˆœ™XZÎÂˆZ\Ëœ\ÚØ˜XÚÊİ›[İ™J
+JNÂˆBˆËÈ‘PSWÑSTÓRTÏQTˆ
+™X[XÛÛ\
+Nˆ]™\H]™[ÙˆXXÚZ\X\Y^\™H\È‘ÜËÂˆËÈÚXÚÈHÚZ[ˆXÛÙ\ÈÈHØ[YHXİ\™H]XXÚÚ^™K‚ˆYˆ
+ÛÛœİÚ\Šˆ\ˆHİ™Ù][Š‘‘PSWÑSTÓRTÈŠNÈ\ˆ	‰ˆ
+™\ŠHÂˆİ]XÈ[œÚYÛ™Y[\YHÂˆYˆ
+[\Y
+HÂˆ
+ÊÙ[\YÂˆÚ\ˆ˜[YVÍNÂˆİœÛœš[Š˜[YKÚ^™[Ùˆ˜[YK‰LÛÉ]Kœ™È‹Kš[™›Ë˜Y™\ÜËKš[™›ËÚY
+NÂˆ™ÎÜš]WÙš[Jİ™š[\Ş\İ[Nœ]
+\ŠHÈ˜[YK^[Ë™]J
+KKš[™›ËÚYˆKš[™›ËšZYÚ
+NÂˆ›Üˆ
+İœÚ^™WİHÈZ\ËœÚ^™J
+NÈ
+ÊÛ
+HÂˆÛÛœİİZ[Ì—İŞˆHKš[™›ËÚYˆ
+
+ÈJNÂˆİœÛœš[Š˜[YKÚ^™[Ùˆ˜[YK‰LÛ	^WÉ]Kœ™È‹Kš[™›Ë˜Y™\ÜË
+ÈKŞŠNÂˆ™ÎÜš]WÙš[Jİ™š[\Ş\İ[Nœ]
+\ŠHÈ˜[YKZ\ÖÛK™]J
+KŞ‹ŞŠNÂˆBˆBˆBˆBˆÛÛœİ]]Èİ\ØYHİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
+NÂˆÛÛœİ›ÛÛZWİ^\™HH™\XÙ[Y[	‰ˆ™\XÙ\—ËZWİ^\™J\Ú
+NÂˆYˆ
+™\XÙ[Y[	‰ˆ]\ÙWÙÜWİ™ZXÛJHZ\ÈHXZÙWÛZ\ØÚZ[Š™\XÙ[Y[Oœ^[Ë™\XÙ[Y[OÚY™\XÙ[Y[OšZYÚİX›WÙš[\—È	‰ˆ]ZWİ^\™JNÂˆ[ÙHYŠ]\ÙWÙÜWİ™ZXÛH	‰ˆİX›WÙš[\—È	‰ˆ[Y	‰ˆ\™[™\™YÚ[ÊKš[™›ÊH	‰ˆ\İ™Ù][Š‘‘PSWÓ“×ÓRTPTÈŠJHÂˆËÈÙY\]]Ü™Y]™[ËˆÛÛ\]HHÛZ[ÜˆÙ[™\˜]HHÚZ[ˆ›Ü‚ˆËÈ™\X][X\YÛÜ›^\™\ÈÚXÚ™]™\ˆİ\YY˜]]™HZ\]™[Ë‚ˆÛÛœİ[œÚYÛ™YÏ\İ›X^
+]KKš[™›ËÚY›Z\ËœÚ^™J
+JNÂˆÛÛœİ[œÚYÛ™Y\İ›X^
+]KKš[™›ËšZYÚ›Z\ËœÚ^™J
+JNÂˆ]]ÈZ[[XZÙWÛZ\ØÚZ[ŠZ\Ë™[\J
+OÜ^[Î›Z\Ë˜˜XÚÊ
+KËYJNÂˆYŠ]Z[™[\J
+JHÂˆZ\Ëš[œÙ\
+Z\Ë™[™
+
+Kİ›XZÙWÛ[İ™WÚ]\˜]ÜŠZ[˜™YÚ[Š
+JKİ›XZÙWÛ[İ™WÚ]\˜]ÜŠZ[™[™
+
+JJNÂˆ
+ÊÙÙ[™\˜]YÛZ\İ^\™\ÎÂˆBˆBˆ›ÛÛ\ØYYY˜[ÙNÂˆYŠ\ÙWÙÜWİ™ZXÛJHÂˆKš[XYÙOYÜWİ™ZXÛKOœÙXÛÛ™š[XYÙNÙK›Y[[ÜOYÜWİ™ZXÛKOœÙXÛÛ™›Y[[ÜNÂˆKšY]ÏYÜWİ™ZXÛKOœÙXÛÛ™šY]ÎÙK™ÜWØ]\ÏYÜWİ™ZXÛKOœÙXÛÛ™™ÜWØ]\ÎÂˆK›İÛœ×Ú[XYÙOY˜[ÙNÙKœÚ\™Yİ™ZXÛWÚ\ÚZ\Úİ\ØYY]YNÂˆH[ÙHÂˆ\ØYY\™\XÙ[Y[ˆÈ\ØY
+ÛYK™\XÙ[Y[Oœ^[Ë™\XÙ[Y[OÚY™\XÙ[Y[OšZYÚZ\Ë™[\J
+HÈ[ˆˆ	›Z\ÊBˆˆ\ØY
+ÛYK^[ËKš[™›ËÚYKš[™›ËšZYÚZ\Ë™[\J
+HÈ[ˆˆ	›Z\ÊNÂˆBˆ\ØYÛœÈ
+ÏHİ]X×ØØ\İİZ[İŠİ˜Ú›Û›Î™\˜][Û—ØØ\İİ˜Ú›Û›Î›˜[›ÜÙXÛÛ™ÏŠˆİ˜Ú›Û›ÎœİXYWØÛØÚÎ››İÊ
+HHİ\ØY
+Bˆ˜Ûİ[
+
+JNÂˆYˆ
+™\XÙ[Y[	‰ˆ\ØYY	‰ˆ]™ZXÛWÜ™\XÙ[Y[
+Bˆ
+ÊÜ™\XÙ\—Ëœ™\XÙYÂˆYˆ
+]\ØYY
+HÂˆ
+ÊÙ˜Z[YÂˆ[šY\×Ë™[\XÙJÙ^Kİ›[İ™JJJNÂˆ™]\›ˆ’×Ó•SÒS‘NÂˆBˆKœØ[\\ˆHØ[\\—Ù›ÜŠÜ[YZWİ^\™K™ZXÛWÜ™\XÙ[Y[
+NÂ‚ˆšÑ\ØÜš\Ü”Ù][ØØ]R[™›ÈØZ^ßNÂˆØZKœÕ\HH’×ÔÕ•PÕT‘WÕTWÑTĞÔ’TÔ—ÔÑUĞSĞĞUWÒS‘“ÎÂˆØZK™\ØÜš\Ü”ÛÛHÛÛÎÂˆØZK™\ØÜš\Ü”Ù]Ûİ[HNÂˆØZKœÙ]^[İ]ÈH	›^[İ]ÎÂˆYˆ
+šĞ[ØØ]Q\ØÜš\Ü”Ù]ÊİËO™]šXÙJ
+K	™ØZK	™KœÙ]
+HOH’×ÔÕPĞÑTÔÊHÂˆ
+ÊÙ˜Z[YÂˆ\œ›Ü—ÈHH\ØÜš\ÜˆÛÛ\È^]\İYÂˆ[šY\×Ë™[\XÙJÙ^Kİ›[İ™JJJNÂˆ™]\›ˆ’×Ó•SÒS‘NÂˆBˆšÑ\ØÜš\Ü’[XYÙR[™›È[XYÙ^ßNÂˆ[XYÙKœØ[\\ˆHKœØ[\\Âˆ[XYÙKš[XYÙUšY]ÈHKšY]ÎÂˆ[XYÙKš[XYÙS^[İ]H’×ÒSPQÑWÓVSÕUÔÒQT—Ô‘PQÓÓ“WÓÔSPSÂˆšÕÜš]Q\ØÜš\Ü”Ù]Üš]^ßNÂˆÜš]KœÕ\HH’×ÔÕ•PÕT‘WÕTWÕÔ’UWÑTĞÔ’TÔ—ÔÑUÂˆÜš]K™İÙ]HKœÙ]ÂˆÜš]K™\ØÜš\ÜÛİ[HNÂˆÜš]K™\ØÜš\Ü•\HH’×ÑTĞÔ’TÔ—ÕTWĞÓÓP’S‘QÒSPQÑWÔĞSTTÂˆÜš]Kœ[XYÙR[™›ÈH	š[XYÙNÂˆšÕ\]Q\ØÜš\Ü”Ù]ÊİËO™]šXÙJ
+KK	Üš]K[ŠNÂ‚ˆ
+ÊÙXÛÙYÂˆšÑ\ØÜš\Ü”Ù]Ù]HKœÙ]Âˆ[šY\×Ë™[\XÙJÙ^Kİ›[İ™JJJNÂˆ™]\›ˆÙ]ÂŸB‚•šÑ\ØÜš\Ü”Ù]^\™PØXÚN™˜[˜XÚÊšĞÛÛ[X[™Y™™\ˆÛY
+HÂˆYˆ
+˜[˜XÚ×ËœÙ]
+Bˆ™]\›ˆ˜[˜XÚ×ËœÙ]Âˆ˜[˜XÚ×Ëš[™›ÈH^\™R[™›ŞßNÂˆ˜[˜XÚ×Ëš[™›ËÚYHNÂˆ˜[˜XÚ×Ëš[™›ËšZYÚHNÂˆÛÛœİİ™XİÜİZ[Ì—İˆÚ]^Ì‘‘‘‘‘‘‘_NÂˆYˆ
+]\ØY
+ÛY˜[˜XÚ×ËÚ]KKJJBˆ™]\›ˆ’×Ó•SÒS‘NÂˆ˜[˜XÚ×ËœØ[\\ˆHØ[\\—Ù›ÜŠ˜[ÙJNÂˆšÑ\ØÜš\Ü”Ù][ØØ]R[™›ÈØZ^ßNÂˆØZKœÕ\HH’×ÔÕ•PÕT‘WÕTWÑTĞÔ’TÔ—ÔÑUĞSĞĞUWÒS‘“ÎÂˆØZK™\ØÜš\Ü”ÛÛHÛÛÎÂˆØZK™\ØÜš\Ü”Ù]Ûİ[HNÂˆØZKœÙ]^[İ]ÈH	›^[İ]ÎÂˆYˆ
+šĞ[ØØ]Q\ØÜš\Ü”Ù]ÊİËO™]šXÙJ
+K	™ØZK	™˜[˜XÚ×ËœÙ]
+HOH’×ÔÕPĞÑTÔÊBˆ™]\›ˆ’×Ó•SÒS‘NÂˆšÑ\ØÜš\Ü’[XYÙR[™›È[XYÙ^ßNÂˆ[XYÙKœØ[\\ˆH˜[˜XÚ×ËœØ[\\Âˆ[XYÙKš[XYÙUšY]ÈH˜[˜XÚ×ËšY]ÎÂˆ[XYÙKš[XYÙS^[İ]H’×ÒSPQÑWÓVSÕUÔÒQT—Ô‘PQÓÓ“WÓÔSPSÂˆšÕÜš]Q\ØÜš\Ü”Ù]Üš]^ßNÂˆÜš]KœÕ\HH’×ÔÕ•PÕT‘WÕTWÕÔ’UWÑTĞÔ’TÔ—ÔÑUÂˆÜš]K™İÙ]H˜[˜XÚ×ËœÙ]ÂˆÜš]K™\ØÜš\ÜÛİ[HNÂˆÜš]K™\ØÜš\Ü•\HH’×ÑTĞÔ’TÔ—ÕTWĞÓÓP’S‘QÒSPQÑWÔĞSTTÂˆÜš]Kœ[XYÙR[™›ÈH	š[XYÙNÂˆšÕ\]Q\ØÜš\Ü”Ù]ÊİËO™]šXÙJ
+KK	Üš]K[ŠNÂˆ™]\›ˆ˜[˜XÚ×ËœÙ]ÂŸB‚›ÚY^\™PØXÚN™\İ›ŞJ
+HÂˆYˆ
+XİÈXİËO™]šXÙJ
+JBˆ™]\›Âˆ[˜[Y]J
+NÂˆ›ÜŠ]]ÉˆÚÙ^K[WN™ZXÛWÙÜWÊYœ™YWÙ[J[JNÂˆ™ZXÛWÙÜWË˜ÛX\Š
+Nİ™ZXÛWÙÜWÜ[™[™×Ë˜ÛX\Š
+Nİ™ZXÛWÙÜWØ]\×ÏLÂˆYˆ
+™ZXÛWÙÜWÜÛÛÊBˆšÑœ™YSY[[ÜJİËO™]šXÙJ
+K™ZXÛWÙÜWÜÛÛË[ŠNÂˆ™ZXÛWÙÜWÜÛÛÈH’×Ó•SÒS‘NÂˆ™ZXÛWÙÜWÜÛÛÜÚ^™WÈHÂˆ™ZXÛWÙÜWÜÛÛİ\WÈHRS•Ì—ÓPVÂˆ™ZXÛWÙÜWÜÛÛØ][\YÈH˜[ÙNÂˆ™ZXÛWÙÜWÙœ™YWË˜ÛX\Š
+NÂˆYˆ
+˜[˜XÚ×ËšY]ÊBˆšÑ\İ›ŞR[XYÙUšY]ÊİËO™]šXÙJ
+K˜[˜XÚ×ËšY]Ë[ŠNÂˆYˆ
+˜[˜XÚ×Ëš[XYÙJBˆšÑ\İ›ŞR[XYÙJİËO™]šXÙJ
+K˜[˜XÚ×Ëš[XYÙK[ŠNÂˆYˆ
+˜[˜XÚ×Ë›Y[[ÜJBˆšÑœ™YSY[[ÜJİËO™]šXÙJ
+K˜[˜XÚ×Ë›Y[[ÜK[ŠNÂˆ˜[˜XÚ×ËœİYÚ[™Ë™\İ›ŞJ
+NÂˆ›Üˆ
+]]ÉˆˆˆİYÙWÜš[™×ÊH‹™\İ›ŞJ
+NÂˆ˜[˜XÚ×ËœÙ]H’×Ó•SÒS‘NÂˆ˜[˜XÚ×ËœØ[\\ˆH’×Ó•SÒS‘NÂˆ›Üˆ
+]]ÉˆÚÙ^KØ[\\—HˆØ[\\œ×ÊHšÑ\İ›ŞTØ[\\ŠİËO™]šXÙJ
+KØ[\\‹[ŠNÂˆØ[\\œ×Ë˜ÛX\Š
+NÂˆYˆ
+ÛÛÊHÂˆšÑ\İ›ŞQ\ØÜš\Ü”ÛÛ
+İËO™]šXÙJ
+KÛÛË[ŠNÂˆÛÛÈH’×Ó•SÒS‘NÂˆBˆİÈH[ÂŸB‚ŸHËÈ˜[Y\ÜXÙH™X[Nœ™[™\šÂ

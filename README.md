@@ -1,103 +1,49 @@
-# Metropolis Street Racer HD PC-Port by edremix
-
-An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1.009)** - the predecessor of the Project Gotham Racing series - built as a native static recompile using dreamcomp.
-
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
-
-**Version 1.5.0:** reduces vehicle-selection stalls by preloading HD materials and
-limiting visible vehicle texture uploads per frame. See [release notes](docs/RELEASE-1.5.0.md)
-and [renderer details](docs/RENDERER-QUALITY-PREVIEW.md).
-
-**Achievements:** [offline PAL compatibility tools](docs/PAL-ACHIEVEMENTS.md) identify the original PAL disc and observe exported MSR rules without submitting unlocks. The existing RetroAchievements set currently supports USA Rev A; online PAL achievement support is not enabled. Offline tools: Powered by RetroAchievements (retroachievements.org).
-
-**No game ROM is included. You must supply the supported CHD during setup.** This repository and its public download exclude CHD/GDI/ISO images, extracted original executable BINs and personal save files. HD packs are included without separately extracted original reference images.
-
-<a href="https://www.buymeacoffee.com/edremix" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/J3J51IXR7B)
-
-## Download and install
-
-
-1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.5.0-NO-ROM-Setup.exe** or the script-based **MSR-HD-1.5.0-NO-ROM-Setup.zip**.
-2. Run the EXE installer, or extract the entire setup ZIP and run **Install.cmd**.
-3. Choose an installation directory and browse to your MSR PAL V1.009 CHD.
-4. Setup checks the image and copies it into the installation as **rom/MSR.chd**. Your source file is not moved or changed.
-5. Start **Start-MSR.cmd**, select your graphics settings, and choose **Save and play**.
-
-Supported CHD SHA-256: 6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173. Other regions, revisions and differently recompressed CHDs are not accepted by this setup.
-
-Windows 10/11 x64 and Vulkan 1.1-capable graphics drivers are required. Hardware testing used an AMD Radeon RX 7900 XT.
-
-For RecompLauncher, download **MSR-HD-1.5.0-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). Keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
-
-## New in 1.5.0
-
-HD vehicle PNGs are prepared in a bounded CPU cache before gameplay. Static car
-textures can be selected without first decoding their native-resolution source;
-GPU uploads are paced and share a 32 MiB LRU cache. This moves much of the
-texture preparation out of car selection. In the player's 4K/60 maximum-quality
-check, races ran smoothly; brief background-music interruptions while changing
-cars remain. The local stress benchmarks ran muted and unthrottled, and recorded
-rare long frame-time outliers. See the [release notes](docs/RELEASE-1.5.0.md).
-
-## New in 1.4.0
-
-Stable world-texture filtering, spatial edge smoothing and adjustable sharpening
-are now available in the **Image quality** tab. The **Original**, **Balanced** and
-**Quality** profiles set the effects to sensible starting values. Existing profiles
-are preserved. [Release notes](docs/RELEASE-1.4.0.md) describe tests and limits. Online
-RetroAchievements/Recomp Achievements and native 60/120 FPS are not enabled.
-
-## Rewind introduced in 1.1.0
-
-Visible hold-to-rewind playback, HD GPU previews and a Gameplay toggle. High-resolution playback no longer copies every rewind picture to the CPU, removing the major sound/driving slowdown of early prototypes. Safe checkpoint recovery prevents the reported second-rewind abort. See [release notes](docs/RELEASE-1.1.0.md) and [rewind controls and limitations](docs/REWIND.md).
-
-## HD edition highlights
-
-- High resolutions and 4:3, 16:9, 21:9 and 32:9 display options, with corrected race/showroom field of view and centered HUD.
-- GPU selection, optional AF16 and 4x supersampling, plus Original/Balanced/Quality/Custom presets.
-- **1,093 4x vehicle texture identities across all 54 source model families**, retaining selectable native paint colors.
-- **132 menu textures**, improved backgrounds, manufacturer logos, all **57 frontend manufacturer/model wordmark images**, and smoother font contours.
-- **8x white/yellow plate reconstruction**, including the cleaned rear plate lettering.
-- **8x initial time-setting digits** and redrawn **320x320 city clock dials** for San Francisco, London and Tokyo.
-- Seven selected HD world materials, stable menu glyph positioning and the corrected Mirror interior view.
-- Original PAL cheat options with a separate cheat VMU, keyboard/gamepad support, an English launcher/guides and the original-cover HD icon selected by edremix.
-
-Read the [complete improvement overview](docs/HD-FEATURES.md) for details and limits. This is texture/rendering restoration; model polygon counts and the original lighting system are retained. FSR/DLSS are not integrated.
-
-## Screenshots
-
-Captured directly from this PC port with all three HD packs and AF16 enabled. PNG exports are lossless, with no added artwork or retouching.
-
-### Super-ultrawide â€” 3840x1080, 32:9
-
-![MSR HD super-ultrawide showroom](docs/screenshots/msr-hd-showroom-32x9.png)
-
-![MSR HD super-ultrawide race](docs/screenshots/msr-hd-race-32x9.png)
-
-### Widescreen â€” 1920x1080, 16:9
-
-![MSR HD widescreen showroom](docs/screenshots/msr-hd-showroom-16x9.png)
-
-![MSR HD widescreen race](docs/screenshots/msr-hd-race-16x9.png)
-
-More images and capture settings: [Screenshot gallery](docs/SCREENSHOTS.md).
-
-## Saves, cheats and controls
-
-Back up the **data** folder before moving installations. Existing data files are preserved during setup. Cheats use **data/vmu_cheats.bin**; normal play uses **data/vmu_a1.bin**. The cheat VMU starts as a copy of the normal VMU when first enabled.
-
-Enter: Start/Pause; arrows: menus/steering; W: accelerate; Q: brake; physical Z/X/A/S: Dreamcast A/B/X/Y (German physical Z position is labelled Y). F1 opens controller bindings. Gamepads are supported.
-
-## Project scope
-
-The approved release was checked through startup, menus, garage/showroom, race start, driving and targeted Mirror scenarios. The ROM-free runtime path has also been checked to the race without extracted original BINs. Full career completion, every car/track combination, multiplayer and all GPUs have not been exhaustively tested. See [validation](docs/VALIDATION.md) and [security notes](SECURITY.md).
-
-## Source and credits
-
-PC-port/HD edition packaging by **edremix**. Based on [cherryduck/dreamcomp](https://github.com/cherryduck/dreamcomp), baseline commit **2f7b7c333e1600ba70c506b86ae1789edf8d5447**, with local modifications. Framework source and changes are included under **framework/**; MSR-specific source/configuration is under **port/**.
-
-Code follows the included GPL-2.0 license and third-party notices. Game names, original artwork and related assets retain their respective ownership; the code license does not grant ownership of the original game or cover art. This is an unofficial fan project, not affiliated with or endorsed by SEGA or the original developers.
-
-Developer information: [BUILD.md](BUILD.md). Do not upload your ROM or saves in issues, pull requests or releases.
+Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çHÈY]›ÜÛ\Èİ™Y]˜XÙ\ˆËTÜHY™[Z^BƒB[ˆ[›Ù™šXÚX[Ú[™İÜÈY][ÛˆÙˆ
+Š“Y]›ÜÛ\Èİ™Y]˜XÙ\ˆ
+™X[XØ\İSŒKŒJJŠˆHH™YXÙ\ÜÛÜˆÙˆH›Ú™XİÛİ[H˜XÚ[™ÈÙ\šY\ÈHZ[\ÈH˜]]™Hİ]XÈ™XÛÛ\[H\Ú[™È™X[XÛÛ\ƒBƒBH™YHšÎ‹ËÜ™XÛÛ\][˜Ú\‹˜ÛÛHXİ\™OÛİ\˜ÙHYYXOHŠ™Y™\œËXÛÛÜ‹\ØÚ[YNˆ\šÊHˆÜ˜ÜÙ]HšÎ‹ËÜ™XÛÛ\][˜Ú\‹˜ÛÛKØ\ÜÙ]ËÜ™\ÜËÛ][˜Ú\‹Ø˜YÙK[YÚœİ™È[YÈ[H‘Ù]]Ûˆ™XÛÛ\][˜Ú\ˆˆÜ˜ÏHšÎ‹ËÜ™XÛÛ\][˜Ú\‹˜ÛÛKØ\ÜÙ]ËÜ™\ÜËÛ][˜Ú\‹Ø˜YÙKY\šËœİ™ÈˆZYÚHÜXİ\™OØOƒBƒBŠŠ•™\œÚ[ÛˆKKŒNŠŠˆ™YXÙ\È]Y[È›Üİ]È[™Ü˜XÚÛH\š[™ÈX]H™[™\š[™È[™B™ZXÛHÚ[™Ù\ÈÚ[H™]Z[š[™ÈHKKŒ™ZXÛK[ØY[™È[\›İ™[Y[ËˆÙYCB–Ü™[X\ÙH›İ\×JØÜËÔ‘SPTÑKLKKŒK›Y
+KƒB˜[™Ü™[™\™\ˆ]Z[×JØÜËÔ‘S‘T‘T‹TUPSUKT‘U’QUË›Y
+KƒBƒBŠŠXÚY]™[Y[ÎŠŠˆÛÙ™›[™HSÛÛ\]Xš[]HÛÛ×JØÜËÔSPPÒQU‘SQS•Ë›Y
+HY[YHHÜšYÚ[˜[S\ØÈ[™ØœÙ\™H^ÜYTÔˆ[\ÈÚ]İ]İX›Z][™È[›ØÚÜËˆH^\İ[™È™]›ĞXÚY]™[Y[ÈÙ]İ\œ™[Hİ\ÜÈTĞH™]ˆNÈÛ›[™HSXÚY]™[Y[İ\Ü\È›İ[˜X›YˆÙ™›[™HÛÛÎˆİÙ\™YH™]›ĞXÚY]™[Y[È
+™]›ØXÚY]™[Y[Ë›Ü™ÊKƒBƒBŠŠ“›ÈØ[YH“ÓH\È[˜ÛYYˆ[İH]\İİ\HHİ\ÜYÒ\š[™ÈÙ]\ŠŠˆ\È™\ÜÚ]ÜH[™]ÈX›XÈİÛ›ØY^ÛYHÒÑÑKÒTÓÈ[XYÙ\Ë^˜XİYÜšYÚ[˜[^Xİ]X›H’SœÈ[™\œÛÛ˜[Ø]™Hš[\ËˆXÚÜÈ\™H[˜ÛYYÚ]İ]Ù\\˜][H^˜XİYÜšYÚ[˜[™Y™\™[˜ÙH[XYÙ\ËƒBƒBH™YHšÎ‹ËİİİË˜^[YXXÛÙ™™YK˜ÛÛKÙY™[Z^ˆ\™Ù]H—Ø›[šÈ[YÈÜ˜ÏHšÎ‹ËØÙ‹˜^[YXXÛÙ™™YK˜ÛÛKØ]ÛœËİŒ‹ÙY˜][^Y[İËœ™Èˆ[H^HYHHÛÙ™™YHˆİ[OHšZYÚˆŒZ[\Ü[İÚYˆŒMÜZ[\Ü[ÈˆØOƒBƒB–ÈVÚÛËYšWJÎ‹ËÚÛËYšK˜ÛÛKÚ[YËÙÚ]X˜]Û—ÜÛKœİ™ÊWJÎ‹ËÚÛËYšK˜ÛÛKÒŒÒLRVĞŠCBƒBˆÈÈİÛ›ØY[™[œİ[BƒBƒBŒKˆÜ[ˆÔ™[X\Ù\×JÎ‹ËÙÚ]X‹˜ÛÛKÙY™[Z^ÓY]›ÜÛ\ËTİ™Y]T˜XÙ\‹RTËTÜXKYY™[Z^Ü™[X\Ù\ÊH[™İÛ›ØY
+Š“TÔ‹RLKKŒKS“ËT“ÓKTÙ]\š\
+Š‹ƒBŒ‹ˆ[ˆHVH[œİ[\‹Üˆ^˜XİH[\™HÙ]\’T[™[ˆ
+Š’[œİ[˜ÛY
+Š‹ƒBŒËˆÚÛÜÙH[ˆ[œİ[][Ûˆ\™XİÜH[™œ›İÜÙHÈ[İ\ˆTÔˆSŒKŒHÒƒBˆÙ]\ÚXÚÜÈH[XYÙH[™ÛÜY\È][ÈH[œİ[][Ûˆ\È
+Šœ›ÛKÓTÔ‹˜Ú
+Š‹ˆ[İ\ˆÛİ\˜ÙHš[H\È›İ[İ™YÜˆÚ[™ÙYƒBKˆİ\
+Š”İ\STÔ‹˜ÛY
+Š‹Ù[Xİ[İ\ˆÜ˜\XÜÈÙ][™ÜË[™ÚÛÜÙH
+Š”Ø]™H[™^JŠ‹ƒBƒB”İ\ÜYÒÒKLMˆ˜L™™LÎŒLÌMŒÍ˜MØMÍLY˜ÌNLÙL˜ŒØ™ŒŒMÍØMÌŒMÌMÌËˆİ\ˆ™YÚ[ÛœË™]š\Ú[ÛœÈ[™Y™™\™[H™XÛÛ\™\ÜÙYÒÈ\™H›İXØÙ\YH\ÈÙ]\ƒBƒB•Ú[™İÜÈLÌLH[™[Ø[ˆKŒKXØ\X›HÜ˜\XÜÈš]™\œÈ\™H™\]Z\™Yˆ\™Ø\™H\İ[™È\ÙY[ˆSQ˜Y[Ûˆ–ÎLƒBƒB‘›Üˆ™XÛÛ\][˜Ú\‹İÛ›ØY
+Š“TÔ‹RLKKŒKUÚ[™İÜË^š\
+Šˆ[œİXY[™›ÛİÈÑX\ŞHÙ]\JØÜËÔ‘PÓÓTUSÒT‹›Y
+KˆÙY\[İ\ˆİÛˆ\ØÈ[XYÙH]˜Z[X›H›Üˆ]™\H[‹ˆÈ›İÙ[XİH“ËT“ÓHÙ]\’T\ÈH][˜Ú\ˆZ[ƒBƒBˆÈÈ™]È[ˆKKŒCBƒB’™ZXÛH‘ÜÈ\™H™\\™Y[ˆH›İ[™YÔHØXÚH™Y›Ü™HØ[Y\^Kˆİ]XÈØ\ƒB^\™\ÈØ[ˆ™HÙ[XİYÚ]İ]š\œİXÛÙ[™ÈZ\ˆ˜]]™K\™\ÛÛ][ÛˆÛİ\˜ÙNÃB‘ÔH\ØYÈ\™HXÙY[™Ú\™HHÌˆZPˆ•HØXÚKˆ\È[İ™\È]XÚÙˆCB^\™H™\\˜][Ûˆİ]ÙˆØ\ˆÙ[Xİ[Û‹ˆ[ˆH^Y\‰ÜÈËÍŒX^[][K\]X[]CB˜ÚXÚË˜XÙ\È˜[ˆÛ[ÛİNÈœšYYˆ˜XÚÙÜ›İ[™[]\ÚXÈ[\œ\[ÛœÈÚ[HÚ[™Ú[™ÃB˜Ø\œÈ™[XZ[‹ˆHØØ[İ™\ÜÈ™[˜ÚX\šÜÈ˜[ˆ]]Y[™[›İY[™™XÛÜ™YBœ˜\™HÛ™Èœ˜[YK][YHİ]Y\œËˆÙYHHÜ™[X\ÙH›İ\×JØÜËÔ‘SPTÑKLKKŒK›Y
+KƒBƒBˆÈÈ™]È[ˆKŒBƒB”İX›HÛÜ›]^\™Hš[\š[™ËÜ]X[YÙHÛ[Ûİ[™È[™Y\İX›HÚ\œ[š[™ÃB˜\™H›İÈ]˜Z[X›H[ˆH
+Š’[XYÙH]X[]JŠˆX‹ˆH
+Š“ÜšYÚ[˜[
+Š‹
+Š˜[[˜ÙY
+Šˆ[™BŠŠ”]X[]JŠˆ›Ùš[\ÈÙ]HY™™XİÈÈÙ[œÚX›Hİ\[™È˜[Y\Ëˆ^\İ[™È›Ùš[\ÃB˜\™H™\Ù\™YˆÔ™[X\ÙH›İ\×JØÜËÔ‘SPTÑKLKŒ›Y
+H\ØÜšX™H\İÈ[™[Z]ËˆÛ›[™CB”™]›ĞXÚY]™[Y[ËÔ™XÛÛ\XÚY]™[Y[È[™˜]]™HŒÌLŒ”È\™H›İ[˜X›YƒBƒBˆÈÈ™]Ú[™[›ÙXÙY[ˆKŒKŒBƒB•š\ÚX›HÛ]Ë\™]Ú[™^X˜XÚËÔH™]šY]ÜÈ[™HØ[Y\^HÙÙÛKˆYÚ\™\ÛÛ][Ûˆ^X˜XÚÈ›ÈÛ™Ù\ˆÛÜY\È]™\H™]Ú[™Xİ\™HÈHÔK™[[İš[™ÈHXZ›ÜˆÛİ[™Ùš]š[™ÈÛİÙİÛˆÙˆX\›H›İİ\\ËˆØY™HÚXÚÜÚ[™XÛİ™\H™]™[ÈH™\ÜYÙXÛÛ™\™]Ú[™X›ÜˆÙYHÜ™[X\ÙH›İ\×JØÜËÔ‘SPTÑKLKŒKŒ›Y
+H[™Ü™]Ú[™ÛÛ›ÛÈ[™[Z]][Ûœ×JØÜËÔ‘UÒS‘›Y
+KƒBƒBˆÈÈY][ÛˆYÚYÚÃBƒB‹HYÚ™\ÛÛ][ÛœÈ[™ŒËMKŒNH[™ÌH\Ü^HÜ[ÛœËÚ]ÛÜœ™XİY˜XÙKÜÚİÜ›ÛÛHšY[ÙˆšY]È[™Ù[\™YQƒB‹HÔHÙ[Xİ[Û‹Ü[Û˜[QŒMˆ[™İ\\œØ[\[™Ë\ÈÜšYÚ[˜[Ğ˜[[˜ÙYÔ]X[]KĞİ\İÛH™\Ù]ËƒB‹H
+ŠŒKLÈ™ZXÛH^\™HY[]Y\ÈXÜ›ÜÜÈ[MÛİ\˜ÙH[Ù[˜[Z[Y\ÊŠ‹™]Z[š[™ÈÙ[XİX›H˜]]™HZ[ÛÛÜœËƒB‹H
+ŠŒLÌˆY[H^\™\ÊŠ‹[\›İ™Y˜XÚÙÜ›İ[™ËX[Y˜Xİ\™\ˆÙÛÜË[
+ŠMÈœ›Û[™X[Y˜Xİ\™\‹Û[Ù[ÛÜ™X\šÈ[XYÙ\ÊŠ‹[™Û[Ûİ\ˆ›ÛÛÛİ\œËƒB‹H
+ŠÚ]KŞY[İÈ]H™XÛÛœİXİ[ÛŠŠ‹[˜ÛY[™ÈHÛX[™Y™X\ˆ]H]\š[™ËƒB‹H
+Š[š]X[[YK\Ù][™ÈYÚ]ÊŠˆ[™™Y˜]Ûˆ
+ŠŒÌŒÌŒÚ]HÛØÚÈX[ÊŠˆ›ÜˆØ[ˆœ˜[˜Ú\ØÛËÛ™Ûˆ[™ÚŞ[ËƒB‹HÙ]™[ˆÙ[XİYÛÜ›X]\šX[ËİX›HY[HÛ\ÜÚ][Ûš[™È[™HÛÜœ™XİYZ\œ›Üˆ[\š[ÜˆšY]ËƒB‹HÜšYÚ[˜[SÚX]Ü[ÛœÈÚ]HÙ\\˜]HÚX]“UKÙ^X›Ø\™ÙØ[Y\Yİ\Ü[ˆ[™Û\Ú][˜Ú\‹ÙİZY\È[™HÜšYÚ[˜[XÛİ™\ˆXÛÛˆÙ[XİYHY™[Z^ƒBƒB”™XYHØÛÛ\]H[\›İ™[Y[İ™\šY]×JØÜËÒQ‘PUT‘TË›Y
+H›Üˆ]Z[È[™[Z]Ëˆ\È\È^\™KÜ™[™\š[™È™\İÜ˜][ÛÈ[Ù[ÛYÛÛˆÛİ[È[™HÜšYÚ[˜[YÚ[™ÈŞ\İ[H\™H™]Z[™Yˆ”Ô‹ÑÔÈ\™H›İ[YÜ˜]YƒBƒBˆÈÈØÜ™Y[œÚİÃBƒBØ\\™Y\™XİHœ›ÛH\ÈÈÜÚ][™YHXÚÜÈ[™QŒMˆ[˜X›Yˆ‘È^ÜÈ\™HÜÜÛ\ÜËÚ]›ÈYY\ÛÜšÈÜˆ™]İXÚ[™ËƒBƒBˆÈÈÈİ\\‹][˜]ÚYH8 %ÎLÌCBƒBˆVÓTÔˆİ\\‹][˜]ÚYHÚİÜ›ÛÛWJØÜËÜØÜ™Y[œÚİËÛ\Ü‹Z\ÚİÜ›ÛÛKLÌKœ™ÊCBƒBˆVÓTÔˆİ\\‹][˜]ÚYH˜XÙWJØÜËÜØÜ™Y[œÚİËÛ\Ü‹Z\˜XÙKLÌKœ™ÊCBƒBˆÈÈÈÚY\ØÜ™Y[ˆ8 %NLŒLMCBƒBˆVÓTÔˆÚY\ØÜ™Y[ˆÚİÜ›ÛÛWJØÜËÜØÜ™Y[œÚİËÛ\Ü‹Z\ÚİÜ›ÛÛKLMKœ™ÊCBƒBˆVÓTÔˆÚY\ØÜ™Y[ˆ˜XÙWJØÜËÜØÜ™Y[œÚİËÛ\Ü‹Z\˜XÙKLMKœ™ÊCBƒB“[Ü™H[XYÙ\È[™Ø\\™HÙ][™ÜÎˆÔØÜ™Y[œÚİØ[\WJØÜËÔĞÔ‘QS”ÒÕË›Y
+KƒBƒBˆÈÈØ]™\ËÚX]È[™ÛÛ›ÛÃBƒB˜XÚÈ\H
+Š™]JŠˆ›Û\ˆ™Y›Ü™H[İš[™È[œİ[][ÛœËˆ^\İ[™È]Hš[\È\™H™\Ù\™Y\š[™ÈÙ]\ˆÚX]È\ÙH
+Š™]Kİ›]WØÚX]Ë˜š[ŠŠÈ›Ü›X[^H\Ù\È
+Š™]Kİ›]WØLK˜š[ŠŠ‹ˆHÚX]“UHİ\È\ÈHÛÜHÙˆH›Ü›X[“UHÚ[ˆš\œİ[˜X›YƒBƒB‘[\ˆİ\Ô]\ÙNÈ\œ›İÜÎˆY[\ËÜİY\š[™ÎÈÎˆXØÙ[\˜]NÈNˆœ˜ZÙNÈ\ÚXØ[‹ÖĞKÔÎˆ™X[XØ\İKĞ‹ÖÖH
+Ù\›X[ˆ\ÚXØ[ˆÜÚ][Ûˆ\ÈX™[YJKˆŒHÜ[œÈÛÛ›Û\ˆš[™[™ÜËˆØ[Y\YÈ\™Hİ\ÜYƒBƒBˆÈÈ›Ú™XİØÛÜCBƒB•H\›İ™Y™[X\ÙHØ\ÈÚXÚÙY›İYÚİ\\Y[\ËØ\˜YÙKÜÚİÜ›ÛÛK˜XÙHİ\š]š[™È[™\™Ù]YZ\œ›ÜˆØÙ[˜\š[ÜËˆH“ÓKYœ™YH[[YH]\È[ÛÈ™Y[ˆÚXÚÙYÈH˜XÙHÚ]İ]^˜XİYÜšYÚ[˜[’SœËˆ[Ø\™Y\ˆÛÛ\][Û‹]™\HØ\‹İ˜XÚÈÛÛXš[˜][Û‹][\^Y\ˆ[™[Ô\È]™H›İ™Y[ˆ^]\İ]™[H\İYˆÙYHİ˜[Y][Û—JØÜËÕSQUSÓ‹›Y
+H[™ÜÙXİ\š]H›İ\×JÑPÕT’UK›Y
+KƒBƒBˆÈÈÛİ\˜ÙH[™Ü™Y]ÃBƒB”Ë\ÜÒY][ÛˆXÚØYÚ[™ÈH
+Š™Y™[Z^
+Š‹ˆ˜\ÙYÛˆØÚ\œYXÚËÙ™X[XÛÛ\JÎ‹ËÙÚ]X‹˜ÛÛKØÚ\œYXÚËÙ™X[XÛÛ\
+K˜\Ù[[™HÛÛ[Z]
+ŠŒ™ØØÌÌÌÙLMŒ˜MÌÍL˜˜YLMÎYYMÊŠ‹Ú]ØØ[[ÙYšXØ][ÛœËˆœ˜[Y]ÛÜšÈÛİ\˜ÙH[™Ú[™Ù\È\™H[˜ÛYY[™\ˆ
+Š™œ˜[Y]ÛÜšËÊŠÈTÔ‹\ÜXÚYšXÈÛİ\˜ÙKØÛÛ™šYİ\˜][Ûˆ\È[™\ˆ
+ŠœÜÊŠ‹ƒBƒBÛÙH›ÛİÜÈH[˜ÛYYÔL‹ŒXÙ[œÙH[™\™\\H›İXÙ\ËˆØ[YH˜[Y\ËÜšYÚ[˜[\ÛÜšÈ[™™[]Y\ÜÙ]È™]Z[ˆZ\ˆ™\ÜXİ]™HİÛ™\œÚ\ÈHÛÙHXÙ[œÙHÙ\È›İÜ˜[İÛ™\œÚ\ÙˆHÜšYÚ[˜[Ø[YHÜˆÛİ™\ˆ\ˆ\È\È[ˆ[›Ù™šXÚX[˜[ˆ›Ú™Xİ›İY™š[X]YÚ]Üˆ[™ÜœÙYHÑQĞHÜˆHÜšYÚ[˜[]™[Ü\œËƒBƒB‘]™[Ü\ˆ[™›Ü›X][ÛˆĞ•RS›YJ•RS›Y
+KˆÈ›İ\ØY[İ\ˆ“ÓHÜˆØ]™\È[ˆ\ÜİY\Ë[™\]Y\İÈÜˆ™[X\Ù\ËƒB

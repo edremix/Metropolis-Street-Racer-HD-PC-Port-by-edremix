@@ -1,102 +1,47 @@
-// Texture dumping and replacement packs (dreamcomp). Device-independent: the Vulkan texture cache
-// asks this layer, on every decode, whether a texture should be written out or swapped for an
-// image from a pack, and nothing here knows about Vulkan.
-//
-// A texture's identity is a content hash, not the cache key. The cache key holds the texture's
-// address in video memory, and a title that streams reloads the same art at different addresses;
-// a pack keyed by address would work on one screen and fall apart on the next. The hash is taken
-// over the raw video-memory bytes the decoder reads (plus the palette colours an indexed texture
-// actually uses, and the codebook of a compressed one), never over decoded pixels, so fixing a
-// decoder bug can never silently invalidate a pack.
-//
-// The scheme is versioned (kTextureHashVersion). Packs depend on it for ever: change it only by
-// adding a new version, never by editing version 1. docs/TEXTURE-PACKS.md in dreamcomp is the
-// specification.
-#pragma once
-
-#include <cstddef>
-#include <cstdint>
-#include <filesystem>
-#include <memory>
-#include <string>
-#include <unordered_map>
-#include <unordered_set>
-#include <vector>
-
-#include "dream/render/png.h"
-#include "dream/render/texture.h"
-
-namespace dream::render {
-
-constexpr std::uint32_t kTextureHashVersion = 1;
-
-// XXH64 with the given seed, written from the published algorithm description.
-std::uint64_t xxh64(const void* data, std::size_t size, std::uint64_t seed = 0);
-
-// The byte string version 1 hashes (see docs/TEXTURE-PACKS.md). Empty when the texture would read
-// outside video memory, which is also when the decoder refuses it.
-std::vector<std::uint8_t> texture_hash_input(const TextureInfo& info, const std::uint8_t* vram,
-                                             std::size_t vram_size, const std::uint32_t* palette);
-// XXH64 (seed 0) of texture_hash_input. False when there is nothing to hash.
-bool texture_hash(const TextureInfo& info, const std::uint8_t* vram, std::size_t vram_size,
-                  const std::uint32_t* palette, std::uint64_t& out);
-
-// "1555", "565", "4444", "yuv422", "bump", "pal4", "pal8", prefixed "vq" when compressed and
-// suffixed "mm" when mipmapped: "vq565mm".
-std::string texture_format_name(const TextureInfo& info);
-// "<w>x<h>_<format>_<16 hex digits>.png". Only the hash after the last underscore identifies the
-// texture; the rest is for the person editing the pack.
-std::string texture_file_name(const TextureInfo& info, std::uint64_t hash);
-// The hash a pack file stands for, read from the 16 hex digits between the last '_' and ".png".
-bool parse_texture_file_name(const std::string& file_name, std::uint64_t& hash);
-
-// What the texture cache consults on every decode. Inactive (and free) unless a pack or a dump
-// directory has been given.
-class TextureReplacer {
-public:
-    // Indexes every `*_<hash>.png` under `dir`, recursively, once: lookups never touch the file
-    // system afterwards. Returns false (with a message) when the directory cannot be read.
-    bool open_pack(const std::filesystem::path& dir, std::string* error = nullptr, bool ui = false);
-    bool ui_texture(std::uint64_t hash) const { return ui_hashes_.contains(hash); }
-    std::size_t preload(std::size_t budget = std::size_t{128} << 20);
-    // Each distinct texture is written to `dir` once, as an RGBA PNG of its top level. Files
-    // already there (from an earlier run) are not written again.
-    bool set_dump_dir(const std::filesystem::path& dir, std::string* error = nullptr);
-
-    bool active() const noexcept { return replacing() || dumping(); }
-    bool replacing() const noexcept { return !index_.empty(); }
-    bool dumping() const noexcept { return !dump_dir_.empty(); }
-    std::size_t pack_size() const noexcept { return index_.size(); }
-
-    // The replacement image for `hash`, loaded on first use and then kept, or null when the pack
-    // has none (or its file cannot be read, which is reported once).
-    const png::Image* find(const TextureInfo& info, std::uint64_t hash);
-    // Writes `pixels` (the decoded top level) unless this hash was dumped before.
-    void dump(const TextureInfo& info, std::uint64_t hash, const std::vector<std::uint32_t>& pixels);
-
-    // Run statistics, for the end-of-run report.
-    std::uint32_t replaced = 0;        // decodes served from the pack
-    std::uint32_t replace_failed = 0;  // pack files that would not load
-    std::uint32_t dumped = 0;          // files written
-    double hash_ms = 0, load_ms = 0, dump_ms = 0;
-    std::uint64_t hashed = 0;
-
-    // Bytes of decoded replacement images kept in memory; beyond this budget an image is loaded
-    // again from disk each time the cache asks (after a palette change, say).
-    std::size_t retain_budget = std::size_t{1} << 30;
-
-private:
-    struct Loaded {
-        bool failed = false;
-        png::Image image;
-    };
-    std::unordered_map<std::uint64_t, std::filesystem::path> index_;
-    std::unordered_map<std::uint64_t, std::unique_ptr<Loaded>> loaded_;
-    std::size_t retained_bytes_ = 0;
-    png::Image scratch_;  // an image over the budget lives here until the next load
-    std::filesystem::path dump_dir_;
-    std::unordered_set<std::uint64_t> dumped_;
-    std::unordered_set<std::uint64_t> ui_hashes_;
-};
-
-}  // namespace dream::render
+Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çKËÈ^\™H[\[™È[™™\XÙ[Y[XÚÜÈ
+™X[XÛÛ\
+Kˆ]šXÙKZ[™\[™[ˆH[Ø[ˆ^\™HØXÚB‹ËÈ\ÚÜÈ\È^Y\‹Ûˆ]™\HXÛÙKÚ]\ˆH^\™HÚİ[™HÜš][ˆİ]ÜˆİØ\Y›Üˆ[‚‹ËÈ[XYÙHœ›ÛHHXÚË[™›İ[™È\™HÛ›İÜÈX›İ][Ø[‹‚‹ËÂ‹ËÈH^\™IÜÈY[]H\ÈHÛÛ[\Ú›İHØXÚHÙ^KˆHØXÚHÙ^HÛÈH^\™IÜÂ‹ËÈY™\ÜÈ[ˆšY[ÈY[[ÜK[™H]H]İ™X[\È™[ØYÈHØ[YH\]Y™™\™[Y™\ÜÙ\ÎÂ‹ËÈHXÚÈÙ^YYHY™\ÜÈÛİ[ÛÜšÈÛˆÛ™HØÜ™Y[ˆ[™˜[\\ÛˆH™^ˆH\Ú\ÈZÙ[‚‹ËÈİ™\ˆH˜]ÈšY[Ë[Y[[ÜH]\ÈHXÛÙ\ˆ™XYÈ
+\ÈH[]HÛÛİ\œÈ[ˆ[™^Y^\™B‹ËÈXİX[H\Ù\Ë[™HÛÙX›ÛÚÈÙˆHÛÛ\™\ÜÙYÛ™JK™]™\ˆİ™\ˆXÛÙY^[ËÛÈš^[™ÈB‹ËÈXÛÙ\ˆYÈØ[ˆ™]™\ˆÚ[[H[˜[Y]HHXÚË‚‹ËÂ‹ËÈHØÚ[YH\È™\œÚ[Û™Y
+Õ^\™R\Ú™\œÚ[ÛŠKˆXÚÜÈ\[™Ûˆ]›Üˆ]™\ˆÚ[™ÙH]Û›HB‹ËÈY[™ÈH™]È™\œÚ[Û‹™]™\ˆHY][™È™\œÚ[ÛˆKˆØÜËÕVT‘KTPÒÔË›Y[ˆ™X[XÛÛ\\ÈB‹ËÈÜXÚYšXØ][Û‹‚ˆÜ˜YÛXHÛ˜ÙB‚ˆÚ[˜ÛYHÜİY‚ˆÚ[˜ÛYHÜİ[‚ˆÚ[˜ÛYHš[\Ş\İ[O‚ˆÚ[˜ÛYHY[[ÜO‚ˆÚ[˜ÛYHİš[™Ï‚ˆÚ[˜ÛYH[›Ü™\™YÛX\‚ˆÚ[˜ÛYH[›Ü™\™YÜÙ]‚ˆÚ[˜ÛYH™XİÜ‚‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹Ü™Ëš‚ˆÚ[˜ÛYH™™X[KÜ™[™\‹İ^\™Kš‚‚›˜[Y\ÜXÙH™X[Nœ™[™\ˆÂ‚˜ÛÛœİ^ˆİZ[Ì—İÕ^\™R\Ú™\œÚ[ÛˆHNÂ‚‹ËÈÚ]HÚ]™[ˆÙYYÜš][ˆœ›ÛHHX›\ÚY[ÛÜš]H\ØÜš\[Û‹‚œİZ[İ
+ÛÛœİ›ÚY
+ˆ]KİœÚ^™WİÚ^™KİZ[İÙYYH
+NÂ‚‹ËÈH]Hİš[™È™\œÚ[ÛˆH\Ú\È
+ÙYHØÜËÕVT‘KTPÒÔË›Y
+Kˆ[\HÚ[ˆH^\™HÛİ[™XY‹ËÈİ]ÚYHšY[ÈY[[ÜKÚXÚ\È[ÛÈÚ[ˆHXÛÙ\ˆ™Y\Ù\È]‚œİ™XİÜİZ[İˆ^\™WÚ\ÚÚ[œ]
+ÛÛœİ^\™R[™›Éˆ[™›ËÛÛœİİZ[İ
+ˆœ˜[KˆİœÚ^™Wİœ˜[WÜÚ^™KÛÛœİİZ[Ì—İ
+ˆ[]JNÂ‹ËÈ
+ÙYY
+HÙˆ^\™WÚ\ÚÚ[œ]ˆ˜[ÙHÚ[ˆ\™H\È›İ[™ÈÈ\Ú‚˜›ÛÛ^\™WÚ\Ú
+ÛÛœİ^\™R[™›Éˆ[™›ËÛÛœİİZ[İ
+ˆœ˜[KİœÚ^™Wİœ˜[WÜÚ^™KˆÛÛœİİZ[Ì—İ
+ˆ[]KİZ[İ	ˆİ]
+NÂ‚‹ËÈŒMMMH‹MH‹‹]]Œˆ‹˜[\‹œ[‹œ[‹™Yš^YœHˆÚ[ˆÛÛ\™\ÜÙY[™‹ËÈİY™š^Y›[HˆÚ[ˆZ\X\YˆœMM[[H‹‚œİœİš[™È^\™WÙ›Ü›X]Û˜[YJÛÛœİ^\™R[™›Éˆ[™›ÊNÂ‹ËÈÏ—Ï›Ü›X]—ÏMˆ^YÚ]Ï‹œ™È‹ˆÛ›HH\ÚY\ˆH\İ[™\œØÛÜ™HY[YšY\ÈB‹ËÈ^\™NÈH™\İ\È›ÜˆH\œÛÛˆY][™ÈHXÚË‚œİœİš[™È^\™WÙš[WÛ˜[YJÛÛœİ^\™R[™›Éˆ[™›ËİZ[İ\Ú
+NÂ‹ËÈH\ÚHXÚÈš[Hİ[™È›Ü‹™XYœ›ÛHHMˆ^YÚ]È™]ÙY[ˆH\İ	×ÉÈ[™‹œ™È‹‚˜›ÛÛ\œÙWİ^\™WÙš[WÛ˜[YJÛÛœİİœİš[™Éˆš[WÛ˜[YKİZ[İ	ˆ\Ú
+NÂ‚‹ËÈÚ]H^\™HØXÚHÛÛœİ[ÈÛˆ]™\HXÛÙKˆ[˜Xİ]™H
+[™œ™YJH[›\ÜÈHXÚÈÜˆH[\‹ËÈ\™XİÜH\È™Y[ˆÚ]™[‹‚˜Û\ÜÈ^\™T™\XÙ\ˆÂœX›XÎ‚ˆËÈ[™^\È]™\H
+—Ï\Ú‹œ™Ø[™\ˆ\˜™Xİ\œÚ]™[KÛ˜ÙNˆÛÚİ\È™]™\ˆİXÚHš[BˆËÈŞ\İ[HY\Ø\™Ëˆ™]\›œÈ˜[ÙH
+Ú]HY\ÜØYÙJHÚ[ˆH\™XİÜHØ[››İ™H™XY‚ˆ›ÛÛÜ[—ÜXÚÊÛÛœİİ™š[\Ş\İ[Nœ]	ˆ\‹İœİš[™Êˆ\œ›ÜˆH[‹›ÛÛZHH˜[ÙJNÂˆ›ÛÛZWİ^\™JİZ[İ\Ú
+HÛÛœİÈ™]\›ˆZWÚ\Ú\×Ë˜ÛÛZ[œÊ\Ú
+NÈBˆ›ÛÛÛÛZ[œÊİZ[İ\Ú
+HÛÛœİÈ™]\›ˆ[™^Ë˜ÛÛZ[œÊ\Ú
+NÈBˆİœÚ^™Wİ™[ØY
+İœÚ^™WİYÙ]HİœÚ^™WİÌLHŒ
+NÂˆËÈXXÚ\İ[˜İ^\™H\ÈÜš][ˆÈ\˜Û˜ÙK\È[ˆ‘ĞH‘ÈÙˆ]ÈÜ]™[ˆš[\ÂˆËÈ[™XYH\™H
+œ›ÛH[ˆX\›Y\ˆ[ŠH\™H›İÜš][ˆYØZ[‹‚ˆ›ÛÛÙ]Ù[\Ù\ŠÛÛœİİ™š[\Ş\İ[Nœ]	ˆ\‹İœİš[™Êˆ\œ›ÜˆH[ŠNÂ‚ˆ›ÛÛXİ]™J
+HÛÛœİ›Ù^Ù\È™]\›ˆ™\XÚ[™Ê
+H[\[™Ê
+NÈBˆ›ÛÛ™\XÚ[™Ê
+HÛÛœİ›Ù^Ù\È™]\›ˆZ[™^Ë™[\J
+NÈBˆ›ÛÛ[\[™Ê
+HÛÛœİ›Ù^Ù\È™]\›ˆY[\Ù\—Ë™[\J
+NÈBˆİœÚ^™WİXÚ×ÜÚ^™J
+HÛÛœİ›Ù^Ù\È™]\›ˆ[™^ËœÚ^™J
+NÈB‚ˆËÈH™\XÙ[Y[[XYÙH›Üˆ\ÚØYYÛˆš\œİ\ÙH[™[ˆÙ\Üˆ[Ú[ˆHXÚÂˆËÈ\È›Û™H
+Üˆ]Èš[HØ[››İ™H™XYÚXÚ\È™\ÜYÛ˜ÙJK‚ˆÛÛœİ™Î’[XYÙJˆš[™
+ÛÛœİ^\™R[™›Éˆ[™›ËİZ[İ\Ú
+NÂˆËÈÜš]\È^[Ø
+HXÛÙYÜ]™[
+H[›\ÜÈ\È\ÚØ\È[\Y™Y›Ü™K‚ˆ›ÚY[\
+ÛÛœİ^\™R[™›Éˆ[™›ËİZ[İ\ÚÛÛœİİ™XİÜİZ[Ì—İ‰ˆ^[ÊNÂ‚ˆËÈ[ˆİ]\İXÜË›ÜˆH[™[Ù‹\[ˆ™\Ü‚ˆİZ[Ì—İ™\XÙYHÈËÈXÛÙ\ÈÙ\™Yœ›ÛHHXÚÂˆİZ[Ì—İ™\XÙWÙ˜Z[YHÈËÈXÚÈš[\È]Ûİ[›İØYˆİZ[Ì—İ[\YHÈËÈš[\ÈÜš][‚ˆİX›H\ÚÛ\ÈHØYÛ\ÈH[\Û\ÈHÂˆİZ[İ\ÚYHÂ‚ˆËÈ]\ÈÙˆXÛÙY™\XÙ[Y[[XYÙ\ÈÙ\[ˆY[[ÜNÈ™^[Û™\ÈYÙ][ˆ[XYÙH\ÈØYYˆËÈYØZ[ˆœ›ÛH\ÚÈXXÚ[YHHØXÚH\ÚÜÈ
+Y\ˆH[]HÚ[™ÙKØ^JK‚ˆİœÚ^™Wİ™]Z[—ØYÙ]HİœÚ^™WİÌ_HÌÂ‚œš]˜]N‚ˆİXİØYYÂˆ›ÛÛ˜Z[YH˜[ÙNÂˆ™Î’[XYÙH[XYÙNÂˆNÂˆİ[›Ü™\™YÛX\İZ[İİ™š[\Ş\İ[Nœ]ˆ[™^ÎÂˆİ[›Ü™\™YÛX\İZ[İİ[š\]YWÜØYYˆØYYÎÂˆİœÚ^™Wİ™]Z[™YØ]\×ÈHÂˆ™Î’[XYÙHØÜ˜]ÚÎÈËÈ[ˆ[XYÙHİ™\ˆHYÙ]]™\È\™H[[H™^ØYˆİ™š[\Ş\İ[Nœ][\Ù\—ÎÂˆİ[›Ü™\™YÜÙ]İZ[İˆ[\YÎÂˆİ[›Ü™\™YÜÙ]İZ[İˆZWÚ\Ú\×ÎÂŸNÂ‚ŸHËÈ˜[Y\ÜXÙH™X[Nœ™[™\‚

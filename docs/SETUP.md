@@ -1,76 +1,15 @@
-# MSR HD 1.5.0 â€” Setup and rewind
-
-MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix
-
-Open **Start-MSR.cmd**, select graphics settings, then **Save and play**. The
-launcher supports GPU selection, 4:3/16:9/21:9/32:9, high resolutions, AF16,
-optional 4Ã— supersampling and HD world/menu/vehicle packs. Fresh profiles use Original 640x480 / 4:3, automatic GPU, native materials and
-rewind disabled. Balanced/Quality enable HD enhancements; enable rewind under Gameplay. Existing
-profiles are preserved; enable rewind under Gameplay when upgrading an older
-profile that did not have this option.
-
-## Rewind controls
-
-Hold **Backspace**, or press and hold the **right stick button**, to watch recorded
-game pictures backwards. Release to continue. At the oldest available picture,
-the preview stops moving until release. Enable or disable this under **Gameplay**.
-History is limited by time and memory, up to 15 seconds. Memory-card writes and
-storage/media or controller-topology changes clear history.
-
-Pictures stay on the GPU as full-colour images, with adaptive resolution up to
-2560 pixels wide. This replaces the earlier 640-pixel preview and CPU copies that
-slowed high-resolution supersampled play and audio. It is not a native 5K video.
-The last preview stays visible until a complete restored game frame is ready.
-
-Optional precise re-entry replays recorded inputs to the chosen picture. If its
-verification fails, the saved checkpoint is restored instead of terminating the
-game. Precise refinement then stays disabled until restarting; visible rewind
-continues, with entry roughly up to a quarter second earlier. Refinement remains
-experimental and cannot guarantee identical replay in every mode or input sequence.
-
-Repeated rewinds, rewind to the oldest state, several camera perspectives,
-improved sound/tempo and picture quality have been confirmed by the player.
-Automated testing includes three rewinds and deliberately injected recovery.
-
-## Other controls and data
-
-Open the Windows launcher's **Controllers** tab before starting the game. Choose
-**Xbox Series X Controller** (or your device), or use Automatic: the first deliberate
-button press selects player one. Device selection is remembered by SDL GUID.
-Choose Automatic/Xbox/PlayStation/Nintendo Switch button names. These are positional;
-the game's original Dreamcast-button artwork is unchanged.
-
-The table contains all primary gamepad and keyboard bindings. Select a controller
-cell and choose its input, or click **Record input**, release controls and press a
-button/move a stick. Select a keyboard cell to record/type a key. Escape cancels
-recording. The table scrolls to the remaining controls. Dead zone and keyboard
-trigger smoothing are editable. Restore defaults resets primary slots; alternate
-bindings are retained. **Save and play** saves changes.
-
-F1/Select no longer opens the old binding overlay when started through the Windows
-launcher. Direct/RecompLauncher starts retain a compact fallback. Default keyboard
-controls use arrows, Z/X/A/S, Return and Q/W. Alt+Enter toggles fullscreen. The launcher retains the original
-cheat options and their separate cheat memory card.
-
-Settings, bindings and memory cards are under `data`. Frame interpolation is disabled to avoid original-menu flicker. This setting
-does not turn the approximately 30-FPS game into native 60 FPS.
-The release is tested on the owner's game and an RX 7900 XT; performance on other
-hardware and in all modes is not guaranteed. If a problem occurs, preserve
-`data/logs/run.log`, `data/last-run.log` and `data/last-run-errors.log` before launching again.
-
-Both local installers contain this setup guide. Only the ROM-free distribution
-and cleaned source are published to GitHub. See `RELEASE-NOTES.md` and the source
-documentation for validation details and build limitations.
-
-## Portable and managed data
-
-Start-Portable.cmd remembers the external disc path in data/disc-path.txt and keeps
-standalone files beside the executable (portable.txt opts in). Move the whole
-folder to retain them. RecompLauncher uses its managed recompdata root instead.
-Existing data is never automatically moved between those two roots. Native
-settings.ini includes English comments; graphics.json stores Windows-launcher
-choices and remains valid JSON. Back up the entire data folder before upgrading.
-
-## Image quality
-
-Open **Image quality** in the launcher to toggle stable texture filtering and spatial edge smoothing, and select Off, Low or Moderate image sharpening. Original disables these options; Balanced and Quality enable mild settings. Spatial AA automatically skips images downsampled from a higher resolution. See RENDERER-QUALITY-PREVIEW.md for details.
+Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çHÈTÔˆKKŒH8 %Ù]\[™™]Ú[™BƒB“TÔˆHY]›ÜÛ\Èİ™Y]˜XÙ\ˆ™X[XØ\İËTÜHY™[Z^BƒB“Ü[ˆ
+Š”İ\STÔ‹˜ÛY
+Š‹Ù[XİÜ˜\XÜÈÙ][™ÜË[ˆ
+Š”Ø]™H[™^JŠ‹ˆCB›][˜Ú\ˆİ\ÜÈÔHÙ[Xİ[Û‹ŒËÌMKÌŒNKÌÌKYÚ™\ÛÛ][ÛœËQŒM‹B›Ü[Û˜[0åÈİ\\œØ[\[™È[™ÛÜ›ÛY[Kİ™ZXÛHXÚÜËˆœ™\Ú›Ùš[\È\ÙHÜšYÚ[˜[ÈŒË]]ÛX]XÈÔK˜]]™HX]\šX[È[™Bœ™]Ú[™\ØX›Yˆ˜[[˜ÙYÔ]X[]H[˜X›H[š[˜Ù[Y[ÎÈ[˜X›H™]Ú[™[™\ˆØ[Y\^Kˆ^\İ[™ÃBœ›Ùš[\È\™H™\Ù\™YÈ[˜X›H™]Ú[™[™\ˆØ[Y\^HÚ[ˆ\Ü˜Y[™È[ˆÛ\ƒBœ›Ùš[H]Y›İ]™H\ÈÜ[Û‹ƒBƒBˆÈÈ™]Ú[™ÛÛ›ÛÃBƒB’Û
+Š˜XÚÜÜXÙJŠ‹Üˆ™\ÜÈ[™ÛH
+ŠœšYÚİXÚÈ]ÛŠŠ‹ÈØ]Ú™XÛÜ™YB™Ø[YHXİ\™\È˜XÚİØ\™Ëˆ™[X\ÙHÈÛÛ[YKˆ]HÛ\İ]˜Z[X›HXİ\™KBH™]šY]ÈİÜÈ[İš[™È[[™[X\ÙKˆ[˜X›HÜˆ\ØX›H\È[™\ˆ
+Š‘Ø[Y\^JŠ‹ƒB’\İÜH\È[Z]YH[YH[™Y[[ÜK\ÈMHÙXÛÛ™ËˆY[[ÜKXØ\™Üš]\È[™BœİÜ˜YÙKÛYYXHÜˆÛÛ›Û\‹]ÜÛÙŞHÚ[™Ù\ÈÛX\ˆ\İÜKƒBƒB”Xİ\™\Èİ^HÛˆHÔH\È[XÛÛİ\ˆ[XYÙ\ËÚ]Y\]™H™\ÛÛ][Ûˆ\ÃBŒMŒ^[ÈÚYKˆ\È™\XÙ\ÈHX\›Y\ˆ\^[™]šY]È[™ÔHÛÜY\È]BœÛİÙYYÚ\™\ÛÛ][Ûˆİ\\œØ[\Y^H[™]Y[Ëˆ]\È›İH˜]]™HRÈšY[ËƒB•H\İ™]šY]Èİ^\Èš\ÚX›H[[HÛÛ\]H™\İÜ™YØ[YHœ˜[YH\È™XYKƒBƒB“Ü[Û˜[™XÚ\ÙH™KY[H™\^\È™XÛÜ™Y[œ]ÈÈHÚÜÙ[ˆXİ\™KˆYˆ]ÃB™\šYšXØ][Ûˆ˜Z[ËHØ]™YÚXÚÜÚ[\È™\İÜ™Y[œİXYÙˆ\›Z[˜][™ÈCB™Ø[YKˆ™XÚ\ÙH™Yš[™[Y[[ˆİ^\È\ØX›Y[[™\İ\[™ÎÈš\ÚX›H™]Ú[™B˜ÛÛ[Y\ËÚ][H›İYÚH\ÈH]X\\ˆÙXÛÛ™X\›Y\‹ˆ™Yš[™[Y[™[XZ[œÃB™^\š[Y[[[™Ø[››İİX\˜[YHY[XØ[™\^H[ˆ]™\H[ÙHÜˆ[œ]Ù\]Y[˜ÙKƒBƒB”™\X]Y™]Ú[™Ë™]Ú[™ÈHÛ\İİ]KÙ]™\˜[Ø[Y\˜H\œÜXİ]™\ËBš[\›İ™YÛİ[™İ[\È[™Xİ\™H]X[]H]™H™Y[ˆÛÛ™š\›YYHH^Y\‹ƒB]]ÛX]Y\İ[™È[˜ÛY\È™YH™]Ú[™È[™[X™\˜][H[š™XİY™XÛİ™\KƒBƒBˆÈÈİ\ˆÛÛ›ÛÈ[™]CBƒB“Ü[ˆHÚ[™İÜÈ][˜Ú\‰ÜÈ
+ŠÛÛ›Û\œÊŠˆXˆ™Y›Ü™Hİ\[™ÈHØ[YKˆÚÛÜÙCBŠŠ–›ŞÙ\šY\ÈÛÛ›Û\ŠŠˆ
+Üˆ[İ\ˆ]šXÙJKÜˆ\ÙH]]ÛX]XÎˆHš\œİ[X™\˜]CB˜]Ûˆ™\ÜÈÙ[XİÈ^Y\ˆÛ™Kˆ]šXÙHÙ[Xİ[Ûˆ\È™[Y[X™\™YHÑÕRQƒBÚÛÜÙH]]ÛX]XËÖ›ŞÔ^Tİ][Û‹Óš[[™ÈİÚ]Ú]Ûˆ˜[Y\Ëˆ\ÙH\™HÜÚ][Û˜[ÃBHØ[YIÜÈÜšYÚ[˜[™X[XØ\İX]Ûˆ\ÛÜšÈ\È[˜Ú[™ÙYƒBƒB•HX›HÛÛZ[œÈ[š[X\HØ[Y\Y[™Ù^X›Ø\™š[™[™ÜËˆÙ[XİHÛÛ›Û\ƒB˜Ù[[™ÚÛÜÙH]È[œ]ÜˆÛXÚÈ
+Š”™XÛÜ™[œ]
+Š‹™[X\ÙHÛÛ›ÛÈ[™™\ÜÈCB˜]Û‹Û[İ™HHİXÚËˆÙ[XİHÙ^X›Ø\™Ù[È™XÛÜ™İ\HHÙ^Kˆ\ØØ\HØ[˜Ù[ÃBœ™XÛÜ™[™ËˆHX›HØÜ›ÛÈÈH™[XZ[š[™ÈÛÛ›ÛËˆXY›Û™H[™Ù^X›Ø\™BšYÙÙ\ˆÛ[Ûİ[™È\™HY]X›Kˆ™\İÜ™HY˜][È™\Ù]Èš[X\HÛİÎÈ[\›˜]CB˜š[™[™ÜÈ\™H™]Z[™Yˆ
+Š”Ø]™H[™^JŠˆØ]™\ÈÚ[™Ù\ËƒBƒB‘ŒKÔÙ[Xİ›ÈÛ™Ù\ˆÜ[œÈHÛš[™[™Èİ™\›^HÚ[ˆİ\Y›İYÚHÚ[™İÜÃB›][˜Ú\‹ˆ\™XİÔ™XÛÛ\][˜Ú\ˆİ\È™]Z[ˆHÛÛ\Xİ˜[˜XÚËˆY˜][Ù^X›Ø\™B˜ÛÛ›ÛÈ\ÙH\œ›İÜË‹ÖĞKÔË™]\›ˆ[™KÕËˆ[
+Ñ[\ˆÙÙÛ\È[ØÜ™Y[‹ˆH][˜Ú\ˆ™]Z[œÈHÜšYÚ[˜[B˜ÚX]Ü[ÛœÈ[™Z\ˆÙ\\˜]HÚX]Y[[ÜHØ\™ƒBƒB”Ù][™ÜËš[™[™ÜÈ[™Y[[ÜHØ\™È\™H[™\ˆ]Xˆœ˜[YH[\œÛ][Ûˆ\È\ØX›YÈ]›ÚYÜšYÚ[˜[[Y[H›XÚÙ\‹ˆ\ÈÙ][™ÃB™Ù\È›İ\›ˆH\›Ş[X][HÌQ”ÈØ[YH[È˜]]™HŒ”ËƒB•H™[X\ÙH\È\İYÛˆHİÛ™\‰ÜÈØ[YH[™[ˆ–ÎLÈ\™›Ü›X[˜ÙHÛˆİ\ƒBš\™Ø\™H[™[ˆ[[Ù\È\È›İİX\˜[YYˆYˆH›Ø›[HØØİ\œË™\Ù\™CB˜]KÛÙÜËÜ[‹›ÙØ]KÛ\İ\[‹›ÙØ[™]KÛ\İ\[‹Y\œ›ÜœË›ÙØ™Y›Ü™H][˜Ú[™ÈYØZ[‹ƒBƒB›İØØ[[œİ[\œÈÛÛZ[ˆ\ÈÙ]\İZYKˆÛ›HH“ÓKYœ™YH\İšX][ÛƒB˜[™ÛX[™YÛİ\˜ÙH\™HX›\ÚYÈÚ]X‹ˆÙYH‘SPTÑKS“ÕTË›Y[™HÛİ\˜ÙCB™Øİ[Y[][Ûˆ›Üˆ˜[Y][Ûˆ]Z[È[™Z[[Z]][ÛœËƒBƒBˆÈÈÜX›H[™X[˜YÙY]CBƒB”İ\TÜX›K˜ÛY™[Y[X™\œÈH^\›˜[\ØÈ][ˆ]KÙ\ØË\][™ÙY\ÃBœİ[™[Û™Hš[\È™\ÚYHH^Xİ]X›H
+ÜX›KÜÈ[ŠKˆ[İ™HHÚÛCB™›Û\ˆÈ™]Z[ˆ[Kˆ™XÛÛ\][˜Ú\ˆ\Ù\È]ÈX[˜YÙY™XÛÛ\]H›Ûİ[œİXYƒB‘^\İ[™È]H\È™]™\ˆ]]ÛX]XØ[H[İ™Y™]ÙY[ˆÜÙHÛÈ›ÛİËˆ˜]]™CBœÙ][™ÜËš[šH[˜ÛY\È[™Û\ÚÛÛ[Y[ÎÈÜ˜\XÜËšœÛÛˆİÜ™\ÈÚ[™İÜË[][˜Ú\ƒB˜ÚÚXÙ\È[™™[XZ[œÈ˜[Y”ÓÓ‹ˆ˜XÚÈ\H[\™H]H›Û\ˆ™Y›Ü™H\Ü˜Y[™ËƒBƒBˆÈÈ[XYÙH]X[]CBƒB“Ü[ˆ
+Š’[XYÙH]X[]JŠˆ[ˆH][˜Ú\ˆÈÙÙÛHİX›H^\™Hš[\š[™È[™Ü]X[YÙHÛ[Ûİ[™Ë[™Ù[XİÙ™‹İÈÜˆ[Ù\˜]H[XYÙHÚ\œ[š[™ËˆÜšYÚ[˜[\ØX›\È\ÙHÜ[ÛœÎÈ˜[[˜ÙY[™]X[]H[˜X›HZ[Ù][™ÜËˆÜ]X[PH]]ÛX]XØ[HÚÚ\È[XYÙ\ÈİÛœØ[\Yœ›ÛHHYÚ\ˆ™\ÛÛ][Û‹ˆÙYH‘S‘T‘T‹TUPSUKT‘U’QUË›Y›Üˆ]Z[ËƒB

@@ -1,584 +1,725 @@
-// See texture_cache.h.
-#include "dream/render/vk/texture_cache.h"
-#include <iterator>
+Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çKËÈH™X[XÛÛ\ÛÜ™H][˜Ú\ˆ^[œÚ[ÛˆÙ][™ÜË˜\™K[][˜ÚY˜][ËÚY\ØÜ™Y[ˆ[™B‹ËÈ™\Ù[][Û‹ˆ[šÙY[È]™\HÜ^Xİ]X›H
+ÛXZÙKÑ™X[XÛÛ\Ü˜ÛXZÙJKƒB‹ËÃB‹ËÈ›YÜÈ]YÈ
+KZ[\İÈ[H[™\ˆ™™X[XÛÛ\ŠNƒB‹ËÈK]ÚY\ØÜ™Y[ˆÈK[›Ë]ÚY\ØÜ™Y[ˆİ™\œšYHHØ]™YÙ][™È›Üˆ\È[ƒB‹ËÈKYš]]\˜›ŞÜ›Üİ™]ÚİÈHXİ\™Hš[ÈHÚ[™İÃB‹ËÈK\Ù]ÑVOUSQHİ™\œšYH[HÙ][™È›Üˆ\È[ƒB‹ËÈK\Ø]™K\Ù][™ÜÈÜš]H\È[‰ÜÈİ™\œšY\È˜XÚÈÈHÙ][™ÜÈš[CB‹ËÈK\Ù][™ÜÈ’SH\ÙH’SH[œİXYÙˆH\‹]\Ù\ˆÙ][™ÜÈš[CB‹ËÈK[][˜Ú\ˆÈK[›Ë[][˜Ú\ˆÜ[ˆ
+ÜˆÚÚ\
+HH][˜Ú\ˆÚ[™İÈ
+ØÜËÑ”“Ó•S‘›Y
+CB‹ËÈK[][˜Ú\‹\ØÜ™Y[œÚİ’SKœ™È™[™\ˆHœ›Û[™	ÜÈØÜ™Y[œÈÈ‘ÜÈ[™^]B‹ËÈK[][˜Ú\‹\ØÜ™Y[ˆSQHHØÜ™Y[ˆÈÜ[ˆÈÈØ\\™H
+K[][˜Ú\‹]Xˆ[X\ÊCB‹ËÈ[ˆHÚ[™İË\ØØ\HÜˆHY	ÜÈÙ[XİĞ˜XÚÈÜ[œÈHÙ][™ÜÈ[™[İ™\ˆH[›š[™ÈØ[YKƒB‹ËÈK[][˜Ú\‹\Ú^™HŞH][˜Ú\ˆÚ[™İÉÜÈÚ^™H
+Y˜][LÌŒ
+CB‹ËÈÙ][™ÜÈ]\›œÈ[È[™Ú[™H›YÜÎˆ^\™WÜXÚË[\İ^\™\È
+ØÜËÕVT‘KTPÒÔË›Y
+KB‹ËÈ[X›H
+K\[X›JK[ÙÈ
+K[[ÙØÜËÓSÑË›Y
+K\ÜXİ[ØÜ™Y[‹ØØ[KƒBˆÚ[˜ÛYH]ÛZXÏƒBˆÚ[˜ÛYH]]^ƒBˆÚ[˜ÛYH[ÛÜš]OƒBˆÚ[˜ÛYHÛX]ƒBˆÚ[˜ÛYHÜİ[ÏƒBˆÚ[˜ÛYHÜİXƒBˆÚ[˜ÛYHÜİš[™ÏƒBˆÚ[˜ÛYHš[\Ş\İ[OƒBˆÚ[˜ÛYHY[[ÜOƒBˆÚ[˜ÛYHİš[™ÏƒBˆÚ[˜ÛYH[›Ü™\™YÛX\ƒBˆÚ[˜ÛYH™XİÜƒBƒBˆÚ[˜ÛYH™™X[KÜ™[™\‹Ù\Ü^WÛ\İšƒBˆÚ[˜ÛYH™™X[KÜ[[YKÚÜİÙ^šƒBˆÚ[˜ÛYH™™X[KÜ[[YKÜŞ\İ[KšƒBˆÚ[˜ÛYH™™X[XÛÛ\ÜÜšƒBˆÚ[˜ÛYH™™X[XÛÛ\ÚYšƒBˆÚ[˜ÛYH™™X[XÛÛ\ÜÚ\œ™šƒBˆÚ[˜ÛYH™™X[XÛÛ\ÜÙ][™ÜËšƒBƒBˆÚ[˜ÛYH™™X[XÛÛ\Ùœ›Û[™šƒBƒBˆÚY›™Yˆ‘PSPÓÓTÕ‘T”ÒSÓƒBˆÙYš[™H‘PSPÓÓTÕ‘T”ÒSÓˆÈƒBˆÙ[™YƒBƒBˆÚYˆ×Ú\×Ú[˜ÛYJ™™X[KÜ™[™\‹İšËÜ™\Ù[šŠH	‰ˆYš[™Y
+‘PSWÕÒUÔ‘S‘T‘TŠCBˆÚ[˜ÛYH™™X[KÜ™[™\‹İšËÜ™\Ù[šƒBˆÙYš[™H‘PSPÓÓTÒT×Ô‘TÑS•TˆCBˆÙ[™YƒBƒBˆÚY™YˆÕÒSŒÌƒBˆÙYš[™HÒSŒÌ—ÓPS—ĞS‘ÓQPSƒBˆÙYš[™H“ÓRS“PVBˆÚ[˜ÛYHÚ[™İÜËšƒBˆÚ[˜ÛYH[ËšƒBˆÙ[ÙCBˆÚ[˜ÛYH[š\İšƒBˆÙ[™YƒBƒB›˜[Y\ÜXÙH™X[XÛÛ\ÃBƒB›˜[Y\ÜXÙHÃBƒB˜ÛÛœİÜ[™›Êˆ×ÜÜH[ÃB”Ù][™ÜÈ×ÜÙ][™ÜÎÃB‹ËÈ[˜İ[Û‹[ØØ[ˆHÜ	ÜÈÙ[™\˜]Y[š]X[\Ù\ˆX^H[ˆ™Y›Ü™H\Èš[IÜÈÛØ˜[ËƒBœİœİš[™ÉˆÜİ™\œÚ[Û—Ü™YŠ
+HÃBˆİ]XÈİœİš[™ÈÃBˆ™]\›ˆÃBŸCBƒB‹ËÈ™™X[XÛÛ\ŒKŒ0­ÈÛİ[Ø[X\ˆŒKŒ‹›İÛK[Y[ˆH][˜Ú\‹ƒBœİœİš[™È™\œÚ[Û—Û[™J
+HÃBˆİœİš[™ÈˆHİœİš[™Ê™™X[XÛÛ\ŠH
+È‘PSPÓÓTÕ‘T”ÒSÓÃBˆYˆ
+×ÜÜ	‰ˆ×ÜÜO]JCBˆˆ
+ÏHİœİš[™ÊˆÌ—ÈŠH
+È×ÜÜO]H
+ÃBˆ
+Üİ™\œÚ[Û—Ü™YŠ
+K™[\J
+HÈİœİš[™Ê
+Hˆˆˆ
+ÈÜİ™\œÚ[Û—Ü™YŠ
+JNÃBˆ™]\›ˆÃBŸCBƒBœİ™š[\Ş\İ[Nœ]^WÙ\ŠÛÛœİİœİš[™Éˆ\™İŒ
+HÃBˆÚY™YˆÕÒSŒÌƒBˆØÚ\—İY–ÓPVÔUNÃBˆÛÛœİÓÔ‘ˆHÙ][Ù[Qš[S˜[YUÊ[‹Y‹PVÔU
+NÃBˆYˆ
+ˆˆ	‰ˆˆPVÔU
+CBˆ™]\›ˆİ™š[\Ş\İ[Nœ]
+YŠKœ\™[Ü]
 
-#include "dream/render/png.h"
-#include "dream/render/mip_chain.h"
+NÃBˆÙ[™YƒBˆİ™\œ›Ü—ØÛÙHXÎÃBˆ]]ÈHİ™š[\Ş\İ[N˜XœÛÛ]J\™İŒXÊNÃBˆ™]\›ˆXÈÈİ™š[\Ş\İ[N˜İ\œ™[Ü]
 
-#include <cstdlib>
-#include <algorithm>
-#include <chrono>
-#include <cstdio>
-#include <cstring>
+Hˆœ\™[Ü]
 
-#include "dream/render/tsp.h"
+NÃBŸCBƒB˜›ÛÛ\×Ù›YÊÛÛœİİ™XİÜİœİš[™Ï‰ˆKÛÛœİÚ\ŠˆŠHÃBˆ™]\›ˆİ™š[™
+K˜™YÚ[Š
+KK™[™
 
-namespace dream::render::vk {
+KŠHOHK™[™
 
-namespace {
+NÃBŸCBƒBœİœİš[™È›Y×İ˜[YJÛÛœİİ™XİÜİœİš[™Ï‰ˆKÛÛœİÚ\ŠˆŠHÃBˆ›Üˆ
+İœÚ^™WİHHNÈH
+ÈHKœÚ^™J
+NÈ
+ÊÚJCBˆYˆ
+VÚWHOHŠCBˆ™]\›ˆVÚH
+ÈWNÃBˆ™]\›ˆßNÃBŸCBƒB‹ËÈ™[[İ™\È]™\H˜
+[™]È˜[YHÚ[ˆZÙ\×İ˜[YX
+HÛÈH[™Ú[™H™]™\ˆÙY\ÈH›YËƒB›ÚY›ÜÙ›YÊİ™XİÜİœİš[™Ï‰ˆKÛÛœİÚ\Šˆ‹›ÛÛZÙ\×İ˜[YJHÃBˆ›Üˆ
+İœÚ^™WİHHNÈHKœÚ^™J
+NÊHÃBˆYˆ
+VÚWHOHŠCBˆK™\˜\ÙJK˜™YÚ[Š
+H
+Èİ]X×ØØ\İİœ™Y™—İŠJKBˆK˜™YÚ[Š
+H
+Èİ]X×ØØ\İİœ™Y™—İŠİ›Z[ŠKœÚ^™J
+KH
+È
+ZÙ\×İ˜[YHÈˆˆJJJJNÃBˆ[ÙCBˆ
+ÊÚNÃBˆCBŸCBƒB‹ËÈ[X›X
+LLY˜][L
+HOˆK\[X›HÈ›Û[YX
+LL
+HOˆK]›Û[YHÈ[ÙÈHK˜OˆK[[ÙÛÛ™šYÈ\‹Û[ÙËØH‹‹ƒB‹ËÈ
+š\œİÚ[œËØÜËÓSÑË›Y
+KˆH›YÈH\Ù\ˆ\ÜÙYÚ[œÈİ™\ˆHÙ][™ËƒB›ÚYYÚ[œ]Ø[™Û[ÙÙ›YÜÊİ™XİÜİœİš[™Ï‰ˆ\™ÜËBˆÛÛœİİ™š[\Ş\İ[Nœ]	ˆÛÛ™šY×Ù\ŠHÃBˆYˆ
+Z\×Ù›YÊ\™ÜË‹K\[X›HŠH	‰ˆY×ÜÙ][™ÜË™Ù]
+œ[X›HŠK™[\J
+JHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹K\[X›HŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊİ×Üİš[™Êİ˜Û[\
+×ÜÙ][™ÜË™Ù]Ú[
+œ[X›H‹L
+KL
+JJNÃBˆCBˆYˆ
+Z\×Ù›YÊ\™ÜË‹K]›Û[YHŠH	‰ˆY×ÜÙ][™ÜË™Ù]
+›Û[YHŠK™[\J
+JHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹K]›Û[YHŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊİ×Üİš[™Êİ˜Û[\
+×ÜÙ][™ÜË™Ù]Ú[
+›Û[YH‹L
+KL
+JJNÃBˆCBˆYˆ
+Z\×Ù›YÊ\™ÜË‹K\ÛÙXÛ\ŠH	‰ˆ×ÜÙ][™ÜË™Ù]
+˜Û\‹š\™ŠHOHœÛÙŠCBˆ\™ÜËœ\ÚØ˜XÚÊ‹K\ÛÙXÛ\ŠNÃBˆYˆ
+\×Ù›YÊ\™ÜË‹K[[ÙŠJCBˆ™]\›ÃBˆÛÛœİİœİš[™È[ÙÈH×ÜÙ][™ÜË™Ù]
+›[ÙÈŠNÃBˆİœÚ^™Wİ]HÃBˆÚ[H
+][ÙËœÚ^™J
+JHÃBˆİœÚ^™WİÛÛ[XHH[ÙË™š[™
+	Ë	Ë]
+NÃBˆYˆ
+ÛÛ[XHOHİœİš[™Î›œÜÊCBˆÛÛ[XHH[ÙËœÚ^™J
+NÃBˆİœİš[™È˜[YHH[ÙËœİXœİŠ]ÛÛ[XHH]
+NÃBˆ]HÛÛ[XH
+ÈNÃBˆÛÛœİ]]ÈˆH˜[YK™š[™Ùš\œİÛ›İÛÙŠˆŠNÃBˆYˆ
+ˆOHİœİš[™Î›œÜÊCBˆÛÛ[YNÃBˆ˜[YHH˜[YKœİXœİŠ‹˜[YK™š[™Û\İÛ›İÛÙŠˆŠHHˆ
+ÈJNÃBˆÛÛœİ]]È\ˆHÛÛ™šY×Ù\ˆÈ›[ÙÈˆÈ˜[YNÃBˆİ™\œ›Ü—ØÛÙHXÎÃBˆYˆ
+\İ™š[\Ş\İ[Nš\×Ù\™XİÜJ\‹XÊJHÃBˆİ™œš[Šİ\œ‹™™X[XÛÛ\ˆ[Ù	\Îˆ›È›Û\ˆ	\×ˆ‹˜[YK˜×ÜİŠ
+KBˆ\‹œİš[™Ê
+K˜×ÜİŠ
+JNÃBˆÛÛ[YNÃBˆCBˆ\™ÜËœ\ÚØ˜XÚÊ‹K[[ÙŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊ\‹œİš[™Ê
+JNÃBˆCBŸCBƒB‹ËÈ^\™HXÚÜÈ[™[\È
+ØÜËÕVT‘KTPÒÔË›Y
+Kˆ^\™WÜXÚØ˜[Y\ÈHXÚÈ\™XİÜNÃB‹ËÈ[œÙ]ÛÛ™šYÈ\‹İ^\™\Ø\È\ÙYÚ[ˆ]^\İË[™›Ù™ˆˆ\›œÈXÚÜÈÙ™‹ƒB‹ËÈ[\İ^\™\ÈHYXÜš]\È]™\H™]È^\™HÈÛÛ™šYÈ\‹İ^\™WÙ[\ØˆHÛÛ™šYÈ\ƒB‹ËÈ\ÈHÙ][™ÜÈš[IÜÈİÛˆ\™XİÜKÛÈK\Ù][™ÜØ[İ™\È›İÚ]]ˆH›YÈH\Ù\ˆ\ÜÙYB‹ËÈÚ[œÈİ™\ˆHÙ][™ËƒB›ÚYYİ^\™WÙ›YÜÊİ™XİÜİœİš[™Ï‰ˆ\™ÜËÛÛœİİ™š[\Ş\İ[Nœ]	ˆÛÛ™šY×Ù\ŠHÃBˆYˆ
+Z\×Ù›YÊ\™ÜË‹K]^\™K\XÚÈŠJHÃBˆİœİš[™ÈXÚÈH×ÜÙ][™ÜË™Ù]
+^\™WÜXÚÈŠNÃBˆİ™\œ›Ü—ØÛÙHXÎÃBˆYˆ
+XÚË™[\J
+H	‰ˆİ™š[\Ş\İ[Nš\×Ù\™XİÜJÛÛ™šY×Ù\ˆÈ^\™\È‹XÊJCBˆXÚÈH
+ÛÛ™šY×Ù\ˆÈ^\™\ÈŠKœİš[™Ê
+NÃBˆYˆ
+XÚÈOH›Ù™ˆˆXÚÈOH››Û™HˆXÚÈOH™˜[ÙHŠCBˆXÚË˜ÛX\Š
+NÃBˆYˆ
+\XÚË™[\J
+JHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹K]^\™K\XÚÈŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊXÚÊNÃBˆCBˆCBˆYˆ
+Z\×Ù›YÊ\™ÜË‹KY[\]^\™\ÈŠH	‰ˆ×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+™[\İ^\™\È‹˜[ÙJJHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹KY[\]^\™\ÈŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊ
+ÛÛ™šY×Ù\ˆÈ^\™WÙ[\ŠKœİš[™Ê
+JNÃBˆCBŸCBƒB‹ËÈŒMHˆOˆKÍÍÎˆHÙ][™È\ÜXİ
+Y˜][MJH\Y\ÈÈÜÈ][\[Y[B‹ËÈÜ[™›ÎÚY\ØÜ™Y[Èİ\œÈİ^HŒËˆHÛ\ˆÚY\ØÜ™Y[ˆH˜[ÙXÙ^Hİ[YX[œÈŒËƒB™›Ø]\œÙWØ\ÜXİ
+ÛÛœİİœİš[™ÉˆÊHÃBˆÛÛœİ]]ÈÛÛÛˆHË™š[™
+	Î‰ÊNÃBˆYˆ
+ÛÛÛˆOHİœİš[™Î›œÜÊCBˆ™]\›ˆŒˆÈËŒÃBˆÛÛœİ›Ø]ÈHİœİÙŠË˜×ÜİŠ
+K[ŠNÃBˆÛÛœİ›Ø]HİœİÙŠË˜×ÜİŠ
+H
+ÈÛÛÛˆ
+ÈK[ŠNÃBˆ™]\›ˆ
+ÈˆŒˆ	‰ˆˆŒŠHÈİ˜Û[\
+ÈÈŒˆÈËŒ‹ŒŠHˆŒˆÈËŒÃBŸCBƒB‹ËÈ\ÜXİ˜][Ë\È[ˆH™XÛÛ\Îˆ\ÜXİHÜšYÚ[˜[[Ø^\ÈÚİÜÈHŒÈXİ\™H
+˜\œÃB‹ËÈÛˆHÚY\ˆÚ[™İÊK^[™YÚY[œÈHØ[YIÜÈšY]ÈÈHÚ[™İÉÜÈİÛˆÚ\K™]™\ƒB‹ËÈİ™]Ú[™ËˆÛ\ˆ˜[Y\È
+ŒÈ‹ŒMH‹‹‹ŠH™XY\ÈÜšYÚ[˜[È^[™YƒB˜›ÛÛ^[™YØ\ÜXİ
 
-constexpr std::uint32_t kMaxTextures = 2048;
+HÃBˆYˆ
+Y×ÜÜY×ÜÜOÚY\ØÜ™Y[ŠCBˆ™]\›ˆ˜[ÙNÃBˆÛÛœİİœİš[™ÈHH×ÜÙ][™ÜË™Ù]
+˜\ÜXİ‹™^[™YŠNÃBˆYˆ
+HOH›ÜšYÚ[˜[ˆHOHŒÈŠCBˆ™]\›ˆ˜[ÙNÃBˆYˆ
+×ÜÙ][™ÜË™Ù]
+˜\ÜXİŠK™[\J
+H	‰ˆY×ÜÙ][™ÜË™Ù]
+ÚY\ØÜ™Y[ˆŠK™[\J
+JCBˆ™]\›ˆ×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+ÚY\ØÜ™Y[ˆ‹YJNÃBˆ™]\›ˆYNÃBŸCBƒB‹ËÈHÚ\H[ˆY™™Xİ›İÎˆŒËÜˆÚ]^[™YHÚ[™İÉÜÈ
+Û[\YÈÚ]HÜ\È™Y[ƒB‹ËÈ™\šYšYYÚ]
+NÈÙ\HÛÜ™N™›Ûİ×İÚ[™İÊ
+K™XYHHÚY\ØÜ™Y[ˆÛÚÈ[™HQš^ƒB™›Ø]×Ø\ÜXİÛ›İÈHŒˆÈËŒÃBƒB™›Ø]\™Ù]Ø\ÜXİ
 
-// Repeat and mirror only describe what happens outside the unit square. A polygon that never goes
-// there cannot tell them apart from clamping at the guest's own resolution, and above it clamping
-// is the only one that does not fetch the far edge of the texture for the outermost half-texel.
-VkSamplerAddressMode address_mode(bool clamp, bool flip, bool tiled) {
-    if (clamp || !tiled)
-        return VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-    return flip ? VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT : VK_SAMPLER_ADDRESS_MODE_REPEAT;
-}
+HÈ™]\›ˆ×Ø\ÜXİÛ›İÎÈCBƒB‹ËÈKX\ÜXİÎ’ÚY\ˆ[ˆŒÈÛˆHÛÛ[X[™[™Nˆ]š^YÚ\H›Üˆ\È[‹Ú]]™\ˆCB‹ËÈÚ[™İÉÜÈ
+XY\ÜÈÚİÈ[™\İÈ]ŒNHÚ]İ]HŒNHØÜ™Y[ŠKˆˆ›ÛİÈHÚ[™İËˆ›İCB‹ËÈÙ][™ÎˆHØ]™Y\ÜXİÙY\ÈYX[š[™ÈÜšYÚ[˜[È^[™YƒB™›Ø]×Ùš^YØ\ÜXİHŒÃBƒB™›Ø]\œÙWÜ˜][ÊÛÛœİİœİš[™ÉˆÊHÃBˆ›Ø]ÈHŒ‹HŒÃBˆYˆ
+İœÜØØ[™ŠË˜×ÜİŠ
+K‰Y‰Yˆ‹	Ë	š
+HOHˆ	‰ˆÈˆŒˆ	‰ˆˆŒŠCBˆ™]\›ˆÈÈÃBˆ™]\›ˆŒÃBŸCBƒB‹ËÈHÚ\H^[™Y\ÚÜÈ›Üˆœ›ÛHHÚ[™İÈÙˆÚ[™İ×Ø\ÜXİ
+ˆ›İÛ›İÛˆY]
+KƒB™›Ø]^[™Yİ\™Ù]
+›Ø]Ú[™İ×Ø\ÜXİ
+HÃBˆÛÛœİ›Ø]HH×Ùš^YØ\ÜXİˆŒˆÈ×Ùš^YØ\ÜXİBˆˆÚ[™İ×Ø\ÜXİˆŒˆÈÚ[™İ×Ø\ÜXİBˆˆM‹ŒˆÈKŒÃBˆ™]\›ˆİ˜Û[\
+KŒˆÈËŒ‹×ÜÜÈ×ÜÜO›X^Ø\ÜXİˆŒˆÈËŒŠNÃBŸCBƒB˜Û\ÜÈÛÜ™Hš[˜[ˆX›XÈ™X[NšÜİ‘^[œÚ[ÛˆÃBœX›XÎƒBˆÛÛœİÚ\Šˆ˜[YJ
+HÛÛœİİ™\œšYHÈ™]\›ˆ™™X[XÛÛ\ÈCBƒBˆ›ÚYY\İØ\™ÜÊİ™XİÜİœİš[™Ï‰ˆ\™ÜÊHİ™\œšYHÃBˆÛÛœİ›ÛÛ˜\™HH\™ÜËœÚ^™J
+HOHNÃBˆÛÛœİİœİš[™ÈYH×ÜÜ	‰ˆ×ÜÜOšYÈ×ÜÜOšYˆ™™X[XÛÛ\ÃBˆËÈH][˜Ú\ˆÜÈ[ˆÚ]Û™H›Ûİ›ÜˆÙ][™ÜËØ\™Ëš[™[™ÜËØXÚH[™ÙÜËƒBˆËÈ^XÚ]ÛÛ[X[™[[™H]Èİ[Ú[‹ˆİ[™[Û™H][˜Ú\ÈÙY\Z\ˆÛ]ËƒBˆÛÛœİÚ\ŠˆX[˜YÙYÙ]HHİ™Ù][Š”‘PÓÓTUSÒT—ÑUHŠNÃBˆÛÛœİ›ÛÛX[˜YÙYHX[˜YÙYÙ]H	‰ˆ
+›X[˜YÙYÙ]NÃBˆÛÛœİ]]ÈÜX›WÜ›ÛİH^WÙ\Š\™ÜÖÌJHÈ™]HÃBˆÛÛœİ›ÛÛÜX›HH[X[˜YÙY	‰ˆİ™š[\Ş\İ[Nš\×Ü™Yİ[\—Ùš[J^WÙ\Š\™ÜÖÌJHÈœÜX›KŠNÃBˆÚY™YˆÕÒSŒÌƒBˆÜ][—ÜÊ‘‘PSPÓÓTÔÔ•P“WÑUH‹ÜX›HÈÜX›WÜ›Ûİœİš[™Ê
+K˜×ÜİŠ
+HˆˆŠNÃBˆÙ[ÙCBˆÙ][Š‘‘PSPÓÓTÔÔ•P“WÑUH‹ÜX›HÈÜX›WÜ›Ûİœİš[™Ê
+K˜×ÜİŠ
+Hˆˆ‹JNÃBˆÙ[™YƒBˆYˆ
+X[˜YÙYÜX›JHÃBˆÛÛœİ]]È›ÛİHY˜][ØÛÛ™šY×Ù\ŠY
+NÃBˆÛÛœİ]]ÈÙÜÈH›ÛİÈ›ÙÜÈÃBˆİ™\œ›Ü—ØÛÙHXÎÃBˆİ™š[\Ş\İ[N˜Ü™X]WÙ\™XİÜšY\ÊÙÜËXÊNÃBˆYˆ
+XÊHÃBˆİ™œš[Šİ\œ‹Ø[››İÜ™X]HØ[YH]H›Û\ˆ	\×ˆ‹XË›Y\ÜØYÙJ
+K˜×ÜİŠ
+JNÃBˆİ™^]
+ŠNÃBˆCBˆİ™š[\Ş\İ[N˜Ü™X]WÙ\™XİÜšY\Ê›ÛİÈ›[ÙÈ‹XÊNÃBˆËÈ™YH[œË[˜ÛY[™ÈHİ\œ™[Û™KˆÙY\İİ][™İ\œˆÙÙ]\ˆÛÃBˆËÈH][˜Ú\‰ÜÈÜ˜\Ú™\Ü[˜ÛY\ÈHXYÛ›ÜİXÈ[[YYX][H™Y›Ü™H^]ƒBˆİ™š[\Ş\İ[Nœ™[[İ™JÙÜÈÈœ[‹L‹›ÙÈ‹XÊNÃBˆİ™š[\Ş\İ[Nœ™[˜[YJÙÜÈÈœ[‹LK›ÙÈ‹ÙÜÈÈœ[‹L‹›ÙÈ‹XÊNÃBˆXË˜ÛX\Š
+NÃBˆİ™š[\Ş\İ[Nœ™[˜[YJÙÜÈÈœ[‹›ÙÈ‹ÙÜÈÈœ[‹LK›ÙÈ‹XÊNÃBˆÚY™YˆÕÒSŒÌƒBˆÜ][—ÜÊ‘‘PSWĞÔTÒÑTˆ‹ÙÜËœİš[™Ê
+K˜×ÜİŠ
+JNÃBˆ’SJˆ™Y\™XİYH[ÃBˆİÙœ™[Ü[—ÜÊ	œ™Y\™XİY
+ÙÜÈÈœ[‹›ÙÈŠK˜×ÜİŠ
+KÈ‹İİ]
+NÃBˆYˆ
+\™Y\™XİYÙ\ŠÙš[[›Êİİ]
+KÙš[[›Êİ\œŠJHOH
+CBˆİ™^]
+ŠNÃBˆÙ[ÙCBˆÙ][Š‘‘PSWĞÔTÒÑTˆ‹ÙÜËœİš[™Ê
+K˜×ÜİŠ
+KJNÃBˆYˆ
+\İ™œ™[Ü[Š
+ÙÜÈÈœ[‹›ÙÈŠK˜×ÜİŠ
+KÈ‹İİ]
+HBˆ\Šš[[›Êİİ]
+Kš[[›Êİ\œŠJH
+CBˆİ™^]
+ŠNÃBˆÙ[™YƒBˆİœÙ]˜YŠİİ][‹ÒSÓ‘‹
+NÃBˆYˆ
+Z\×Ù›YÊ\™ÜË‹KXš[™[™ÜÈŠJHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹KXš[™[™ÜÈŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊ
+›ÛİÈ˜š[™[™ÜËš[šHŠKœİš[™Ê
+JNÃBˆCBˆCBˆËÈ][˜Ú\ˆ›YÜÈ\™H™X[XÛÛ\	ÜÈ[Û™NˆZÙH[Hİ]™Y›Ü™HH[™Ú[™H\œÙ\ËƒBˆÛÛœİ›ÛÛØ[Û][˜Ú\ˆH\×Ù›YÊ\™ÜË‹K[][˜Ú\ˆŠNÃBˆÛÛœİÚ\Šˆ[—Û›Hİ™Ù][Š‘‘PSPÓÓTÓ“×ÓUSÒTˆŠNÃBˆÛÛœİ›ÛÛ›×Û][˜Ú\ˆCBˆ\×Ù›YÊ\™ÜË‹K[›Ë[][˜Ú\ˆŠH
+[—Û›	‰ˆ
+™[—Û›	‰ˆ
+™[—Û›OH	Ì	ÊNÃBˆÛÛœİİœİš[™ÈÚİH›Y×İ˜[YJ\™ÜË‹K[][˜Ú\‹\ØÜ™Y[œÚİŠNÃBˆİœİš[™ÈÚİİXˆH›Y×İ˜[YJ\™ÜË‹K[][˜Ú\‹\ØÜ™Y[ˆŠNÃBˆYˆ
+ÚİİX‹™[\J
+JCBˆÚİİXˆH›Y×İ˜[YJ\™ÜË‹K[][˜Ú\‹]XˆŠNÃBˆÛÛœİİœİš[™ÈÚİÜÚ^™HH›Y×İ˜[YJ\™ÜË‹K[][˜Ú\‹\Ú^™HŠNÃBˆ›ÜÙ›YÊ\™ÜË‹K[][˜Ú\ˆ‹˜[ÙJNÃBˆ›ÜÙ›YÊ\™ÜË‹K[›Ë[][˜Ú\ˆ‹˜[ÙJNÃBˆ›ÜÙ›YÊ\™ÜË‹K[][˜Ú\‹\ØÜ™Y[œÚİ‹YJNÃBˆ›ÜÙ›YÊ\™ÜË‹K[][˜Ú\‹]Xˆ‹YJNÃBˆ›ÜÙ›YÊ\™ÜË‹K[][˜Ú\‹\ØÜ™Y[ˆ‹YJNÃBˆ›ÜÙ›YÊ\™ÜË‹K[][˜Ú\‹\Ú^™H‹YJNÃBˆËÈİX›KXÛXÚÙYÜˆH][˜Ú\ˆ\ÚÙY›ÜˆH^H]Ú]HØ]™YÙ][™ÜËƒBˆÛÛœİ›ÛÛ^HH˜\™HØ[Û][˜Ú\ÃBƒBˆİ™š[\Ş\İ[Nœ]š[HH›Y×İ˜[YJ\™ÜË‹K\Ù][™ÜÈŠNÃBˆYˆ
+š[K™[\J
+H	‰ˆ[X[˜YÙY
+CBˆYˆ
+ÛÛœİÚ\Šˆ[ˆHİ™Ù][Š‘‘PSPÓÓTÔÑUS‘ÔÈŠJCBˆš[HH[ÃBˆYˆ
+š[K™[\J
+JCBˆš[HHY˜][ØÛÛ™šY×Ù\ŠY
+HÈœÙ][™ÜËš[šHÃBˆ×ÜÙ][™ÜË›ØY
+š[JNÃBˆYŠ×ÜÜ	‰ˆY×ÜÜOœÙ][™Ü×ÙY˜][Ë™[\J
+H	‰ˆ\İ™š[\Ş\İ[N™^\İÊš[JJCBˆØ]™WÛÛ—Ù^]ÈHYNÃBˆYˆ
+×ÜÜ
+H›Üˆ
+ÛÛœİ]]ÉˆÚÙ^K˜[YWHˆ×ÜÜOœÙ][™Ü×ÙY˜][ÊCBˆYˆ
+×ÜÙ][™ÜË™Ù]
+Ù^K—HŠHOH—Hˆ	‰ƒBˆ
+Ù^HOHš\İX[Ü™\Ù]ˆ\İ™š[\Ş\İ[N™^\İÊš[JJJH×ÜÙ][™ÜËœÙ]
+Ù^K˜[YJNÃBˆİœİš[™È™\Ù]Y›Y×İ˜[YJ\™ÜË‹K\™\Ù]ŠNÃBˆYŠ\™\Ù]™[\J
+JHÃBˆYŠ™\Ù]OH›ÜšYÚ[˜[ˆ	‰ˆ™\Ù]OHšŠHÜİ™œš[Šİ\œ‹•[šÛ›İÛˆ™\Ù]ˆÚÛÜÙHÜšYÚ[˜[ÜˆˆŠNÜİ™^]
+ŠNßCBˆ×ÜÙ][™ÜËœÙ]
+š\İX[Ü™\Ù]‹™\Ù]
+NÃBˆCBˆ›ÜÙ›YÊ\™ÜË‹K\™\Ù]‹YJNÃBˆ™\Ù]Y×ÜÙ][™ÜË™Ù]
+š\İX[Ü™\Ù]ŠNÃBˆYŠ™\Ù]OH›ÜšYÚ[˜[ŠHÃBˆ×ÜÙ][™ÜËœÙ]
+^\™WÜXÚÈ‹›Ù™ˆŠNÃBˆH[ÙHYŠ™\Ù]OHšŠHÃBˆÛÛœİ]]È^\™\ÏY^WÙ\Š\™ÜÖÌJKÈ^\™\ÈÃBˆ›ÜŠÛÛœİ]]Éˆ][HˆÜİœZ\È‹K]^\™K\XÚÈ‹’Tİ\\ˆŸKBˆÈ‹K]ZK]^\™K\XÚÈ‹“Y[KRŸKÈ‹K]™ZXÛK]^\™K\XÚÈ‹•™ZXÛKRŸ_JHÃBˆYŠZ\×Ù›YÊ\™ÜË][K™š\œİ
+JHÃBˆYŠ\İ™š[\Ş\İ[Nš\×Ù\™XİÜJ^\™\ËÚ][KœÙXÛÛ™
+JHÃBˆİ™œš[Šİ\œ‹’™\Ù]™\]Z\™\ÈHÜ[Û˜[^\™\È›Û\—ˆŠNÜİ™^]
+ŠNÃBˆCBˆ\™ÜËœ\ÚØ˜XÚÊ][K™š\œİ
+NØ\™ÜËœ\ÚØ˜XÚÊ
+^\™\ËÚ][KœÙXÛÛ™
+Kœİš[™Ê
+JNÃBˆCBˆCBˆCBˆYˆ
+X[˜YÙY
+HÃBˆYˆ
+ÛÛœİÚ\Šˆ[ÙHHİ™Ù][Š”‘PÓÓTUSÒT—ÓSÑHŠJCBˆ×ÜÙ][™ÜËœÙ]
+™[ØÜ™Y[ˆ‹İœİ˜Û\
+[ÙK˜šYÜXİ\™HŠHOHÈYHˆˆ™˜[ÙHŠNÃBˆCBƒBˆYˆ
+Z\×Ù›YÊ\™ÜË‹KXÛÛ™šYÈŠJHÃBˆËÈHXÚØYÙYÜÙY\È]ÈÛÛ™šYÈ™^ÈH^Xİ]X›NÈHZ[™YHÛ™H]™[\ƒBˆÛÛœİ]]È\ˆH^WÙ\Š\™ÜÖÌJNÃBˆ›Üˆ
+ÛÛœİ]]ÉˆØ[™ˆÙ\ˆÈ
+Y
+È‹Û[ŠK\ˆÈ™Ø[YHˆÈ
+Y
+È‹Û[ŠKBˆ\‹œ\™[Ü]
 
-}  // namespace
+Kœ\™[Ü]
 
-TextureCache::~TextureCache() {
-    destroy();
-}
+HÈ™Ø[YHˆÈ
+Y
+È‹Û[Š_JHÃBˆYˆ
+İ™š[\Ş\İ[N™^\İÊØ[™
+JHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹KXÛÛ™šYÈŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊØ[™œİš[™Ê
+JNÃBˆœ™XZÎÃBˆCBˆCBˆCBˆËÈH][˜Ú\ˆ[œÈ™Y›Ü™H[][™È\È\š]™Yœ›ÛHHÙ][™ÜÎˆİ\Ø]™\ÈCBˆËÈ^Y\‰ÜÈÚÚXÙ\Ë[™]™\][™È™[İÈZ[ÈH[™Ú[™IÜÈ›YÜÈœ›ÛH[KƒBˆYˆ
+\Úİ™[\J
+H
+^H	‰ˆ[›×Û][˜Ú\ŠJCBˆ[—Û][˜Ú\Š\™ÜËÚİÚİİX‹ÚİÜÚ^™JNÃBˆËÈK\Ù]\È\œÙYY\ˆ\Ë]H^\™HÙ^\ÈXÚYHÚXÚ[™Ú[™H›YÜÈÈYBˆËÈ\™KÛÈÜÙHÛÈ\™H\YY›İËˆ\œÙWØ\™ÈÙ]È[HYØZ[ˆÈHØ[YH˜[YK[™CBˆËÈÙ][™ÈÛ›H™XÛÛY\È\HÛ˜ÙKÛÈK\Ø]™K\Ù][™ÜÈ™Z]™\È\È]Ù\È›Üˆ[HÙ^KƒBˆ›Üˆ
+İœÚ^™WİHHNÈH
+ÈH\™ÜËœÚ^™J
+NÈ
+ÊÚJHÃBˆYˆ
+\™ÜÖÚWHOH‹K\Ù]ŠCBˆÛÛ[YNÃBˆÛÛœİİœİš[™ÉˆİˆH\™ÜÖÚH
+ÈWNÃBˆÛÛœİ]]È\HHİ‹™š[™
+	ÏIÊNÃBˆÛÛœİİœİš[™ÈÙ^HHİ‹œİXœİŠ\JNÃBˆYˆ
+\HOHİœİš[™Î›œÜÈ	‰ƒBˆ
+Ù^HOH^\™WÜXÚÈˆÙ^HOH™[\İ^\™\ÈˆÙ^HOH˜\ÜXİˆBˆÙ^HOH™[ØÜ™Y[ˆˆÙ^HOHœØØ[HˆÙ^HOHœ[X›HˆÙ^HOH›[ÙÈˆÙ^HOH›Û[YHˆÙ^HOH˜Û\ˆBˆÙ^HOH™œÈˆÙ^HOH™œ˜[YWİ[Z[™ÈˆÙ^HOH›][˜ŞHˆBˆÙ^HOHœİX›WÙš[\ˆˆÙ^HOHœÜİØXHˆÙ^HOHœÚ\œ[š[™ÈŠJCBˆ×ÜÙ][™ÜËœÙ]
+Ù^Kİ‹œİXœİŠ\H
+ÈJJNÃBˆCBˆËÈ[ˆ^XÚ]^[Ú^™H[ÛÈÙ[XİÈ]ÈšY]ÈÚ\H[›\ÜÈH\Ù\ˆÚÜÙHÛ™KƒBˆYˆ
+Z\×Ù›YÊ\™ÜË‹KX\ÜXİŠH	‰ˆZ\×Ù›YÊ\™ÜË‹K]ÚY\ØÜ™Y[ˆŠH	‰ƒBˆZ\×Ù›YÊ\™ÜË‹K[›Ë]ÚY\ØÜ™Y[ˆŠJHÃBˆÛÛœİİœİš[™È^[ÈH›Y×İ˜[YJ\™ÜË‹K\™\ÛÛ][ÛˆŠNÃBˆ[œÚYÛ™YÈHHÃBˆÚ\ˆZ[HÃBˆYˆ
+İœÜØØ[™Š^[Ë˜×ÜİŠ
+K‰]^	]IXÈ‹	Ë	š	Z[
+HOHˆ	‰ˆ
+HÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹KX\ÜXİŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊİ×Üİš[™ÊÊH
+Èˆˆ
+Èİ×Üİš[™Ê
+JNÃBˆCBˆCBˆËÈH\ÜXİ›YÜÈXÚYHH™[™\ˆ\™Ù]	ÜÈÚ\KÚXÚH[™Ú[™H™YYÈ™Y›Ü™H]BˆËÈ\œÙ\È[][™Îˆ\H[H›İÈÛÈ
+\œÙWØ\™ÈÛÛœİ[Y\È[H]\ŠKƒBˆ›Üˆ
+İœÚ^™WİHHNÈH\™ÜËœÚ^™J
+NÈ
+ÊÚJHÃBˆYˆ
+\™ÜÖÚWHOH‹K]ÚY\ØÜ™Y[ˆŠCBˆ×ÜÙ][™ÜËœÙ]
+˜\ÜXİ‹ŒMHŠNÃBˆ[ÙHYˆ
+\™ÜÖÚWHOH‹K[›Ë]ÚY\ØÜ™Y[ˆŠCBˆ×ÜÙ][™ÜËœÙ]
+˜\ÜXİ‹ŒÈŠNÃBˆ[ÙHYˆ
+\™ÜÖÚWHOH‹KX\ÜXİˆ	‰ˆH
+ÈH\™ÜËœÚ^™J
+JHÃBˆ×ÜÙ][™ÜËœÙ]
+˜\ÜXİ‹\™ÜÖÚH
+ÈWJNÃBˆÛÛœİ›Ø]ˆH\œÙWÜ˜][Ê\™ÜÖÚH
+ÈWJNÃBˆYˆ
+ˆˆŒˆ	‰ˆˆHŒˆÈËŒˆ
+ÈŒYŠCBˆ×ÜÙ][™ÜËœÙ]
+˜\ÜXİ‹›ÜšYÚ[˜[ŠNÃBˆ×Ùš^YØ\ÜXİHˆˆŒˆÈËŒˆ
+ÈŒYˆÈˆˆŒÃBˆCBˆCBˆYİ^\™WÙ›YÜÊ\™ÜË×ÜÙ][™ÜË™š[J
+Kœ\™[Ü]
 
-bool TextureCache::create(Context& ctx, VkDescriptorSetLayout layout) {
-    ctx_ = &ctx;
-    layout_ = layout;
-    VkDescriptorPoolSize size{};
-    size.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    size.descriptorCount = kMaxTextures;
-    VkDescriptorPoolCreateInfo dpci{};
-    dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    dpci.maxSets = kMaxTextures;
-    dpci.poolSizeCount = 1;
-    dpci.pPoolSizes = &size;
-    dpci.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-    if (vkCreateDescriptorPool(ctx.device(), &dpci, nullptr, &pool_) != VK_SUCCESS) {
-        error_ = "vkCreateDescriptorPool failed";
-        return false;
-    }
-    return true;
-}
+JNÃBˆYÚ[œ]Ø[™Û[ÙÙ›YÜÊ\™ÜË×ÜÙ][™ÜË™š[J
+Kœ\™[Ü]
 
-void TextureCache::set_memory(const std::uint8_t* vram, std::size_t vram_size,
-                              const std::uint32_t* palette_ram, PaletteFormat palette_format) {
-    vram_ = vram;
-    vram_size_ = vram_size;
-    if (palette_ram)
-        unpack_palette(palette_ram, palette_format, palette_);
-    rehash_banks();
-    invalidate();
-}
+JNÃBˆ›ÜŠÛÛœİ]]Éˆ][HˆÜİœZ\È‹K\İX›KYš[\ˆ‹œİX›WÙš[\ˆŸKİœZ\È‹K\ÜİXXH‹œÜİØXHŸ_JHÃBˆYŠZ\×Ù›YÊ\™ÜË][K™š\œİ
+JHÃBˆ\™ÜËœ\ÚØ˜XÚÊ][K™š\œİ
+NØ\™ÜËœ\ÚØ˜XÚÊ×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+][KœÙXÛÛ™˜[ÙJOÈŒHˆŒŠNÃBˆCBˆCBˆYŠZ\×Ù›YÊ\™ÜË‹K\Ú\œ[ˆŠJHÃBˆÛÛœİ›Ø][[İ[Y×ÜÙ][™ÜË™Ù]Ù›Ø]
+œÚ\œ[š[™È‹™ŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹K\Ú\œ[ˆŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊİ×Üİš[™Êİš\Ùš[š]J[[İ[
+OÜİ˜Û[\
+[[İ[™‹YŠNŒ™ŠJNÃBˆCBˆËÈ^[™Yİ\È]MH
+HÚ[™İÈÜ[œÈ]]Ú\JH[™[ˆ›ÛİÜÈHÚ[™İËƒBˆ×Ø\ÜXİÛ›İÈH^[™YØ\ÜXİ
 
-void TextureCache::rehash_banks() {
-    for (unsigned b = 0; b < 64; ++b) {
-        std::uint64_t h = 0xCBF29CE484222325ull;
-        for (unsigned i = 0; i < 16; ++i) h = (h ^ palette_[b * 16 + i]) * 0x100000001B3ull;
-        bank_hash_[b] = h;
-    }
-}
+HÈ^[™Yİ\™Ù]
+ŒŠHˆŒˆÈËŒÃBˆÛÛœİ›Ø]\ÜXİH\™Ù]Ø\ÜXİ
 
-void TextureCache::free_retired(bool all) {
-    std::size_t keep = 0;
-    for (std::size_t i = 0; i < retired_.size(); ++i) {
-        if (all || retired_[i].first + kStageSlots < frame_)
-            free_entry(retired_[i].second);
-        else if (keep != i)
-            retired_[keep++] = std::move(retired_[i]);
-        else
-            ++keep;
-    }
-    retired_.resize(keep);
-}
+NÃBˆYˆ
+\ÜXİˆŒˆÈËŒˆ
+ÈŒYˆ	‰ˆ×ÜÜOÚY\ØÜ™Y[—Ø[˜[[ÜœXÈ	‰ƒBˆZ\×Ù›YÊ\™ÜË‹K\™[™\‹X\ÜXİŠJHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹K\™[™\‹X\ÜXİŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊİ×Üİš[™Ê\ÜXİ
+JNÃBˆCBˆYˆ
+×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+™[ØÜ™Y[ˆ‹˜[ÙJH	‰ˆZ\×Ù›YÊ\™ÜË‹KY[ØÜ™Y[ˆŠJCBˆ\™ÜËœ\ÚØ˜XÚÊ‹KY[ØÜ™Y[ˆŠNÃBˆËÈœ˜[YH˜]H
+ØÜËÒS•T”ÓUSÓ‹›Y
+Nˆ]]È›[™ÈHœ˜[YH™]ÙY[ˆØ[YHœ˜[Y\ÈÛˆ\Ü^\ÃBˆËÈX›İ™HŒÈLŒ›Ü˜Ù\È]ÈŒ\ÈHØ[YIÜÈİÛˆ˜]HÛ›KƒBˆYˆ
+Z\×Ù›YÊ\™ÜË‹KZ[\œÛ]HŠH	‰ˆZ\×Ù›YÊ\™ÜË‹KZ[\œÛ]KX]]ÈŠJHÃBˆÛÛœİİœİš[™ÈœÈH×ÜÙ][™ÜË™Ù]
+™œÈ‹˜]]ÈŠNÃBˆYˆ
+œÈOH˜]]ÈŠCBˆ\™ÜËœ\ÚØ˜XÚÊ‹KZ[\œÛ]KX]]ÈŠNÃBˆ[ÙHYˆ
+œÈOHŒLŒŠCBˆ\™ÜËœ\ÚØ˜XÚÊ‹KZ[\œÛ]HŠNÃBˆCBˆËÈœ˜[YH[Z[™È
+ØÜËÔPÒS‘Ë›Y
+Nˆ™\Ü^Hˆ
+Y˜][
+HXÙ\ÈHØ[YH]H\Ü^IÜÃBˆËÈ˜]HÚ[ˆ]\ÈÚ][ˆH	HÙˆHØ[YIÜËÛÈHŒˆ[™[™]™\ˆ™\X]ÈHœ˜[YNÃBˆËÈ™^XİˆÙY\ÈH™X[XØ\İ	ÜÈNKM‹ƒBˆYˆ
+×ÜÙ][™ÜË™Ù]
+™œ˜[YWİ[Z[™È‹™\Ü^HŠHOH™^Xİˆ	‰ˆZ\×Ù›YÊ\™ÜË‹K\Ş[˜ËY\Ü^HŠJCBˆ\™ÜËœ\ÚØ˜XÚÊ‹K\Ş[˜ËY\Ü^HŠNÃBˆËÈ][˜ŞH
+ØÜËÔPÒS‘Ë›Y
+Nˆ›İÈˆ™\Ù[È›İYÚÒHÛˆÚ[™İÜÈ
+X›İ]LÈ\È\ÜÈÚ\™CBˆËÈ]™\Hœ˜[YH\Èš[š\ÚY[ˆ[YJNÈœİ[™\™ˆ
+Y˜][
+H›İYÚH[Ø[ˆİØ\ÚZ[‹ƒBˆYˆ
+×ÜÙ][™ÜË™Ù]
+›][˜ŞH‹œİ[™\™ŠHOH›İÈˆ	‰ˆZ\×Ù›YÊ\™ÜË‹K\™\Ù[\]ŠJHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹K\™\Ù[\]ŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊ™ÚHŠNÃBˆCBƒBˆËÈ›ÜˆH[‹YØ[YHY[H
+Ø[×Ûİ™\›^J
+JKƒBˆÛÛ™šY×Ü]ÈH›Y×İ˜[YJ\™ÜË‹KXÛÛ™šYÈŠNÃBˆ^WÙ\—ÈH^WÙ\Š\™ÜÖÌJNÃBˆËÈQİ™\œšY\ÎˆHÜ	ÜÈ™\ÚYH]ÈÛÛ™šYËH^Y\‰ÜÈ™\ÚYHHÙ][™ÜËƒBˆYˆ
+XÛÛ™šY×Ü]Ë™[\J
+JCBˆYÜÜÙš[WÈHÛÛ™šY×Ü]Ëœ\™[Ü]
 
-void TextureCache::begin_frame() {
-    ++frame_;
-    stage_slot_ = (stage_slot_ + 1) % kStageSlots;
-    stage_used_ = 0;
-    free_retired(false);
-    // Leave headroom under the pool (kMaxTextures descriptor sets) for one frame's new textures.
-    constexpr std::size_t kHigh = 1536, kLow = 1024;
-    if (entries_.size() < kHigh || !ctx_ || !ctx_->device())
-        return;
-    std::vector<std::pair<std::uint64_t, std::uint64_t>> age;  // last_frame, key
-    ÷N¹òÚ$z{-®éÜj×t_ = true;
-            return 1;
-        }
-        if (!std::strcmp(a, "--set") && next()) {
-            const std::string kv = next();
-            const auto eq = kv.find('=');
-            if (eq != std::string::npos)
-                g_settings.set(kv.substr(0, eq), kv.substr(eq + 1));
-            return 2;
-        }
-        return 0;
-    }
+HÈšYÛİ™\œšY\Ëš[šHÃBˆYˆ
+Y×ÜÙ][™ÜË™š[J
+K™[\J
+JCBˆYİ\Ù\—Ùš[WÈH×ÜÙ][™ÜË™š[J
+Kœ\™[Ü]
 
-    // The launcher window (docs/FRONTEND.md). Quit ends the process; Start returns with the
-    // settings saved; a launcher that cannot open says why and the game starts as before.
-    static void run_launcher(const std::vector<std::string>& args, const std::string& shot,
-                             const std::string& tab, const std::string& size) {
-#ifdef DREAMCOMP_WITH_FRONTEND
-        frontend::LaunchContext ctx;
-        ctx.settings = &g_settings;
-        ctx.port = g_port;
-        ctx.config = flag_value(args, "--config");
-        ctx.exe_dir = exe_dir(args[0]);
-        ctx.screenshot = shot;
-        ctx.tab = tab;
-        ctx.version = version_line();
-        if (const auto x = size.find('x'); x != std::string::npos) {
-            ctx.width = std::clamp(std::atoi(size.c_str()), 640, 7680);
-            ctx.height = std::clamp(std::atoi(size.c_str() + x + 1), 360, 4320);
-        }
-        std::string err;
-        const auto out = frontend::run_launcher(ctx, &err);
-        if (!shot.empty()) {
-            if (out == frontend::Outcome::Error)
-                std::fprintf(stderr, "launcher: %s\n", err.c_str());
-            std::fflush(stdout);
-            std::exit(out == frontend::Outcome::Error ? 1 : 0);
-        }
-        if (out == frontend::Outcome::Quit) {
-            std::fflush(stdout);
-            std::exit(0);
-        }
-        if (out == frontend::Outcome::Error)
-            std::fprintf(stderr, "launcher: %s; starting the game directly\n", err.c_str());
-#else
-        (void)args, (void)tab, (void)size;
-        if (!shot.empty()) {
-            std::fprintf(stderr, "launcher: this build has no launcher (SDL3 not found)\n");
-            std::exit(1);
-        }
-#endif
-    }
+HÈšYÛİ™\œšY\Ëš[šHÃBˆØYÚYÛİ™\œšY\Ê
+NÃBƒBˆYˆ
+Z\×Ù›YÊ\™ÜË‹KY\ØÈŠJHÃBˆÛÛœİİœİš[™È\ØÈH×ÜÙ][™ÜË™Ù]
+™\ØÈŠNÃBˆYˆ
+Y\ØË™[\J
+JHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹KY\ØÈŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊ\ØÊNÃBˆCBˆCBˆËÈ^YY[ˆHÚ[™İÈKHİX›KXÛXÚÙYK[][˜Ú\‹ÜˆK]Ú[™İØ
+ÛÛËÙËœH[ŠHKHÚ]BˆËÈH^Y\‰ÜÈØ]™YÚÚXÙ\ËˆH›YÈÚ]™[ˆÛˆHÛÛ[X[™[™HÚ[œÈ
+ØÙ[˜\š[ÜÈ\ÜÈZ\ƒBˆËÈİÛˆK\ØØ[H[™K]›]JKˆ[[Œ‹LLLÈÛ›HHš\œİÛÈÛİ[NˆËœH[ƒBˆËÈK]Ú[™İØİ\Y]^[™Ú]›ÈY[[ÜHØ\™ÛÈHØ[YHÛİ[›İØ]™KƒBˆYˆ
+^H\×Ù›YÊ\™ÜË‹K]Ú[™İÈŠJHÃBˆYˆ
+Z\×Ù›YÊ\™ÜË‹K]Ú[™İÈŠJCBˆ\™ÜËœ\ÚØ˜XÚÊ‹K]Ú[™İÈŠNÃBˆYˆ
+Z\×Ù›YÊ\™ÜË‹K\ØØ[HŠJHÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹K\ØØ[HŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊİ×Üİš[™Êİ˜Û[\
+×ÜÙ][™ÜË™Ù]Ú[
+œØØ[H‹ŠKK
+JJNÃBˆCBˆYˆ
+Z\×Ù›YÊ\™ÜË‹K]›]HŠJHÃBˆÛÛœİİœİš[™È›]HH×ÜÙ][™ÜË™Ù]
+Bˆ›]H‹
+Y˜][ØÛÛ™šY×Ù\ŠY
+HÈ›]WØLK˜š[ˆŠKœİš[™Ê
+JNÃBˆËÈH[™Ú[™HÜ™X]\ÈHZ\ÜÚ[™ÈØ\™]›İH›Û\ˆ]]™\È[‹ÚXÚÛˆCBˆËÈš\œİ][˜ÚÙ\È›İ^\İY]ƒBˆİ™\œ›Ü—ØÛÙHXÎÃBˆİ™š[\Ş\İ[N˜Ü™X]WÙ\™XİÜšY\Êİ™š[\Ş\İ[Nœ]
+›]JKœ\™[Ü]
 
-    void usage(std::FILE* out) override {
-        std::fprintf(out,
-                     "\ndreamcomp:\n"
-                     "  --aspect W:H           4:3 (original), 16:9, 21:9 or 32:9: a wider view, not\n"
-                     "                         a stretch (ports with widescreen support), fixed for\n"
-                     "                         this run (clamped to the port's maximum); `expanded`\n"
-                     "                         follows the window\n"
-                     "  --widescreen / --no-widescreen  shorthand for --aspect 16:9 / 4:3\n"
-                     "  --fit MODE             letterbox, crop or stretch (default crop: no bars)\n"
-                     "  --set KEY=VALUE        override one setting for this run\n"
-                     "  --save-settings        keep this run's overrides\n"
-                     "  --settings FILE        settings file (default: %s)\n"
-                     "  --launcher             open the launcher window first (the default\n"
-                     "                         when started with no arguments)\n"
-                     "  --no-launcher          skip it (also DREAMCOMP_NO_LAUNCHER=1)\n"
-                     "  --launcher-screenshot FILE.png  write the frontend's screens as PNGs, exit\n"
-                     "  --launcher-screen NAME launcher, or settings/TAB (general, controls,\n"
-                     "                         graphics, sound, mods)\n"
-                     "  In a window, Escape or a pad's Select/Back opens the settings panel over\n"
-                     "  the running game; DREAMCOMP_NO_OVERLAY=1 turns that off.\n"
-                     "  --launcher-size WxH    launcher window size (default 1280x720)\n"
-                     "  Settings rumble=0..100, volume=0..100 and mods=a,b add --rumble,\n"
-                     "  --volume and --mod\n"
-                     "  <settings dir>/mods/<name> (first wins).\n"
-                     "  Settings texture_pack=DIR|off and dump_textures=true add --texture-pack\n"
-                     "  and --dump-textures (default pack: <settings dir>/textures if present).\n"
-                     "  Started with no arguments, the launcher opens; Start Game plays in a\n"
-                     "  window with the saved settings (disc, scale, memory card).\n",
-                     g_settings.file().string().c_str());
-    }
+KXÊNÃBˆ\™ÜËœ\ÚØ˜XÚÊ‹K]›]HŠNÃBˆ\™ÜËœ\ÚØ˜XÚÊ›]JNÃBˆCBˆCBˆCBƒBˆ[\œÙWØ\™Ê[K[\™ØËÚ\ŠŠˆ\™İŠHİ™\œšYHÃBˆÛÛœİÚ\ŠˆHH\™İ–ÚWNÃBˆ]]È™^HÉ—J
+HOˆÛÛœİÚ\ŠˆÈ™]\›ˆH
+ÈH\™ØÈÈ\™İ–ÚH
+ÈWHˆ[ÈNÃBˆYˆ
+\İœİ˜Û\
+K‹K]ÚY\ØÜ™Y[ˆŠH\İœİ˜Û\
+K‹K[›Ë]ÚY\ØÜ™Y[ˆŠJCBˆ™]\›ˆNÈËÈ\YY[ˆY\İØ\™ÜÃBˆYˆ
+\İœİ˜Û\
+K‹KX\ÜXİŠH	‰ˆ™^
 
-    void on_start(dream::System& sys) override {
-        // Settings changed by flags this run are not saved unless asked: a test run must not
-        // leave its choices behind in the player's file.
-        launch_dirty_ = g_settings.dirty();
-        // Always on: a widened picture never stretches the HUD (Daniel's rule).
-        // DREAMCOMP_NO_HUD_FIX=1 shows the stretched HUD, for comparison.
-        hud_fix_ = std::getenv("DREAMCOMP_NO_HUD_FIX") == nullptr;
-        hud_edges_ = g_settings.get("hud_layout", "edges") != "center";
-        // `sharp_2d` (default true): 1:1 2D quads point sampled, as the console showed them at 1x
-        // (include/dreamcomp/sharp2d.h). DREAMCOMP_NO_SHARP_2D=1 forces it off, for comparison.
-        sharp_2d_ = g_settings.get_bool("sharp_2d", true) &&
-                    std::getenv("DREAMCOMP_NO_SHARP_2D") == nullptr;
-        apply_presentation();
-        if (g_port && g_port->on_start)
-            g_port->on_start(sys, g_settings);
-        std::printf("dreamcomp: %s, settings %s%s\n", g_port && g_port->title ? g_port->title : "?",
-                    g_settings.file().string().c_str(),
-                    expanded_aspect() ? ", aspect expanded" : ", aspect original");
-    }
+JCBˆ™]\›ˆÈËÈ\YY[ˆY\İØ\™ÜÃBˆYˆ
+\İœİ˜Û\
+K‹KYš]ŠH	‰ˆ™^
 
-    // Expanded: the view follows the window's shape. A new shape is taken once the window has
-    // kept it for a quarter of a second, so dragging an edge does not rebuild the render target
-    // every frame. Original: back to 4:3.
-    void follow_window() {
-        if (!g_port || !g_port->widescreen)
-            return;
-        auto& hc = dream::host::host_controls();
-        const float want = expanded_aspect()
-                               ? expanded_target(hc.window_aspect ? hc.window_aspect() : 0.0f)
-                               : 4.0f / 3.0f;
-        if (std::fabs(want - g_aspect_now) < 0.005f) {
-            settle_ = 0;
-            return;
-        }
-        if (std::fabs(want - settle_aspect_) > 0.002f) {
-            settle_aspect_ = want;
-            settle_ = 0;
-            return;
-        }
-        if (++settle_ < 15)
-            return;
-        settle_ = 0;
-        g_aspect_now = want;
-        if (g_port->widescreen_anamorphic && hc.set_render_aspect)
-            hc.set_render_aspect(want);
-    }
+JHÃBˆ×ÜÙ][™ÜËœÙ]
+™š]‹™^
 
-    void on_vblank(dream::System& sys) override {
-#ifdef DREAMCOMP_WITH_FRONTEND
-        if (overlay_)
-            overlay_->on_vblank(vblanks_);
-#endif
-        ++vblanks_;
-        follow_window();
-        if (g_port && g_port->widescreen)
-            g_port->widescreen(sys, widescreen() ? target_aspect() : 4.0f / 3.0f);
-        if (g_port && g_port->on_vblank)
-            g_port->on_vblank(sys, g_settings);
-    }
+JNÃBˆ™]\›ˆÃBˆCBˆYˆ
+\İœİ˜Û\
+K‹K\Ù][™ÜÈŠH	‰ˆ™^
 
-    // Widescreen HUD correction (PortInfo::hud, docs/HUD.md, src/hud.cpp) with the port's and the
-    // player's overrides. While the F1 editor watches, every frame also leaves a snapshot of the
-    // HUD for it -- with a 4:3 picture too, where nothing is moved.
-    void on_frame(dream::render::Frame& frame) override {
-        if(g_port && g_port->on_frame) g_port->on_frame(frame);
-        // Before the HUD correction, which moves pieces off whole console pixels.
-        if (sharp_2d_)
-            sharpened_ += sharpen_2d(frame);
-        if (!g_port || !g_port->hud.enabled)
-            return;
-        const bool watching = hud_watch_.load(std::memory_order_relaxed);
-        const bool apply = widescreen() && hud_fix_;
-        if (!apply && !watching)
-            return;
-        hud::Snapshot snap;
-        hud::Stats stats;
-        hud::correct(frame, g_port->hud, apply ? target_aspect() : 4.0f / 3.0f, hud_edges_, apply,
-                     hud_overrides_, watching ? &snap : nullptr, stats);
-        hud_corrected_ += stats.corrected;
-        if (!watching)
-            return;
-        snap.image_aspect = widescreen() ? target_aspect() : 4.0f / 3.0f;
-        snap.frame = ++hud_snap_seq_;  // not vblanks_: a paused game redraws without a vblank
-        snap.port_overrides = hud_port_overrides_.items.size();
-        snap.user_overrides = hud_user_overrides_.items.size();
-        snap.unsaved = hud_unsaved_;
-        snap.status = hud_status_;
-        snap.user_file = hud_user_file_.string();
-        std::lock_guard<std::mutex> lock(hud_mutex_);
-        hud_snapshot_ = std::move(snap);
-        hud_snapshot_ready_ = true;
-    }
+JCBˆ™]\›ˆÈËÈÛÛœİ[YY[ˆY\İØ\™ÜÃBˆYˆ
+\İœİ˜Û\
+K‹K\Ø]™K\Ù][™ÜÈŠJHÃBˆØ]™WÛÛ—Ù^]ÈHYNÃBˆ™]\›ˆNÃBˆCBˆYˆ
+\İœİ˜Û\
+K‹K\Ù]ŠH	‰ˆ™^
 
-    // --- HUD overrides (game thread) ---
-    void load_hud_overrides() {
-        hud_port_overrides_.items.clear();
-        hud_user_overrides_.items.clear();
-        std::string err;
-        if (!hud_port_file_.empty() && !hud_port_overrides_.load(hud_port_file_, &err))
-            std::fprintf(stderr, "dreamcomp: %s\n", err.c_str());
-        err.clear();
-        if (!hud_user_file_.empty() && !hud_user_overrides_.load(hud_user_file_, &err))
-            std::fprintf(stderr, "dreamcomp: %s\n", err.c_str());
-        rebuild_hud_overrides();
-        if (!hud_overrides_.items.empty())
-            std::printf("dreamcomp: HUD overrides: %zu from the port, %zu from the player\n",
-                        hud_port_overrides_.items.size(), hud_user_overrides_.items.size());
-    }
-    void rebuild_hud_overrides() {
-        hud_overrides_.items = hud_port_overrides_.items;
-        hud_overrides_.items.insert(hud_overrides_.items.end(), hud_user_overrides_.items.begin(),
-                                    hud_user_overrides_.items.end());
-    }
-    // The player's override for `box`: the one that decided it if that is the player's, else a
-    // new one covering the element (2 px of slack) and its textures.
-    // An element wider than the rule's full_width spans the screen: a grouping accident (pieces
-    // chained across it), and a new override from it would catch everything with its textures
-    // everywhere. Large but narrower elements are real (Jet Grind Radio: a 486x484 picture Daniel
-    // could not edit when the guard also refused anything over half the screen's area).
-    static bool too_large(const hud::Box& box) {
-        const float full = g_port ? g_port->hud.full_width : 600.0f;
-        return box.ox1 - box.ox0 > full;
-    }
-    hud::Override& user_override_for(const hud::Box& box) {
-        const int port_n = static_cast<int>(hud_port_overrides_.items.size());
-        if (box.override_index >= port_n &&
-            box.override_index - port_n < static_cast<int>(hud_user_overrides_.items.size()))
-            return hud_user_overrides_.items[static_cast<std::size_t>(box.override_index - port_n)];
-        hud::Override o;
-        o.x0 = std::floor(box.ox0) - 2.0f;
-        o.y0 = std::floor(box.oy0) - 2.0f;
-        o.x1 = std::ceil(box.ox1) + 2.0f;
-        o.y1 = std::ceil(box.oy1) + 2.0f;
-        o.tcws = box.tcws;
-        hud_user_overrides_.items.push_back(std::move(o));
-        return hud_user_overrides_.items.back();
-    }
-    void hud_edit(const hud::Box& box, hud::Edit edit) {
-        using hud::Anchor;
-        const int port_n = static_cast<int>(hud_port_overrides_.items.size());
-        const bool own = box.override_index >= port_n;  // edits the player's own override
-        if (edit != hud::Edit::Reset && !own && too_large(box)) {
-            hud_status_ = "this outline spans most of the screen: it is several elements the "
-                          "grouping chained together. Right click resets an override that made it; "
-                          "edit the pieces once they show separately.";
-            std::printf("hud editor: refused an override over %.0f,%.0f-%.0f,%.0f (too large)\n",
-                        box.ox0, box.oy0, box.ox1, box.oy1);
-            return;
-        }
-        switch (edit) {
-            case hud::Edit::Cycle: {
-                const Anchor next = box.anchor == Anchor::Left     ? Anchor::Center
-                                    : box.anchor == Anchor::Center ? Anchor::Right
-                                    : box.anchor == Anchor::Right  ? Anchor::Stretch
-                                                                   : Anchor::Left;
-                user_override_for(box).anchor = next;
-                hud_status_ = std::string("element set to ") + hud::name(next);
-                break;
-            }
-            case hud::Edit::Add:
-                user_override_for(box).anchor = Anchor::Auto;
-                hud_status_ = "piece added to the HUD (automatic anchor)";
-                break;
-            case hud::Edit::Reset:
-                if (box.override_index >= port_n) {
-                    hud_user_overrides_.items.erase(hud_user_overrides_.items.begin() +
-                                                    (box.override_index - port_n));
-                    hud_status_ = "override removed";
-                } else if (box.override_index >= 0) {
-                    user_override_for(hud::Box{box}).anchor = Anchor::Auto;  // masks the port's
-                    hud_status_ = "port override masked: automatic anchor";
-                } else {
-                    hud_status_ = "nothing to reset: this element is automatic";
-                    return;
-                }
-                break;
-        }
-        hud_unsaved_ = true;
-        rebuild_hud_overrides();
-    }
-    // The F2 list: an anchor chosen from a dropdown rather than cycled by clicks.
-    void hud_set(const hud::Box& box, const std::string& value) {
-        using hud::Anchor;
-        const int port_n = static_cast<int>(hud_port_overrides_.items.size());
-        if (value == "none")
-            return;  // a grey piece left out of the HUD: nothing to record
-        if (value == "auto" && box.hud) {
-            if (box.override_index < 0) {
-                hud_status_ = "already automatic";
-                return;
-            }
-            hud_edit(box, hud::Edit::Reset);
-            return;
-        }
-        Anchor a = Anchor::Auto;
-        if (value != "auto" && !hud::parse(value, a))
-            return;
-        if (box.override_index < port_n && too_large(box)) {
-            hud_status_ = "this outline spans the screen: it is several elements chained together";
-            std::printf("hud editor: refused an override over %.0f,%.0f-%.0f,%.0f (too large)\n",
-                        box.ox0, box.oy0, box.ox1, box.oy1);
-            return;
-        }
-        user_override_for(box).anchor = a;
-        hud_status_ = std::string(box.hud ? "element set to " : "piece added: ") + hud::name(a);
-        std::printf("hud editor: set %s at %.0f,%.0f-%.0f,%.0f\n", hud::name(a), box.ox0, box.oy0,
-                    box.ox1, box.oy1);
-        hud_unsaved_ = true;
-        rebuild_hud_overrides();
-    }
+JHÃBˆÛÛœİİœİš[™ÈİˆH™^
 
-    void hud_save() {
-        std::string err;
-        if (hud_user_overrides_.save(hud_user_file_, &err)) {
-            hud_unsaved_ = false;
-            hud_status_ = "saved " + std::to_string(hud_user_overrides_.items.size()) +
-                          " override(s); tools/hud_promote.py moves them into the port";
-            std::printf("dreamcomp: HUD overrides saved to %s\n", hud_user_file_.string().c_str());
-        } else {
-            hud_status_ = "save failed: " + err;
-            std::fprintf(stderr, "dreamcomp: %s\n", err.c_str());
-        }
-    }
+NÃBˆÛÛœİ]]È\HHİ‹™š[™
+	ÏIÊNÃBˆYˆ
+\HOHİœİš[™Î›œÜÊCBˆ×ÜÙ][™ÜËœÙ]
+İ‹œİXœİŠ\JKİ‹œİXœİŠ\H
+ÈJJNÃBˆ™]\›ˆÃBˆCBˆ™]\›ˆÃBˆCBƒBˆËÈH][˜Ú\ˆÚ[™İÈ
+ØÜËÑ”“Ó•S‘›Y
+Kˆ]Z][™ÈH›ØÙ\ÜÎÈİ\™]\›œÈÚ]CBˆËÈÙ][™ÜÈØ]™YÈH][˜Ú\ˆ]Ø[››İÜ[ˆØ^\ÈÚH[™HØ[YHİ\È\È™Y›Ü™KƒBˆİ]XÈ›ÚY[—Û][˜Ú\ŠÛÛœİİ™XİÜİœİš[™Ï‰ˆ\™ÜËÛÛœİİœİš[™ÉˆÚİBˆÛÛœİİœİš[™ÉˆX‹ÛÛœİİœİš[™ÉˆÚ^™JHÃBˆÚY™Yˆ‘PSPÓÓTÕÒUÑ”“Ó•S‘Bˆœ›Û[™“][˜ÚÛÛ^İÃBˆİœÙ][™ÜÈH	™×ÜÙ][™ÜÎÃBˆİœÜH×ÜÜÃBˆİ˜ÛÛ™šYÈH›Y×İ˜[YJ\™ÜË‹KXÛÛ™šYÈŠNÃBˆİ™^WÙ\ˆH^WÙ\Š\™ÜÖÌJNÃBˆİœØÜ™Y[œÚİHÚİÃBˆİXˆHXÃBˆİ™\œÚ[ÛˆH™\œÚ[Û—Û[™J
+NÃBˆYˆ
+ÛÛœİ]]ÈHÚ^™K™š[™
+	Ş	ÊNÈOHİœİš[™Î›œÜÊHÃBˆİÚYHİ˜Û[\
+İ˜]ÚJÚ^™K˜×ÜİŠ
+JKÍ
+NÃBˆİšZYÚHİ˜Û[\
+İ˜]ÚJÚ^™K˜×ÜİŠ
+H
+È
+ÈJKÍŒÌŒ
+NÃBˆCBˆİœİš[™È\œÃBˆÛÛœİ]]Èİ]Hœ›Û[™œ[—Û][˜Ú\Šİ	™\œŠNÃBˆYˆ
+\Úİ™[\J
+JHÃBˆYˆ
+İ]OHœ›Û[™“İ]ÛÛYN‘\œ›ÜŠCBˆİ™œš[Šİ\œ‹›][˜Ú\ˆ	\×ˆ‹\œ‹˜×ÜİŠ
+JNÃBˆİ™™›\Ú
+İİ]
+NÃBˆİ™^]
+İ]OHœ›Û[™“İ]ÛÛYN‘\œ›ÜˆÈHˆ
+NÃBˆCBˆYˆ
+İ]OHœ›Û[™“İ]ÛÛYN”]Z]
+HÃBˆİ™™›\Ú
+İİ]
+NÃBˆİ™^]
+
+NÃBˆCBˆYˆ
+İ]OHœ›Û[™“İ]ÛÛYN‘\œ›ÜŠCBˆİ™œš[Šİ\œ‹›][˜Ú\ˆ	\ÎÈİ\[™ÈHØ[YH\™XİWˆ‹\œ‹˜×ÜİŠ
+JNÃBˆÙ[ÙCBˆ
+›ÚY
+X\™ÜË
+›ÚY
+]X‹
+›ÚY
+\Ú^™NÃBˆYˆ
+\Úİ™[\J
+JHÃBˆİ™œš[Šİ\œ‹›][˜Ú\ˆ\ÈZ[\È›È][˜Ú\ˆ
+ÑÈ›İ›İ[™
+WˆŠNÃBˆİ™^]
+JNÃBˆCBˆÙ[™YƒBˆCBƒBˆ›ÚY\ØYÙJİ‘’SJˆİ]
+Hİ™\œšYHÃBˆİ™œš[Šİ]Bˆ—™™X[XÛÛ\—ˆƒBˆˆKX\ÜXİÎ’ŒÈ
+ÜšYÚ[˜[
+KMKŒNHÜˆÌNˆHÚY\ˆšY]Ë›İˆƒBˆˆHİ™]Ú
+ÜÈÚ]ÚY\ØÜ™Y[ˆİ\Ü
+Kš^Y›Ü—ˆƒBˆˆ\È[ˆ
+Û[\YÈHÜ	ÜÈX^[][JNÈ^[™YˆƒBˆˆ›ÛİÜÈHÚ[™İ×ˆƒBˆˆK]ÚY\ØÜ™Y[ˆÈK[›Ë]ÚY\ØÜ™Y[ˆÚÜ[™›ÜˆKX\ÜXİMHÈŒ×ˆƒBˆˆKYš]SÑH]\˜›ŞÜ›ÜÜˆİ™]Ú
+Y˜][Ü›Üˆ›È˜\œÊWˆƒBˆˆK\Ù]ÑVOUSQHİ™\œšYHÛ™HÙ][™È›Üˆ\È[—ˆƒBˆˆK\Ø]™K\Ù][™ÜÈÙY\\È[‰ÜÈİ™\œšY\×ˆƒBˆˆK\Ù][™ÜÈ’SHÙ][™ÜÈš[H
+Y˜][ˆ	\ÊWˆƒBˆˆK[][˜Ú\ˆÜ[ˆH][˜Ú\ˆÚ[™İÈš\œİ
+HY˜][ˆƒBˆˆÚ[ˆİ\YÚ]›È\™İ[Y[ÊWˆƒBˆˆK[›Ë[][˜Ú\ˆÚÚ\]
+[ÛÈ‘PSPÓÓTÓ“×ÓUSÒTLJWˆƒBˆˆK[][˜Ú\‹\ØÜ™Y[œÚİ’SKœ™ÈÜš]HHœ›Û[™	ÜÈØÜ™Y[œÈ\È‘ÜË^]ˆƒBˆˆK[][˜Ú\‹\ØÜ™Y[ˆSQH][˜Ú\‹ÜˆÙ][™ÜËÕPˆ
+Ù[™\˜[ÛÛ›ÛËˆƒBˆˆÜ˜\XÜËÛİ[™[ÙÊWˆƒBˆˆ[ˆHÚ[™İË\ØØ\HÜˆHY	ÜÈÙ[XİĞ˜XÚÈÜ[œÈHÙ][™ÜÈ[™[İ™\—ˆƒBˆˆH[›š[™ÈØ[YNÈ‘PSPÓÓTÓ“×ÓÕ‘T“VOLH\›œÈ]Ù™‹—ˆƒBˆˆK[][˜Ú\‹\Ú^™HŞ][˜Ú\ˆÚ[™İÈÚ^™H
+Y˜][LÌŒ
+WˆƒBˆˆÙ][™ÜÈ[X›OL‹ŒL›Û[YOL‹ŒL[™[ÙÏXKˆYK\[X›KˆƒBˆˆK]›Û[YH[™K[[ÙˆƒBˆˆÙ][™ÜÈ\‹Û[ÙËÏ˜[YOˆ
+š\œİÚ[œÊK—ˆƒBˆˆÙ][™ÜÈ^\™WÜXÚÏQTŸÙ™ˆ[™[\İ^\™\Ï]YHYK]^\™K\XÚ×ˆƒBˆˆ[™KY[\]^\™\È
+Y˜][XÚÎˆÙ][™ÜÈ\‹İ^\™\ÈYˆ™\Ù[
+K—ˆƒBˆˆİ\YÚ]›È\™İ[Y[ËH][˜Ú\ˆÜ[œÎÈİ\Ø[YH^\È[ˆWˆƒBˆˆÚ[™İÈÚ]HØ]™YÙ][™ÜÈ
+\ØËØØ[KY[[ÜHØ\™
+K—ˆ‹Bˆ×ÜÙ][™ÜË™š[J
+Kœİš[™Ê
+K˜×ÜİŠ
+JNÃBˆCBƒBˆ›ÚYÛ—Üİ\
+™X[N”Ş\İ[IˆŞ\ÊHİ™\œšYHÃBˆËÈÙ][™ÜÈÚ[™ÙYH›YÜÈ\È[ˆ\™H›İØ]™Y[›\ÜÈ\ÚÙYˆH\İ[ˆ]\İ›İBˆËÈX]™H]ÈÚÚXÙ\È™Z[™[ˆH^Y\‰ÜÈš[KƒBˆ][˜ÚÙ\WÈH×ÜÙ][™ÜË™\J
+NÃBˆËÈ[Ø^\ÈÛˆHÚY[™YXİ\™H™]™\ˆİ™]Ú\ÈHQ
+[šY[	ÜÈ[JKƒBˆËÈ‘PSPÓÓTÓ“×ÒQÑ’VLHÚİÜÈHİ™]ÚYQ›ÜˆÛÛ\\š\ÛÛ‹ƒBˆYÙš^ÈHİ™Ù][Š‘‘PSPÓÓTÓ“×ÒQÑ’VŠHOH[ÃBˆYÙYÙ\×ÈH×ÜÙ][™ÜË™Ù]
+šYÛ^[İ]‹™YÙ\ÈŠHOH˜Ù[\ˆÃBˆËÈÚ\œÌ™
+Y˜][YJNˆNŒH‘]XYÈÚ[Ø[\Y\ÈHÛÛœÛÛHÚİÙY[H]^BˆËÈ
+[˜ÛYKÙ™X[XÛÛ\ÜÚ\œ™š
+Kˆ‘PSPÓÓTÓ“×ÔÒT”Ì‘LH›Ü˜Ù\È]Ù™‹›ÜˆÛÛ\\š\ÛÛ‹ƒBˆÚ\œÌ™ÈH×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+œÚ\œÌ™‹YJH	‰ƒBˆİ™Ù][Š‘‘PSPÓÓTÓ“×ÔÒT”Ì‘ŠHOH[ÃBˆ\WÜ™\Ù[][ÛŠ
+NÃBˆYˆ
+×ÜÜ	‰ˆ×ÜÜO›Û—Üİ\
+CBˆ×ÜÜO›Û—Üİ\
+Ş\Ë×ÜÙ][™ÜÊNÃBˆİœš[Š™™X[XÛÛ\ˆ	\ËÙ][™ÜÈ	\É\×ˆ‹×ÜÜ	‰ˆ×ÜÜO]HÈ×ÜÜO]HˆÈ‹Bˆ×ÜÙ][™ÜË™š[J
+Kœİš[™Ê
+K˜×ÜİŠ
+KBˆ^[™YØ\ÜXİ
 
-    // --- the in-game menu (docs/FRONTEND.md) ---
-    bool wants_overlay() override {
-#ifdef DREAMCOMP_WITH_FRONTEND
-        const char* off = std::getenv("DREAMCOMP_NO_OVERLAY");
-        if (off && *off && *off != '0')
-            return false;
-        if (!overlay_) {
-            frontend::OverlayContext oc;
-            oc.settings = &g_settings;
-            oc.port = g_port;
-            oc.config = config_path_;
-            oc.exe_dir = exe_dir_;
-            oc.version = version_line();
-            oc.applied = [this] { apply_live(); };
-            // The F1 HUD editor (src/frontend/hud_editor.cpp). hud_edit and hud_save are run on
-            // the game thread by the overlay (posted), the snapshot is handed over under a mutex.
-            oc.hud_watch = [this](bool on) { hud_watch_ = on; };
-            oc.hud_snapshot = [this](hud::Snapshot& out) {
-                std::lock_guard<std::mutex> lock(hud_mutex_);
-                if (!hud_snapshot_ready_)
-                    return false;
-                out = hud_snapshot_;
-                return true;
-            };
-            oc.hud_edit = [this](const hud::Box& box, hud::Edit edit) { hud_edit(box, edit); };
-            oc.hud_save = [this] { hud_save(); };
-            oc.hud_pause = [this](bool on) { hud_paused_ = on; };
-            oc.hud_set = [this](const hud::Box& box, const std::string& v) { hud_set(box, v); };
-            overlay_ = std::make_unique<frontend::Overlay>(oc);
-        }
-        return true;
-#else
-        return false;
-#endif
-    }
-#ifdef DREAMCOMP_WITH_FRONTEND
-    bool on_event(const void* ev) override { return overlay_ && overlay_->on_event(ev); }
-    bool overlay_open() override { return overlay_ && overlay_->is_open(); }
-    // The HUD editor's pause (P key / Pause button): the game holds at its vblank and the last
-    // frame is redrawn with each HUD change (host_ext.h guest_paused).
-    bool guest_paused() override { return hud_paused_.load(std::memory_order_relaxed); }
-    void on_paused_tick() override {
-        if (overlay_)
-            overlay_->on_paused_tick();
-    }
-    const std::uint32_t* overlay_image(unsigned vw, unsigned vh, bool& changed) override {
-#ifdef DREAMCOMP_WITH_FRONTEND
-        if (overlay_)
-            return overlay_->render_window(vw, vh, changed);
-#endif
-        (void)vw, (void)vh;
-        changed = false;
-        return nullptr;
-    }
+HÈ‹\ÜXİ^[™Yˆˆ‹\ÜXİÜšYÚ[˜[ŠNÃBˆCBƒBˆËÈ^[™YˆHšY]È›ÛİÜÈHÚ[™İÉÜÈÚ\KˆH™]ÈÚ\H\ÈZÙ[ˆÛ˜ÙHHÚ[™İÈ\ÃBˆËÈÙ\]›ÜˆH]X\\ˆÙˆHÙXÛÛ™ÛÈ˜YÙÚ[™È[ˆYÙHÙ\È›İ™XZ[H™[™\ˆ\™Ù]BˆËÈ]™\Hœ˜[YKˆÜšYÚ[˜[ˆ˜XÚÈÈŒËƒBˆ›ÚY›Ûİ×İÚ[™İÊ
+HÃBˆYˆ
+Y×ÜÜY×ÜÜOÚY\ØÜ™Y[ŠCBˆ™]\›ÃBˆ]]ÉˆÈH™X[NšÜİšÜİØÛÛ›ÛÊ
+NÃBˆÛÛœİ›Ø]Ø[H^[™YØ\ÜXİ
 
-    void draw_overlay(std::uint32_t* rgba, unsigned w, unsigned h, unsigned vw,
-                      unsigned vh) override {
-        if (overlay_)
-            overlay_->draw(rgba, w, h, vw, vh);
-    }
-#endif
+CBˆÈ^[™Yİ\™Ù]
+ËÚ[™İ×Ø\ÜXİÈËÚ[™İ×Ø\ÜXİ
 
-    // After Apply in the in-game menu: what can change without a restart does so now (fit, HUD,
-    // rumble, fullscreen). Everything else is marked "Next start" in the menu.
-    void apply_live() {
-        // Always on: a widened picture never stretches the HUD (Daniel's rule).
-        // DREAMCOMP_NO_HUD_FIX=1 shows the stretched HUD, for comparison.
-        hud_fix_ = std::getenv("DREAMCOMP_NO_HUD_FIX") == nullptr;
-        hud_edges_ = g_settings.get("hud_layout", "edges") != "center";
-        // `sharp_2d` (default true): 1:1 2D quads point sampled, as the console showed them at 1x
-        // (include/dreamcomp/sharp2d.h). DREAMCOMP_NO_SHARP_2D=1 forces it off, for comparison.
-        sharp_2d_ = g_settings.get_bool("sharp_2d", true) &&
-                    std::getenv("DREAMCOMP_NO_SHARP_2D") == nullptr;
-        apply_presentation();
-        auto& hc = dream::host::host_controls();
-        if (hc.set_rumble)
-            hc.set_rumble(static_cast<float>(std::clamp(g_settings.get_int("rumble", 100), 0, 100)) /
-                          100.0f);
-        if (hc.set_volume)
-            hc.set_volume(static_cast<float>(std::clamp(g_settings.get_int("volume", 100), 0, 100)) /
-                          100.0f);
-        if (hc.set_soft_clip)
-            hc.set_soft_clip(g_settings.get("clip", "hard") == "soft");
-        // Resolution: the render target is rebuilt at the next vblank (no restart).
-        if (hc.set_render_scale)
-            hc.set_render_scale(static_cast<unsigned>(std::clamp(g_settings.get_int("scale", 2), 1, 8)));
-        if (hc.set_fullscreen && hc.fullscreen &&
-            hc.fullscreen() != g_settings.get_bool("fullscreen", false))
-            hc.set_fullscreen(g_settings.get_bool("fullscreen", false));
-        launch_dirty_ = false;  // the file now holds what is in effect
-        std::printf("dreamcomp: applied in game: aspect %s, hud %s/%s, rumble %d%%, fullscreen %s\n",
-                    expanded_aspect() ? "expanded" : "original", hud_fix_ ? "on" : "off",
-                    hud_edges_ ? "edges" : "center", g_settings.get_int("rumble", 100),
-                    g_settings.get_bool("fullscreen", false) ? "on" : "off");
-    }
+HˆŒŠCBˆˆŒˆÈËŒÃBˆYˆ
+İ™˜XœÊØ[H×Ø\ÜXİÛ›İÊHŒYŠHÃBˆÙ]WÈHÃBˆ™]\›ÃBˆCBˆYˆ
+İ™˜XœÊØ[HÙ]WØ\ÜXİÊHˆŒ™ŠHÃBˆÙ]WØ\ÜXİÈHØ[ÃBˆÙ]WÈHÃBˆ™]\›ÃBˆCBˆYˆ
 
-    void on_stop(dream::System& sys, const char* why) override {
-#ifdef DREAMCOMP_WITH_FRONTEND
-        overlay_.reset();
-#endif
-        if (hud_corrected_)
-            std::printf("dreamcomp: widescreen HUD: %llu primitives corrected\n",
-                        static_cast<unsigned long long>(hud_corrected_));
-        if (sharpened_)
-            std::printf("dreamcomp: sharp 2D: %llu one-texel-per-pixel quads point sampled\n",
-                        static_cast<unsigned long long>(sharpened_));
-        (void)sys, (void)why;
-        if (save_on_exit_ || (g_settings.dirty() && !launch_dirty_))
-            g_settings.save();
-    }
+ÊÜÙ]WÈMJCBˆ™]\›ÃBˆÙ]WÈHÃBˆ×Ø\ÜXİÛ›İÈHØ[ÃBˆYˆ
+×ÜÜOÚY\ØÜ™Y[—Ø[˜[[ÜœXÈ	‰ˆËœÙ]Ü™[™\—Ø\ÜXİ
+CBˆËœÙ]Ü™[™\—Ø\ÜXİ
+Ø[
+NÃBˆCBƒBˆ›ÚYÛ—İ˜›[šÊ™X[N”Ş\İ[IˆŞ\ÊHİ™\œšYHÃBˆÚY™Yˆ‘PSPÓÓTÕÒUÑ”“Ó•S‘BˆYˆ
+İ™\›^WÊCBˆİ™\›^WËO›Û—İ˜›[šÊ˜›[šÜ×ÊNÃBˆÙ[™YƒBˆ
+Êİ˜›[šÜ×ÎÃBˆ›Ûİ×İÚ[™İÊ
+NÃBˆYˆ
+×ÜÜ	‰ˆ×ÜÜOÚY\ØÜ™Y[ŠCBˆ×ÜÜOÚY\ØÜ™Y[ŠŞ\ËÚY\ØÜ™Y[Š
+HÈ\™Ù]Ø\ÜXİ
 
-private:
-    static bool widescreen() { return target_aspect() > 4.0f / 3.0f + 0.01f; }
+HˆŒˆÈËŒŠNÃBˆYˆ
+×ÜÜ	‰ˆ×ÜÜO›Û—İ˜›[šÊCBˆ×ÜÜO›Û—İ˜›[šÊŞ\Ë×ÜÙ][™ÜÊNÃBˆCBƒBˆËÈÚY\ØÜ™Y[ˆQÛÜœ™Xİ[Ûˆ
+Ü[™›ÎšYØÜËÒQ›YÜ˜ËÚY˜Ü
+HÚ]HÜ	ÜÈ[™CBˆËÈ^Y\‰ÜÈİ™\œšY\ËˆÚ[HHŒHY]ÜˆØ]Ú\Ë]™\Hœ˜[YH[ÛÈX]™\ÈHÛ˜\ÚİÙˆCBˆËÈQ›Üˆ]KHÚ]HŒÈXİ\™HÛËÚ\™H›İ[™È\È[İ™YƒBˆ›ÚYÛ—Ùœ˜[YJ™X[Nœ™[™\‘œ˜[YIˆœ˜[YJHİ™\œšYHÃBˆYŠ×ÜÜ	‰ˆ×ÜÜO›Û—Ùœ˜[YJH×ÜÜO›Û—Ùœ˜[YJœ˜[YJNÃBˆËÈ™Y›Ü™HHQÛÜœ™Xİ[Û‹ÚXÚ[İ™\ÈYXÙ\ÈÙ™ˆÚÛHÛÛœÛÛH^[ËƒBˆYˆ
+Ú\œÌ™ÊCBˆÚ\œ[™YÈ
+ÏHÚ\œ[—Ì™
+œ˜[YJNÃBˆYˆ
+Y×ÜÜY×ÜÜOšY™[˜X›Y
+CBˆ™]\›ÃBˆÛÛœİ›ÛÛØ]Ú[™ÈHYİØ]ÚË›ØY
+İ›Y[[ÜWÛÜ™\—Ü™[^Y
+NÃBˆÛÛœİ›ÛÛ\HHÚY\ØÜ™Y[Š
+H	‰ˆYÙš^ÎÃBˆYˆ
+X\H	‰ˆ]Ø]Ú[™ÊCBˆ™]\›ÃBˆY”Û˜\ÚİÛ˜\ÃBˆY”İ]Èİ]ÎÃBˆY˜ÛÜœ™Xİ
+œ˜[YK×ÜÜOšY\HÈ\™Ù]Ø\ÜXİ
 
-    static void apply_presentation() {
-#ifdef DREAMCOMP_HAS_PRESENTER
-        auto& o = dream::render::vk::present_options();
-        // Never stretched or cropped: the picture keeps its shape and the rest of the window is
-        // black (with Expanded the shapes match, so there are no bars).
-        o.fit = dream::render::vk::PresentOptions::Fit::Letterbox;
-        // The render target already has the picture's shape: show it as is.
-        o.display_aspect = 0.0f;
-#endif
-    }
+HˆŒˆÈËŒ‹YÙYÙ\×Ë\KBˆYÛİ™\œšY\×ËØ]Ú[™ÈÈ	œÛ˜\ˆ[‹İ]ÊNÃBˆYØÛÜœ™XİYÈ
+ÏHİ]Ë˜ÛÜœ™XİYÃBˆYˆ
+]Ø]Ú[™ÊCBˆ™]\›ÃBˆÛ˜\š[XYÙWØ\ÜXİHÚY\ØÜ™Y[Š
+HÈ\™Ù]Ø\ÜXİ
 
-    bool save_on_exit_ = false;
-    std::filesystem::path config_path_, exe_dir_;
-    std::uint64_t vblanks_ = 0;
-#ifdef DREAMCOMP_WITH_FRONTEND
-    std::unique_ptr<frontend::Overlay> overlay_;
-#endif
-    bool hud_fix_ = true, hud_edges_ = true;
-    float settle_aspect_ = 0.0f;
-    unsigned settle_ = 0;
-    std::uint64_t hud_corrected_ = 0;
-    std::uint64_t sharpened_ = 0;
-    bool sharp_2d_ = true;
-    // HUD overrides: the port's (read only), the player's (edited with F1), and both in order.
-    hud::Overrides hud_port_overrides_, hud_user_overrides_, hud_overrides_;
-    std::filesystem::path hud_port_file_, hud_user_file_;
-    bool hud_unsaved_ = false;
-    std::string hud_status_;
-    std::atomic<bool> hud_watch_{false};
-    std::atomic<bool> hud_paused_{false};
-    std::uint64_t hud_snap_seq_ = 0;
-    std::mutex hud_mutex_;  // hud_snapshot_ for the overlay thread
-    hud::Snapshot hud_snapshot_;
-    bool hud_snapshot_ready_ = false;
-    bool launch_dirty_ = false;
-};
+HˆŒˆÈËŒÃBˆÛ˜\™œ˜[YHH
+ÊÚYÜÛ˜\ÜÙ\WÎÈËÈ›İ˜›[šÜ×ÎˆH]\ÙYØ[YH™Y˜]ÜÈÚ]İ]H˜›[šÃBˆÛ˜\œÜÛİ™\œšY\ÈHYÜÜÛİ™\œšY\×Ëš][\ËœÚ^™J
+NÃBˆÛ˜\\Ù\—Ûİ™\œšY\ÈHYİ\Ù\—Ûİ™\œšY\×Ëš][\ËœÚ^™J
+NÃBˆÛ˜\[œØ]™YHYİ[œØ]™YÎÃBˆÛ˜\œİ]\ÈHYÜİ]\×ÎÃBˆÛ˜\\Ù\—Ùš[HHYİ\Ù\—Ùš[WËœİš[™Ê
+NÃBˆİ›ØÚ×ÙİX\™İ›]]^ˆØÚÊYÛ]]^ÊNÃBˆYÜÛ˜\ÚİÈHİ›[İ™JÛ˜\
+NÃBˆYÜÛ˜\ÚİÜ™XYWÈHYNÃBˆCBƒBˆËÈKKHQİ™\œšY\È
+Ø[YH™XY
+HKKCBˆ›ÚYØYÚYÛİ™\œšY\Ê
+HÃBˆYÜÜÛİ™\œšY\×Ëš][\Ë˜ÛX\Š
+NÃBˆYİ\Ù\—Ûİ™\œšY\×Ëš][\Ë˜ÛX\Š
+NÃBˆİœİš[™È\œÃBˆYˆ
+ZYÜÜÙš[WË™[\J
+H	‰ˆZYÜÜÛİ™\œšY\×Ë›ØY
+YÜÜÙš[WË	™\œŠJCBˆİ™œš[Šİ\œ‹™™X[XÛÛ\ˆ	\×ˆ‹\œ‹˜×ÜİŠ
+JNÃBˆ\œ‹˜ÛX\Š
+NÃBˆYˆ
+ZYİ\Ù\—Ùš[WË™[\J
+H	‰ˆZYİ\Ù\—Ûİ™\œšY\×Ë›ØY
+Yİ\Ù\—Ùš[WË	™\œŠJCBˆİ™œš[Šİ\œ‹™™X[XÛÛ\ˆ	\×ˆ‹\œ‹˜×ÜİŠ
+JNÃBˆ™XZ[ÚYÛİ™\œšY\Ê
+NÃBˆYˆ
+ZYÛİ™\œšY\×Ëš][\Ë™[\J
+JCBˆİœš[Š™™X[XÛÛ\ˆQİ™\œšY\Îˆ	^Hœ›ÛHHÜ	^Hœ›ÛHH^Y\—ˆ‹BˆYÜÜÛİ™\œšY\×Ëš][\ËœÚ^™J
+KYİ\Ù\—Ûİ™\œšY\×Ëš][\ËœÚ^™J
+JNÃBˆCBˆ›ÚY™XZ[ÚYÛİ™\œšY\Ê
+HÃBˆYÛİ™\œšY\×Ëš][\ÈHYÜÜÛİ™\œšY\×Ëš][\ÎÃBˆYÛİ™\œšY\×Ëš][\Ëš[œÙ\
+YÛİ™\œšY\×Ëš][\Ë™[™
 
-Core g_core;
-dream::host::Register g_reg_core(g_core);
+KYİ\Ù\—Ûİ™\œšY\×Ëš][\Ë˜™YÚ[Š
+KBˆYİ\Ù\—Ûİ™\œšY\×Ëš][\Ë™[™
 
-}  // namespace
+JNÃBˆCBˆËÈH^Y\‰ÜÈİ™\œšYH›Üˆ›ŞˆHÛ™H]XÚYY]Yˆ]\ÈH^Y\‰ÜË[ÙHCBˆËÈ™]ÈÛ™HÛİ™\š[™ÈH[[Y[
+ˆÙˆÛXÚÊH[™]È^\™\ËƒBˆËÈ[ˆ[[Y[ÚY\ˆ[ˆH[IÜÈ[İÚYÜ[œÈHØÜ™Y[ˆHÜ›İ\[™ÈXØÚY[
+YXÙ\ÃBˆËÈÚZ[™YXÜ›ÜÜÈ]
+K[™H™]Èİ™\œšYHœ›ÛH]Ûİ[Ø]Ú]™\][™ÈÚ]]È^\™\ÃBˆËÈ]™\]Ú\™Kˆ\™ÙH]˜\œ›İÙ\ˆ[[Y[È\™H™X[
+™]Üš[™˜Y[ÎˆHXİ\™H[šY[BˆËÈÛİ[›İY]Ú[ˆHİX\™[ÛÈ™Y\ÙY[][™Èİ™\ˆ[ˆHØÜ™Y[‰ÜÈ\™XJKƒBˆİ]XÈ›ÛÛÛ×Û\™ÙJÛÛœİY›Ş	ˆ›Ş
+HÃBˆÛÛœİ›Ø][H×ÜÜÈ×ÜÜOšY™[İÚYˆŒŒÃBˆ™]\›ˆ›Ş›ŞHH›Ş›Şˆ[ÃBˆCBˆY“İ™\œšYIˆ\Ù\—Ûİ™\œšYWÙ›ÜŠÛÛœİY›Ş	ˆ›Ş
+HÃBˆÛÛœİ[ÜÛˆHİ]X×ØØ\İ[ŠYÜÜÛİ™\œšY\×Ëš][\ËœÚ^™J
+JNÃBˆYˆ
+›Ş›İ™\œšYWÚ[™^HÜÛˆ	‰ƒBˆ›Ş›İ™\œšYWÚ[™^HÜÛˆİ]X×ØØ\İ[ŠYİ\Ù\—Ûİ™\œšY\×Ëš][\ËœÚ^™J
+JJCBˆ™]\›ˆYİ\Ù\—Ûİ™\œšY\×Ëš][\ÖÜİ]X×ØØ\İİœÚ^™WİŠ›Ş›İ™\œšYWÚ[™^HÜÛŠWNÃBˆY“İ™\œšYHÎÃBˆËHİ™›ÛÜŠ›Ş›Ş
+HH‹ŒÃBˆËLHİ™›ÛÜŠ›Ş›ŞL
+HH‹ŒÃBˆËHHİ˜ÙZ[
+›Ş›ŞJH
+È‹ŒÃBˆËLHHİ˜ÙZ[
+›Ş›ŞLJH
+È‹ŒÃBˆËİÜÈH›ŞİÜÎÃBˆYİ\Ù\—Ûİ™\œšY\×Ëš][\Ëœ\ÚØ˜XÚÊİ›[İ™JÊJNÃBˆ™]\›ˆYİ\Ù\—Ûİ™\œšY\×Ëš][\Ë˜˜XÚÊ
+NÃBˆCBˆ›ÚYYÙY]
+ÛÛœİY›Ş	ˆ›ŞY‘Y]Y]
+HÃBˆ\Ú[™ÈY[˜ÚÜÃBˆÛÛœİ[ÜÛˆHİ]X×ØØ\İ[ŠYÜÜÛİ™\œšY\×Ëš][\ËœÚ^™J
+JNÃBˆÛÛœİ›ÛÛİÛˆH›Ş›İ™\œšYWÚ[™^HÜÛÈËÈY]ÈH^Y\‰ÜÈİÛˆİ™\œšYCBˆYˆ
+Y]OHY‘Y]”™\Ù]	‰ˆ[İÛˆ	‰ˆÛ×Û\™ÙJ›Ş
+JHÃBˆYÜİ]\×ÈH\Èİ][™HÜ[œÈ[ÜİÙˆHØÜ™Y[ˆ]\ÈÙ]™\˜[[[Y[ÈHƒBˆ™Ü›İ\[™ÈÚZ[™YÙÙ]\‹ˆšYÚÛXÚÈ™\Ù]È[ˆİ™\œšYH]XYH]ÈƒBˆ™Y]HYXÙ\ÈÛ˜ÙH^HÚİÈÙ\\˜][KˆÃBˆİœš[ŠšYY]Üˆ™Y\ÙY[ˆİ™\œšYHİ™\ˆ	KŒ‹	KŒ‹IKŒ‹	KŒˆ
+ÛÈ\™ÙJWˆ‹Bˆ›Ş›Ş›Ş›ŞL›Ş›ŞK›Ş›ŞLJNÃBˆ™]\›ÃBˆCBˆİÚ]Ú
+Y]
+HÃBˆØ\ÙHY‘Y]ŞXÛNˆÃBˆÛÛœİ[˜ÚÜˆ™^H›Ş˜[˜ÚÜˆOH[˜ÚÜ“YÈ[˜ÚÜÙ[\ƒBˆˆ›Ş˜[˜ÚÜˆOH[˜ÚÜÙ[\ˆÈ[˜ÚÜ”šYÚBˆˆ›Ş˜[˜ÚÜˆOH[˜ÚÜ”šYÚÈ[˜ÚÜ”İ™]ÚBˆˆ[˜ÚÜ“YÃBˆ\Ù\—Ûİ™\œšYWÙ›ÜŠ›Ş
+K˜[˜ÚÜˆH™^ÃBˆYÜİ]\×ÈHİœİš[™Ê™[[Y[Ù]ÈŠH
+ÈY›˜[YJ™^
+NÃBˆœ™XZÎÃBˆCBˆØ\ÙHY‘Y]YƒBˆ\Ù\—Ûİ™\œšYWÙ›ÜŠ›Ş
+K˜[˜ÚÜˆH[˜ÚÜ]]ÎÃBˆYÜİ]\×ÈHœYXÙHYYÈHQ
+]]ÛX]XÈ[˜ÚÜŠHÃBˆœ™XZÎÃBˆØ\ÙHY‘Y]”™\Ù]ƒBˆYˆ
+›Ş›İ™\œšYWÚ[™^HÜÛŠHÃBˆYİ\Ù\—Ûİ™\œšY\×Ëš][\Ë™\˜\ÙJYİ\Ù\—Ûİ™\œšY\×Ëš][\Ë˜™YÚ[Š
+H
+ÃBˆ
+›Ş›İ™\œšYWÚ[™^HÜÛŠJNÃBˆYÜİ]\×ÈH›İ™\œšYH™[[İ™YÃBˆH[ÙHYˆ
+›Ş›İ™\œšYWÚ[™^H
+HÃBˆ\Ù\—Ûİ™\œšYWÙ›ÜŠY›ŞØ›ŞJK˜[˜ÚÜˆH[˜ÚÜ]]ÎÈËÈX\ÚÜÈHÜ	ÜÃBˆYÜİ]\×ÈHœÜİ™\œšYHX\ÚÙYˆ]]ÛX]XÈ[˜ÚÜˆÃBˆH[ÙHÃBˆYÜİ]\×ÈH››İ[™ÈÈ™\Ù]ˆ\È[[Y[\È]]ÛX]XÈÃBˆ™]\›ÃBˆCBˆœ™XZÎÃBˆCBˆYİ[œØ]™YÈHYNÃBˆ™XZ[ÚYÛİ™\œšY\Ê
+NÃBˆCBˆËÈHŒˆ\İˆ[ˆ[˜ÚÜˆÚÜÙ[ˆœ›ÛHH›ÜİÛˆ˜]\ˆ[ˆŞXÛYHÛXÚÜËƒBˆ›ÚYYÜÙ]
+ÛÛœİY›Ş	ˆ›ŞÛÛœİİœİš[™Éˆ˜[YJHÃBˆ\Ú[™ÈY[˜ÚÜÃBˆÛÛœİ[ÜÛˆHİ]X×ØØ\İ[ŠYÜÜÛİ™\œšY\×Ëš][\ËœÚ^™J
+JNÃBˆYˆ
+˜[YHOH››Û™HŠCBˆ™]\›ÈËÈHÜ™^HYXÙHYİ]ÙˆHQˆ›İ[™ÈÈ™XÛÜ™BˆYˆ
+˜[YHOH˜]]Èˆ	‰ˆ›ŞšY
+HÃBˆYˆ
+›Ş›İ™\œšYWÚ[™^
+HÃBˆYÜİ]\×ÈH˜[™XYH]]ÛX]XÈÃBˆ™]\›ÃBˆCBˆYÙY]
+›ŞY‘Y]”™\Ù]
+NÃBˆ™]\›ÃBˆCBˆ[˜ÚÜˆHH[˜ÚÜ]]ÎÃBˆYˆ
+˜[YHOH˜]]Èˆ	‰ˆZYœ\œÙJ˜[YKJJCBˆ™]\›ÃBˆYˆ
+›Ş›İ™\œšYWÚ[™^ÜÛˆ	‰ˆÛ×Û\™ÙJ›Ş
+JHÃBˆYÜİ]\×ÈH\Èİ][™HÜ[œÈHØÜ™Y[ˆ]\ÈÙ]™\˜[[[Y[ÈÚZ[™YÙÙ]\ˆÃBˆİœš[ŠšYY]Üˆ™Y\ÙY[ˆİ™\œšYHİ™\ˆ	KŒ‹	KŒ‹IKŒ‹	KŒˆ
+ÛÈ\™ÙJWˆ‹Bˆ›Ş›Ş›Ş›ŞL›Ş›ŞK›Ş›ŞLJNÃBˆ™]\›ÃBˆCBˆ\Ù\—Ûİ™\œšYWÙ›ÜŠ›Ş
+K˜[˜ÚÜˆHNÃBˆYÜİ]\×ÈHİœİš[™Ê›ŞšYÈ™[[Y[Ù]ÈˆˆœYXÙHYYˆŠH
+ÈY›˜[YJJNÃBˆİœš[ŠšYY]ÜˆÙ]	\È]	KŒ‹	KŒ‹IKŒ‹	KŒ—ˆ‹Y›˜[YJJK›Ş›Ş›Ş›ŞLBˆ›Ş›ŞK›Ş›ŞLJNÃBˆYİ[œØ]™YÈHYNÃBˆ™XZ[ÚYÛİ™\œšY\Ê
+NÃBˆCBƒBˆ›ÚYYÜØ]™J
+HÃBˆİœİš[™È\œÃBˆYˆ
+Yİ\Ù\—Ûİ™\œšY\×ËœØ]™JYİ\Ù\—Ùš[WË	™\œŠJHÃBˆYİ[œØ]™YÈH˜[ÙNÃBˆYÜİ]\×ÈHœØ]™Yˆ
+Èİ×Üİš[™ÊYİ\Ù\—Ûİ™\œšY\×Ëš][\ËœÚ^™J
+JH
+ÃBˆˆİ™\œšYJÊNÈÛÛËÚYÜ›Û[İKœH[İ™\È[H[ÈHÜÃBˆİœš[Š™™X[XÛÛ\ˆQİ™\œšY\ÈØ]™YÈ	\×ˆ‹Yİ\Ù\—Ùš[WËœİš[™Ê
+K˜×ÜİŠ
+JNÃBˆH[ÙHÃBˆYÜİ]\×ÈHœØ]™H˜Z[Yˆˆ
+È\œÃBˆİ™œš[Šİ\œ‹™™X[XÛÛ\ˆ	\×ˆ‹\œ‹˜×ÜİŠ
+JNÃBˆCBˆCBƒBˆËÈKKHH[‹YØ[YHY[H
+ØÜËÑ”“Ó•S‘›Y
+HKKCBˆ›ÛÛØ[×Ûİ™\›^J
+Hİ™\œšYHÃBˆÚY™Yˆ‘PSPÓÓTÕÒUÑ”“Ó•S‘BˆÛÛœİÚ\ŠˆÙ™ˆHİ™Ù][Š‘‘PSPÓÓTÓ“×ÓÕ‘T“VHŠNÃBˆYˆ
+Ù™ˆ	‰ˆ
+›Ù™ˆ	‰ˆ
+›Ù™ˆOH	Ì	ÊCBˆ™]\›ˆ˜[ÙNÃBˆYˆ
+[İ™\›^WÊHÃBˆœ›Û[™“İ™\›^PÛÛ^ØÎÃBˆØËœÙ][™ÜÈH	™×ÜÙ][™ÜÎÃBˆØËœÜH×ÜÜÃBˆØË˜ÛÛ™šYÈHÛÛ™šY×Ü]ÎÃBˆØË™^WÙ\ˆH^WÙ\—ÎÃBˆØË™\œÚ[ÛˆH™\œÚ[Û—Û[™J
+NÃBˆØË˜\YYHİ\×HÈ\WÛ]™J
+NÈNÃBˆËÈHŒHQY]Üˆ
+Ü˜ËÙœ›Û[™ÚYÙY]Ü‹˜Ü
+KˆYÙY][™YÜØ]™H\™H[ˆÛƒBˆËÈHØ[YH™XYHHİ™\›^H
+ÜİY
+KHÛ˜\Úİ\È[™Yİ™\ˆ[™\ˆH]]^ƒBˆØËšYİØ]ÚHİ\×J›ÛÛÛŠHÈYİØ]ÚÈHÛÈNÃBˆØËšYÜÛ˜\ÚİHİ\×JY”Û˜\Úİ	ˆİ]
+HÃBˆİ›ØÚ×ÙİX\™İ›]]^ˆØÚÊYÛ]]^ÊNÃBˆYˆ
+ZYÜÛ˜\ÚİÜ™XYWÊCBˆ™]\›ˆ˜[ÙNÃBˆİ]HYÜÛ˜\ÚİÎÃBˆ™]\›ˆYNÃBˆNÃBˆØËšYÙY]Hİ\×JÛÛœİY›Ş	ˆ›ŞY‘Y]Y]
+HÈYÙY]
+›ŞY]
+NÈNÃBˆØËšYÜØ]™HHİ\×HÈYÜØ]™J
+NÈNÃBˆØËšYÜ]\ÙHHİ\×J›ÛÛÛŠHÈYÜ]\ÙYÈHÛÈNÃBˆØËšYÜÙ]Hİ\×JÛÛœİY›Ş	ˆ›ŞÛÛœİİœİš[™ÉˆŠHÈYÜÙ]
+›ŞŠNÈNÃBˆİ™\›^WÈHİ›XZÙWİ[š\]YOœ›Û[™“İ™\›^OŠØÊNÃBˆCBˆ™]\›ˆYNÃBˆÙ[ÙCBˆ™]\›ˆ˜[ÙNÃBˆÙ[™YƒBˆCBˆÚY™Yˆ‘PSPÓÓTÕÒUÑ”“Ó•S‘Bˆ›ÛÛÛ—Ù]™[
+ÛÛœİ›ÚY
+ˆ]ŠHİ™\œšYHÈ™]\›ˆİ™\›^WÈ	‰ˆİ™\›^WËO›Û—Ù]™[
+]ŠNÈCBˆ›ÛÛİ™\›^WÛÜ[Š
+Hİ™\œšYHÈ™]\›ˆİ™\›^WÈ	‰ˆİ™\›^WËOš\×ÛÜ[Š
+NÈCBˆËÈHQY]Ü‰ÜÈ]\ÙH
+Ù^HÈ]\ÙH]ÛŠNˆHØ[YHÛÈ]]È˜›[šÈ[™H\İBˆËÈœ˜[YH\È™Y˜]ÛˆÚ]XXÚQÚ[™ÙH
+ÜİÙ^šİY\İÜ]\ÙY
+KƒBˆ›ÛÛİY\İÜ]\ÙY
 
-const PortInfo* port() { return g_port; }
+Hİ™\œšYHÈ™]\›ˆYÜ]\ÙYË›ØY
+İ›Y[[ÜWÛÜ™\—Ü™[^Y
+NÈCBˆ›ÚYÛ—Ü]\ÙYİXÚÊ
+Hİ™\œšYHÃBˆYˆ
+İ™\›^WÊCBˆİ™\›^WËO›Û—Ü]\ÙYİXÚÊ
+NÃBˆCBˆÛÛœİİZ[Ì—İ
+ˆİ™\›^WÚ[XYÙJ[œÚYÛ™YË[œÚYÛ™Yš›ÛÛ	ˆÚ[™ÙY
+Hİ™\œšYHÃBˆÚY™Yˆ‘PSPÓÓTÕÒUÑ”“Ó•S‘BˆYˆ
+İ™\›^WÊCBˆ™]\›ˆİ™\›^WËOœ™[™\—İÚ[™İÊËšÚ[™ÙY
+NÃBˆÙ[™YƒBˆ
+›ÚY
+]Ë
+›ÚY
+]šÃBˆÚ[™ÙYH˜[ÙNÃBˆ™]\›ˆ[ÃBˆCBƒBˆ›ÚY˜]×Ûİ™\›^JİZ[Ì—İ
+ˆ™Ø˜K[œÚYÛ™YË[œÚYÛ™Y[œÚYÛ™YËBˆ[œÚYÛ™Yš
+Hİ™\œšYHÃBˆYˆ
+İ™\›^WÊCBˆİ™\›^WËO™˜]Ê™Ø˜KËËš
+NÃBˆCBˆÙ[™YƒBƒBˆËÈY\ˆ\H[ˆH[‹YØ[YHY[NˆÚ]Ø[ˆÚ[™ÙHÚ]İ]H™\İ\Ù\ÈÛÈ›İÈ
+š]QBˆËÈ[X›K[ØÜ™Y[ŠKˆ]™\][™È[ÙH\ÈX\šÙY“™^İ\ˆ[ˆHY[KƒBˆ›ÚY\WÛ]™J
+HÃBˆËÈ[Ø^\ÈÛˆHÚY[™YXİ\™H™]™\ˆİ™]Ú\ÈHQ
+[šY[	ÜÈ[JKƒBˆËÈ‘PSPÓÓTÓ“×ÒQÑ’VLHÚİÜÈHİ™]ÚYQ›ÜˆÛÛ\\š\ÛÛ‹ƒBˆYÙš^ÈHİ™Ù][Š‘‘PSPÓÓTÓ“×ÒQÑ’VŠHOH[ÃBˆYÙYÙ\×ÈH×ÜÙ][™ÜË™Ù]
+šYÛ^[İ]‹™YÙ\ÈŠHOH˜Ù[\ˆÃBˆËÈÚ\œÌ™
+Y˜][YJNˆNŒH‘]XYÈÚ[Ø[\Y\ÈHÛÛœÛÛHÚİÙY[H]^BˆËÈ
+[˜ÛYKÙ™X[XÛÛ\ÜÚ\œ™š
+Kˆ‘PSPÓÓTÓ“×ÔÒT”Ì‘LH›Ü˜Ù\È]Ù™‹›ÜˆÛÛ\\š\ÛÛ‹ƒBˆÚ\œÌ™ÈH×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+œÚ\œÌ™‹YJH	‰ƒBˆİ™Ù][Š‘‘PSPÓÓTÓ“×ÔÒT”Ì‘ŠHOH[ÃBˆ\WÜ™\Ù[][ÛŠ
+NÃBˆ]]ÉˆÈH™X[NšÜİšÜİØÛÛ›ÛÊ
+NÃBˆYˆ
+ËœÙ]Ü[X›JCBˆËœÙ]Ü[X›Jİ]X×ØØ\İ›Ø]Šİ˜Û[\
+×ÜÙ][™ÜË™Ù]Ú[
+œ[X›H‹L
+KL
+JHÃBˆLŒŠNÃBˆYˆ
+ËœÙ]İ›Û[YJCBˆËœÙ]İ›Û[YJİ]X×ØØ\İ›Ø]Šİ˜Û[\
+×ÜÙ][™ÜË™Ù]Ú[
+›Û[YH‹L
+KL
+JHÃBˆLŒŠNÃBˆYˆ
+ËœÙ]ÜÛÙØÛ\
+CBˆËœÙ]ÜÛÙØÛ\
+×ÜÙ][™ÜË™Ù]
+˜Û\‹š\™ŠHOHœÛÙŠNÃBˆËÈ™\ÛÛ][ÛˆH™[™\ˆ\™Ù]\È™XZ[]H™^˜›[šÈ
+›È™\İ\
+KƒBˆYˆ
+ËœÙ]Ü™[™\—ÜØØ[JCBˆËœÙ]Ü™[™\—ÜØØ[Jİ]X×ØØ\İ[œÚYÛ™YŠİ˜Û[\
+×ÜÙ][™ÜË™Ù]Ú[
+œØØ[H‹ŠKK
+JJNÃBˆYˆ
+ËœÙ]Ù[ØÜ™Y[ˆ	‰ˆË™[ØÜ™Y[ˆ	‰ƒBˆË™[ØÜ™Y[Š
+HOH×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+™[ØÜ™Y[ˆ‹˜[ÙJJCBˆËœÙ]Ù[ØÜ™Y[Š×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+™[ØÜ™Y[ˆ‹˜[ÙJJNÃBˆ][˜ÚÙ\WÈH˜[ÙNÈËÈHš[H›İÈÛÈÚ]\È[ˆY™™XİBˆİœš[Š™™X[XÛÛ\ˆ\YY[ˆØ[YNˆ\ÜXİ	\ËY	\ËÉ\Ë[X›H	Y	IK[ØÜ™Y[ˆ	\×ˆ‹Bˆ^[™YØ\ÜXİ
 
-void set_port_version(const char* version) { port_version_ref() = version ? version : ""; }
+HÈ™^[™Yˆˆ›ÜšYÚ[˜[‹YÙš^ÈÈ›Ûˆˆˆ›Ù™ˆ‹BˆYÙYÙ\×ÈÈ™YÙ\Èˆˆ˜Ù[\ˆ‹×ÜÙ][™ÜË™Ù]Ú[
+œ[X›H‹L
+KBˆ×ÜÙ][™ÜË™Ù]Ø›ÛÛ
+™[ØÜ™Y[ˆ‹˜[ÙJHÈ›Ûˆˆˆ›Ù™ˆŠNÃBˆCBƒBˆ›ÚYÛ—ÜİÜ
+™X[N”Ş\İ[IˆŞ\ËÛÛœİÚ\ŠˆÚJHİ™\œšYHÃBˆÚY™Yˆ‘PSPÓÓTÕÒUÑ”“Ó•S‘Bˆİ™\›^WËœ™\Ù]
 
-namespace {
-const unsigned char* g_icon_png = nullptr;
-std::size_t g_icon_size = 0;
-}  // namespace
-void set_port_icon(const unsigned char* png, std::size_t size) {
-    g_icon_png = png;
-    g_icon_size = size;
-}
-bool port_icon(const unsigned char** png, std::size_t* size) {
-    if (!g_icon_png || !g_icon_size)
-        return false;
-    *png = g_icon_png;
-    *size = g_icon_size;
-    return true;
-}
-Settings& settings() { return g_settings; }
+NÃBˆÙ[™YƒBˆYˆ
+YØÛÜœ™XİYÊCBˆİœš[Š™™X[XÛÛ\ˆÚY\ØÜ™Y[ˆQˆ	[Hš[Z]]™\ÈÛÜœ™XİYˆ‹Bˆİ]X×ØØ\İ[œÚYÛ™YÛ™ÈÛ™ÏŠYØÛÜœ™XİYÊJNÃBˆYˆ
+Ú\œ[™YÊCBˆİœš[Š™™X[XÛÛ\ˆÚ\œ‘ˆ	[HÛ™K]^[\\‹\^[]XYÈÚ[Ø[\Yˆ‹Bˆİ]X×ØØ\İ[œÚYÛ™YÛ™ÈÛ™ÏŠÚ\œ[™YÊJNÃBˆ
+›ÚY
+\Ş\Ë
+›ÚY
+]ÚNÃBˆYˆ
+Ø]™WÛÛ—Ù^]È
+×ÜÙ][™ÜË™\J
+H	‰ˆ[][˜ÚÙ\WÊJCBˆ×ÜÙ][™ÜËœØ]™J
+NÃBˆCBƒBœš]˜]NƒBˆİ]XÈ›ÛÛÚY\ØÜ™Y[Š
+HÈ™]\›ˆ\™Ù]Ø\ÜXİ
 
-RegisterPort::RegisterPort(const PortInfo& info) { g_port = &info; }
+HˆŒˆÈËŒˆ
+ÈŒYÈCBƒBˆİ]XÈ›ÚY\WÜ™\Ù[][ÛŠ
+HÃBˆÚY™Yˆ‘PSPÓÓTÒT×Ô‘TÑS•TƒBˆ]]ÉˆÈH™X[Nœ™[™\šÎœ™\Ù[ÛÜ[ÛœÊ
+NÃBˆËÈ™]™\ˆİ™]ÚYÜˆÜ›ÜYˆHXİ\™HÙY\È]ÈÚ\H[™H™\İÙˆHÚ[™İÈ\ÃBˆËÈ›XÚÈ
+Ú]^[™YHÚ\\ÈX]ÚÛÈ\™H\™H›È˜\œÊKƒBˆË™š]H™X[Nœ™[™\šÎ”™\Ù[Ü[ÛœÎ‘š]“]\˜›ŞÃBˆËÈH™[™\ˆ\™Ù][™XYH\ÈHXİ\™IÜÈÚ\NˆÚİÈ]\È\ËƒBˆË™\Ü^WØ\ÜXİHŒÃBˆÙ[™YƒBˆCBƒBˆ›ÛÛØ]™WÛÛ—Ù^]ÈH˜[ÙNÃBˆİ™š[\Ş\İ[Nœ]ÛÛ™šY×Ü]Ë^WÙ\—ÎÃBˆİZ[İ˜›[šÜ×ÈHÃBˆÚY™Yˆ‘PSPÓÓTÕÒUÑ”“Ó•S‘Bˆİ[š\]YWÜœ›Û[™“İ™\›^Oˆİ™\›^WÎÃBˆÙ[™YƒBˆ›ÛÛYÙš^ÈHYKYÙYÙ\×ÈHYNÃBˆ›Ø]Ù]WØ\ÜXİÈHŒÃBˆ[œÚYÛ™YÙ]WÈHÃBˆİZ[İYØÛÜœ™XİYÈHÃBˆİZ[İÚ\œ[™YÈHÃBˆ›ÛÛÚ\œÌ™ÈHYNÃBˆËÈQİ™\œšY\ÎˆHÜ	ÜÈ
+™XYÛ›JKH^Y\‰ÜÈ
+Y]YÚ]ŒJK[™›İ[ˆÜ™\‹ƒBˆY“İ™\œšY\ÈYÜÜÛİ™\œšY\×ËYİ\Ù\—Ûİ™\œšY\×ËYÛİ™\œšY\×ÎÃBˆİ™š[\Ş\İ[Nœ]YÜÜÙš[WËYİ\Ù\—Ùš[WÎÃBˆ›ÛÛYİ[œØ]™YÈH˜[ÙNÃBˆİœİš[™ÈYÜİ]\×ÎÃBˆİ˜]ÛZXÏ›ÛÛˆYİØ]ÚŞÙ˜[Ù_NÃBˆİ˜]ÛZXÏ›ÛÛˆYÜ]\ÙYŞÙ˜[Ù_NÃBˆİZ[İYÜÛ˜\ÜÙ\WÈHÃBˆİ›]]^YÛ]]^ÎÈËÈYÜÛ˜\ÚİÈ›ÜˆHİ™\›^H™XYBˆY”Û˜\ÚİYÜÛ˜\ÚİÎÃBˆ›ÛÛYÜÛ˜\ÚİÜ™XYWÈH˜[ÙNÃBˆ›ÛÛ][˜ÚÙ\WÈH˜[ÙNÃBŸNÃBƒBÛÜ™H×ØÛÜ™NÃB™™X[NšÜİ”™YÚ\İ\ˆ×Ü™Y×ØÛÜ™J×ØÛÜ™JNÃBƒBŸHËÈ˜[Y\ÜXÙCBƒB˜ÛÛœİÜ[™›ÊˆÜ
 
-}  // namespace dreamcomp
+HÈ™]\›ˆ×ÜÜÈCBƒB›ÚYÙ]ÜÜİ™\œÚ[ÛŠÛÛœİÚ\Šˆ™\œÚ[ÛŠHÈÜİ™\œÚ[Û—Ü™YŠ
+HH™\œÚ[ÛˆÈ™\œÚ[ÛˆˆˆÈCBƒB›˜[Y\ÜXÙHÃB˜ÛÛœİ[œÚYÛ™YÚ\Šˆ×ÚXÛÛ—Ü™ÈH[ÃBœİœÚ^™Wİ×ÚXÛÛ—ÜÚ^™HHÃBŸHËÈ˜[Y\ÜXÙCB›ÚYÙ]ÜÜÚXÛÛŠÛÛœİ[œÚYÛ™YÚ\Šˆ™ËİœÚ^™WİÚ^™JHÃBˆ×ÚXÛÛ—Ü™ÈH™ÎÃBˆ×ÚXÛÛ—ÜÚ^™HHÚ^™NÃBŸCB˜›ÛÛÜÚXÛÛŠÛÛœİ[œÚYÛ™YÚ\ŠŠˆ™ËİœÚ^™Wİ
+ˆÚ^™JHÃBˆYˆ
+Y×ÚXÛÛ—Ü™ÈY×ÚXÛÛ—ÜÚ^™JCBˆ™]\›ˆ˜[ÙNÃBˆ
+œ™ÈH×ÚXÛÛ—Ü™ÎÃBˆ
+œÚ^™HH×ÚXÛÛ—ÜÚ^™NÃBˆ™]\›ˆYNÃBŸCB”Ù][™ÜÉˆÙ][™ÜÊ
+HÈ™]\›ˆ×ÜÙ][™ÜÎÈCBƒB”™YÚ\İ\”Ü”™YÚ\İ\”Ü
+ÛÛœİÜ[™›Éˆ[™›ÊHÈ×ÜÜH	š[™›ÎÈCBƒBŸHËÈ˜[Y\ÜXÙH™X[XÛÛ\B

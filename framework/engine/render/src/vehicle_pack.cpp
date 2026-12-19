@@ -1,178 +1,314 @@
-#include "dream/render/vehicle_pack.h"
-#include "dream/render/plate_hd.h"
-#include <algorithm>
-#include <cmath>
-#include <fstream>
-#include <sstream>
-#include <cstdio>
+Ы^љ›bћhҐкЯў№­…в'ЉШљ–,ЮзЪє[C®+ЮІЉ^­«bўz'¶…ЉW’КЛ^љљиѕ'^­цў•зHЪ[ЫYH™™X[KЬ™[™\‹Э™ZXЫWЬXЪЛљ‚€Ъ[ЫYH™™X[KЬ™[™\‹Ь]WЪљ‚€Ъ[ЫYH[ЫЬљ]O‚€Ъ[ЫYH\њ^O‚€Ъ[ЫYHЪ›Ы›П‚€Ъ[ЫYHЫX]‚€Ъ[ЫYHњЭ™X[O‚€Ъ[ЫYH[Z]П‚€Ъ[ЫYHЬЭ™X[O‚€Ъ[ЫYHЬЭ[П‚€Ъ[ЫYH™XY‚‚›[Y\ЬXЩH™X[NЋњ™[™\€ВњЭЋќZ[ќЌЭ™ZXЫWЬZ[ќЪЩ^JЫЫњЭ^\™R[™›Й€ЫЫњЭЭЋќZ[ќЭ
+€‹ЭЋњЪ^™WЭЪ^™JHВ€YЉ]ќњHљ[™^Y
 
-namespace dream::render {
-std::uint64_t vehicle_paint_key(const TextureInfo& t,const std::uint8_t* v,std::size_t size) {
-    if(!t.vq || t.indexed())return 0;
-    auto input=texture_hash_input(t,v,size,nullptr);
-    if(input.size()<2068)return 0;
-    input.erase(input.begin()+20,input.begin()+2068);
-    return xxh64(input.data(),input.size(),0x56454849434c4531ull);
-}
-bool VehiclePack::open(const std::filesystem::path& dir,std::string* error) {
-    std::ifstream f(dir/"manifest.tsv");
-    if(!f){if(error)*error="vehicle manifest not found";return false;}
-    decltype(static_) stat,paint;
-    std::string line;unsigned count=0;
-    while(std::getline(f,line)) {
-        if(line.empty())continue;
-        std::istringstream row(line);char type;std::string id;Entry entry;
-        if(!(row>>type>>id>>entry.w>>entry.h) || (type!='S'&&type!='D') || id.size()!=16 ||
-           !std::all_of(id.begin(),id.end(),[](char c){return (c>='0'&&c<='9')||(c>='a'&&c<='f');}) ||
-           !entry.w || !entry.h || entry.w>1024 || entry.h>1024 || ++count>8192) {
-            if(error)*error="invalid vehicle manifest";return false;
-        }
-        entry.name=id;
-        const auto key=std::stoull(id,nullptr,16);
-        if(!(type=='D'?paint:stat).emplace(key,entry).second) {
-            if(error)*error="duplicate vehicle identity";return false;
-        }
-    }
-    if(stat.empty()&&paint.empty()){if(error)*error="empty vehicle manifest";return false;}
-    std::ifstream version(dir/"format.txt");std::string format;std::getline(version,format);
-    if(!format.empty() && format.back()=='\r')format.pop_back();
-    if(!format.empty() && format!="MSR-VEHICLE-HD 2") {if(error)*error="unknown vehicle pack format";return false;}
-    directory_=dir;static_=std::move(stat);painted_=std::move(paint);
-    reference_free_=format=="MSR-VEHICLE-HD 2";
-    loaded_.clear();bytes_=0;clock_=0;return true;
-}
-VehiclePack::Loaded* VehiclePack::load(std::uint64_t key,const Entry& e) {
-    auto found=loaded_.find(key);
-    if(found!=loaded_.end()){found->second.used=++clock_;return found->second.failed?nullptr:&found->second;}
-    const bool paint=painted_.find(key)!=painted_.end();
-    // Static materials retain only the 4x HD image; painted materials also keep
-    // their native colour basis. Estimate the real cache cost to avoid needless
-    // LRU eviction while the fleet pack is being warmed.
-    const auto expected=std::size_t(e.w)*e.h*4*(paint?17:16);
-    while(!loaded_.empty() && bytes_+expected>budget) {
-        auto oldest=std::min_element(loaded_.begin(),loaded_.end(),[](const auto& a,const auto& b){return a.second.used<b.second.used;});
-        bytes_-=(oldest->second.original.pixels.size()+oldest->second.hd.pixels.size())*4;
-        loaded_.erase(oldest);
-    }
-    auto& value=loaded_[key];value.used=++clock_;
-    bool ok=expected<=budget && png::read_file(directory_/"hd"/(e.name+".png"),value.hd) &&
-        value.hd.width==e.w*4 && value.hd.height==e.h*4;
-    // Static materials never need a native reference. Paint variants in format 2
-    // derive their low-frequency colour basis from the HD art itself, in memory.
-    // Nothing extracted from the disc is required or reconstructed as a package file.
-    if(ok && paint && reference_free_) {
-        value.original.width=e.w;value.original.height=e.h;
-        value.original.pixels.resize(std::size_t(e.w)*e.h);
-        for(unsigned y=0;y<e.h;++y)for(unsigned x=0;x<e.w;++x) {
-            unsigned channels[4]{};
-            // The whole footprint is more faithful than centre-only sampling on
-            // the restored fleet's high-contrast edges (see the palette audit).
-            for(unsigned dy=0;dy<4;++dy)for(unsigned dx=0;dx<4;++dx) {
-                const auto p=value.hd.pixels[(y*4+dy)*value.hd.width+x*4+dx];
-                for(unsigned c=0;c<4;++c)channels[c]+=(p>>(c*8))&255;
-            }
-            std::uint32_t p=0;for(unsigned c=0;c<4;++c)p|=((channels[c]+8)/16)<<(c*8);
-            value.original.pixels[y*e.w+x]=p;
-        }
-    } else if(ok && paint) {
-        ok=png::read_file(directory_/"originals"/(e.name+".png"),value.original) && value.original.width==e.w && value.original.height==e.h;
-    }
-    if(!ok) {value.failed=true;value.original={};value.hd={};++failed;return nullptr;}
-    bytes_+=(value.original.pixels.size()+value.hd.pixels.size())*4;
-    return &value;
-}
-std::size_t VehiclePack::preload(std::size_t max_bytes) {
-    const auto limit=std::min(max_bytes,budget);
-    std::size_t count=0;
-    auto warm=[&](std::uint64_t key,const Entry& entry,bool paint) {
-        if(loaded_.count(key))return;
-        const auto expected=std::size_t(entry.w)*entry.h*4*(paint?17:16);
-        if(expected>limit || bytes_>limit-expected)return;
-        if(load(key,entry))++count;
-    };
-    for(const auto& [key,entry]:static_)warm(key,entry,false);
-    for(const auto& [key,entry]:painted_)warm(key,entry,true);
-    return count;
-}
-std::vector<std::pair<std::uint64_t,const png::Image*>> VehiclePack::static_images() const {
-    std::vector<std::pair<std::uint64_t,const png::Image*>> images;
-    images.reserve(static_.size());
-    for(const auto& [key,entry]:static_) {
-        const auto it=loaded_.find(key);
-        if(it!=loaded_.end() && !it->second.failed && !it->second.hd.pixels.empty())
-            images.emplace_back(key,&it->second.hd);
-    }
-    return images;
-}
-const png::Image* VehiclePack::loaded_static(std::uint64_t hash) const {
-    const auto it=loaded_.find(hash);
-    if(it==loaded_.end() || it->second.failed || it->second.hd.pixels.empty())return nullptr;
-    return &it->second.hd;
-}
-const png::Image* VehiclePack::find(const TextureInfo& t,std::uint64_t hash,
-        const std::uint8_t* v,std::size_t size,const std::vector<std::uint32_t>& pixels) {
-    if(!active())return nullptr;
-    auto it=static_.find(hash);bool paint=false;std::uint64_t key=hash;const Entry* entry=nullptr;
-    if(it!=static_.end())entry=&it->second;
-    else if(t.vq) {
-        key=vehicle_paint_key(t,v,size);auto p=painted_.find(key);
-        if(p!=painted_.end()){entry=&p->second;paint=true;}
-    }
-    if(!entry) {
-        if(!t.vq && !t.indexed() && !t.mipmapped && t.format==PixelFormat::Rgb565 && make_hd_plate(pixels,t.width,t.height,scratch_)) {
-            ++replaced;++plates;return &scratch_;
-        }
-        return nullptr;
-    }
-    if(entry->w!=t.width || entry->h!=t.height)return nullptr;
-    auto* value=load(key,*entry);if(!value)return nullptr;
-    if(!paint){++replaced;return &value->hd;}
-    if(pixels.size()!=std::size_t(t.width)*t.height)return nullptr;
-    scratch_.width=value->hd.width;scratch_.height=value->hd.height;
-    scratch_.pixels.resize(value->hd.pixels.size());
-    struct AxisSample {unsigned lo,hi;float blend;};
-    std::vector<AxisSample> x_samples(scratch_.width),y_samples(scratch_.height);
-    for(unsigned x=0;x<scratch_.width;++x) {
-        const float s=std::clamp((x+.5f)/4.f-.5f,0.f,float(t.width-1));
-        const unsigned lo=unsigned(s);
-        x_samples[x]={lo,std::min(lo+1,t.width-1),s-lo};
-    }
-    for(unsigned y=0;y<scratch_.height;++y) {
-        const float s=std::clamp((y+.5f)/4.f-.5f,0.f,float(t.height-1));
-        const unsigned lo=unsigned(s);
-        y_samples[y]={lo,std::min(lo+1,t.height-1),s-lo};
-    }
-    // Carry the native palette into the HD image. Interpolate the difference from
-    // the reference palette, rather than tinting windows, badges or lights globally.
-    for(unsigned y=0;y<scratch_.height;++y)for(unsigned x=0;x<scratch_.width;++x) {
-        const auto& xs=x_samples[x];
-        const auto& ys=y_samples[y];
-        const unsigned x0=xs.lo,y0=ys.lo,x1=xs.hi,y1=ys.hi;
-        const float fx=xs.blend,fy=ys.blend;
-        const unsigned indices[4]={y0*t.width+x0,y0*t.width+x1,y1*t.width+x0,y1*t.width+x1};
-        const float weights[4]={(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy};
-        const auto n=y*scratch_.width+x;auto out=value->hd.pixels[n]&0xff000000u;
-        for(unsigned channel=0;channel<3;++channel) {
-            float original=0,current=0;
-            for(unsigned k=0;k<4;++k) {
-                original+=float((value->original.pixels[indices[k]]>>(channel*8))&255)*weights[k];
-                current+=float((pixels[indices[k]]>>(channel*8))&255)*weights[k];
-            }
-            const float detail=float((value->hd.pixels[n]>>(channel*8))&255)-original;
-            const float gain=std::clamp((current+8.f)/(original+8.f),0.f,2.f);
-            const auto colour=unsigned(std::clamp(std::lround(current+detail*gain),0l,255l));
-            out|=colour<<(channel*8);
-        }
-        scratch_.pixels[n]=out;
-    }
-    ++replaced;++recoloured;return &scratch_;
-}
-const png::Image* VehiclePack::find_static(const TextureInfo& t,std::uint64_t hash,bool count_replacement) {
-    const auto it=static_.find(hash);
-    if(it==static_.end() || it->second.w!=t.width || it->second.h!=t.height)return nullptr;
-    auto* value=load(hash,it->second);
-    if(!value)return nullptr;
-    if(count_replacement)++replaced;
-    return &value->hd;
-}
-}
+J\™]\›€В€]]И[њ]]^\™WЪ\ЪЪ[њ]
+‹Ъ^™Kќ[ЉNВ€YЉ[њ]њЪ^™J
+OЊЋ
+\™]\›€В€[њ]™\\ЩJ[њ]™YЪ[Љ
+JМЊ[њ]™YЪ[Љ
+JМЊЋ
+NВ€™]\›€Ќ
+[њ]™]J
+K[њ]њЪ^™J
+KMЌMMННLМ][
+NВџB›ЫЫ™ZXЫTXЪОЋ›Ь[ЉЫЫњЭЭЋ™љ[\Ю\Э[NЋњ]	€\‹ЭЋњЭљ[™К€\њ›ЬЉHВ€ЭЋљYњЭ™X[HЉ\‹И›X[љY™\ЭќЭ€ЉNВ€YЉYЉ^ЪYЉ\њ›ЬЉJ™\њ›ЬЏHќ™ZXЫHX[љY™\Э›Э›Э[™ЋЬ™]\›€[ЩNЯB€XЫ\JЭ]XЧКHЭ]Z[ќВ€ЭЋњЭљ[™И[™NЭ[њЪYЫ™YЫЭ[ќLВ€Ъ[JЭЋ™Щ][™J‹[™JJHВ€YЉ[™K™[\J
+JXЫЫќ[ќYNВ€ЭЋљ\Эљ[™ЬЭ™X[H›ЭК[™JNШЪ\€\NЬЭЋњЭљ[™ИYС[ќћH[ќћNВ€YЉJ›ЭПЏќ\OЏљYЏ™[ќћKќПЏ™[ќћKљ
+H
+\HOIФЙЙ‰ќ\HOIС	КHYњЪ^™J
+HOLM€€\ЭЋ[ЫЩЉY™YЪ[Љ
+KY™[™
+
+KЧJЪ\€К^Ь™]\›€
+ПЏIМ	Й‰ПIОIК_
+ПЏIШIЙ‰ПIЩ‰КNЯJH€Y[ќћKќИY[ќћKљ[ќћKќПЊLЌ[ќћKљЊLЌ
+КШЫЭ[ќЋNLЉHВ€YЉ\њ›ЬЉJ™\њ›ЬЏHљ[ќ[Y™ZXЫHX[љY™\ЭЋЬ™]\›€[ЩNВ€B€[ќћK›[YOZYВ€ЫЫњЭ]]ИЩ^O\ЭЋњЭЭ[
+Yќ[‹MЉNВ€YЉJ\OOIС	ПЬZ[ќњЭ]
+K™[\XЩJЩ^K[ќћJKњЩXЫЫ™
+HВ€YЉ\њ›ЬЉJ™\њ›ЬЏH™\XШ]H™ZXЫHY[ќ]HЋЬ™]\›€[ЩNВ€B€B€YЉЭ]™[\J
+I‰њZ[ќ™[\J
+J^ЪYЉ\њ›ЬЉJ™\њ›ЬЏH™[\H™ZXЫHX[љY™\ЭЋЬ™]\›€[ЩNЯB€ЭЋљYњЭ™X[H™\њЪ[ЫЉ\‹И™›Ь›X]ќЉNЬЭЋњЭљ[™И›Ь›X]ЬЭЋ™Щ][™J™\њЪ[Ы‹›Ь›X]
+NВ€YЉY›Ь›X]™[\J
+H	‰€›Ь›X]XЪК
+OOIЧ‰КY›Ь›X]њЬШXЪК
+NВ€YЉY›Ь›X]™[\J
+H	‰€›Ь›X]OH“TФ‹U‘RPУKR€ЉHЪYЉ\њ›ЬЉJ™\њ›ЬЏHќ[љЫ›ЭЫ€™ZXЫHXЪИ›Ь›X]ЋЬ™]\›€[ЩNЯB€\™XЭЬћWПY\ЋЬЭ]XЧП\ЭЋ›[Э™JЭ]
+NЬZ[ќYП\ЭЋ›[Э™JZ[ќ
+NВ€™Y™\™[ЩWЩњ™YWПY›Ь›X]OH“TФ‹U‘RPУKR€ЋВ€ШYYЛЫX\Љ
+NШћ]\ЧПLШЫШЪЧПLЬ™]\›€ќYNВџB•™ZXЫTXЪОЋ“ШYY
+€™ZXЫTXЪОЋ›ШY
+ЭЋќZ[ќЌЭЩ^KЫЫњЭ[ќћI€JHВ€]]И›Э[™[ШYYЛ™љ[™
+Щ^JNВ€YЉ›Э[™O[ШYYЛ™[™
+
+J^Щ›Э[™OњЩXЫЫ™ќ\ЩYJКШЫШЪЧОЬ™]\›€›Э[™OњЩXЫЫ™™Z[YЫќ[Ћ‰™›Э[™OњЩXЫЫ™ЯB€ЫЫњЭ›ЫЫZ[ќ\Z[ќYЛ™љ[™
+Щ^JHO\Z[ќYЛ™[™
+
+NВ€ЛИЭ]XИX]\љX[И™]Z[€Ы›HH[XYЩNИZ[ќYX]\љX[И[ЫИЩY\€ЛИZ\€]]™HЫЫЭ\€\Ъ\Л€\Э[X]HH™X[ШXЪHЫЬЭИ]›ЪY™YY\ЬВ€ЛИ•H]љXЭ[Ы€Ъ[HH›Y]XЪИ\И™Z[™ИШ\›YY‚€ЫЫњЭ]]И^XЭY\ЭЋњЪ^™WЭ
+KќКJ™Kљ
+Ќ
+ЉZ[ќМMОЊMЉNВ€Ъ[J[ШYYЛ™[\J
+H	‰€ћ]\ЧКЩ^XЭYќYЩ]
+HВ€]]ИЫ\Э\ЭЋ›Z[—Щ[[Y[ќ
+ШYYЛ™YЪ[Љ
+KШYYЛ™[™
+
+KЧJЫЫњЭ]]Й€KЫЫњЭ]]Й€Љ^Ь™]\›€KњЩXЫЫ™ќ\ЩY‹њЩXЫЫ™ќ\ЩYЯJNВ€ћ]\ЧЛOJЫ\ЭOњЩXЫЫ™›ЬљYЪ[[њ^[ЛњЪ^™J
+JЫЫ\ЭOњЩXЫЫ™љњ^[ЛњЪ^™J
+JJЌВ€ШYYЛ™\\ЩJЫ\Э
+NВ€B€]]Й€[YO[ШYYЦЪЩ^WNЭ[YKќ\ЩYJКШЫШЪЧОВ€›ЫЫЪПY^XЭYXќYЩ]	‰€™ОЋњ™XYЩљ[J\™XЭЬћWЛИљ‹КK›[YJИ‹њ™ИЉK[YKљ
+H	‰‚€[YKљќЪYOYKќКЌ	‰€[YKљљZYЪOYKљ
+ЌВ€ЛИЭ]XИX]\љX[И™]™\€™YYH]]™H™Y™\™[ЩK€Z[ќ\љX[ќИ[€›Ь›X]‚€ЛИ\љ]™HZ\€ЭЛYњ™\]Y[ЮHЫЫЭ\€\Ъ\Ињ›ЫHH\ќ]Щ[‹[€Y[[ЬћK‚€ЛИ›Э[™И^XЭYњ›ЫHH\ШИ\И™\]Z\™YЬ€™XЫЫњЭќXЭY\ИHXЪШYЩHљ[K‚€YЉЪИ	‰€Z[ќ	‰€™Y™\™[ЩWЩњ™YWКHВ€[YK›ЬљYЪ[[ќЪYYKќОЭ[YK›ЬљYЪ[[љZYЪYKљВ€[YK›ЬљYЪ[[њ^[Лњ™\Ъ^™JЭЋњЪ^™WЭ
+KќКJ™Kљ
+NВ€›ЬЉ[њЪYЫ™YOLЮOKљККЮJY›ЬЉ[њЪYЫ™YLЮKќОККЮ
+HВ€[њЪYЫ™YЪ[›™[ЦН^ЯNВ€ЛИHЪЫH›ЫЭљ[ќ\И[Ь™HZ]ќ[[€Щ[ќ™K[Ы›HШ[\[™ИЫ‚€ЛИH™\ЭЬ™Y›Y]	ЬИYЪXЫЫќ\ЭYЩ\И
+ЩYHH[]H]Y]
+K‚€›ЬЉ[њЪYЫ™YOLЩOККЩJY›ЬЉ[њЪYЫ™YLЩККЩ
+HВ€ЫЫњЭ]]И][YKљњ^[ЦКJЌ
+ЩJJќ[YKљќЪY
+Ю
+Ќ
+ЩNВ€›ЬЉ[њЪYЫ™YПLШПККШКXЪ[›™[ЦШЧJПJЏЉКЋ
+JIЊЌMNВ€B€ЭЋќZ[ќМ—ЭLЩ›ЬЉ[њЪYЫ™YПLШПККШК\J
+Ъ[›™[ЦШЧJО
+KМMЉO
+КЋ
+NВ€[YK›ЬљYЪ[[њ^[ЦЮJ™KќКЮO\В€B€H[ЩHYЉЪИ	‰€Z[ќ
+HВ€ЪП\™ОЋњ™XYЩљ[J\™XЭЬћWЛИ›ЬљYЪ[[И‹КK›[YJИ‹њ™ИЉK[YK›ЬљYЪ[[
+H	‰€[YK›ЬљYЪ[[ќЪYOYKќИ	‰€[YK›ЬљYЪ[[љZYЪOYKљВ€B€YЉ[ЪКHЭ[YK™Z[Y]ќYNЭ[YK›ЬљYЪ[[^ЯNЭ[YKљ^ЯNККЩZ[YЬ™]\›€ќ[ЋЯB€ћ]\ЧКПJ[YK›ЬљYЪ[[њ^[ЛњЪ^™J
+JЭ[YKљњ^[ЛњЪ^™J
+JJЌВ€™]\›€	ќ[YNВџBњЭЋњЪ^™WЭ™ZXЫTXЪОЋњ™[ШY
+ЭЋњЪ^™WЭX^Шћ]\КHВ€ЫЫњЭ]]И[Z]\ЭЋ›Z[ЉX^Шћ]\ЛќYЩ]
+NВ€ЭЋњЪ^™WЭЫЭ[ќLВ€]]ИШ\›OVЙ—JЭЋќZ[ќЌЭЩ^KЫЫњЭ[ќћI€[ќћK›ЫЫZ[ќ
+HВ€YЉШYYЛЫЭ[ќ
+Щ^JJ\™]\›ЋВ€ЫЫњЭ]]И^XЭY\ЭЋњЪ^™WЭ
+[ќћKќКJ™[ќћKљ
+Ќ
+ЉZ[ќМMОЊMЉNВ€YЉ^XЭY›[Z]ћ]\ЧП›[Z]Y^XЭY
+\™]\›ЋВ€YЉШY
+Щ^K[ќћJJJКШЫЭ[ќВ€NВ€ЛИШ\њИ\™HЩ[XЭY™Y›Ь™HZ\€›ЩH^\™\И\™Hљ\њЭ]Ы‹€љ[Ьљ]\ЩB€ЛИ[]KY\[™[ќ›ЩH\ќЫЬљИЫИH›Э[™YШ\›K]\™]™[ќИЬЩHY[ќB€ЛИ]Ъ\ОИЭ]XИљ[KЫ\ЬИ[™YЩ\ИШ[€™HШYYЫ€[X[™Yќ\ќШ\™Л‚€›ЬЉЫЫњЭ]]Й€ЪЩ^K[ќћWNњZ[ќYК]Ш\›JЩ^K[ќћKќYJNВ€›ЬЉЫЫњЭ]]Й€ЪЩ^K[ќћWNњЭ]XЧК]Ш\›JЩ^K[ќћK[ЩJNВ€™]\›€ЫЭ[ќВџB›ЫЫ™ZXЫTXЪОЋњ™[ШYШ\Ю[КЭЋњЪ^™WЭX^Шћ]\КHВ€Y€
+XXЭ]™J
+H\Ю[ЧЬ™[ШYКB€™]\›€[ЩNВ€]]ИЭ]HHЭЋ›XZЩWЬЪ\™Y\Ю[Ф™[ШYЭ]OЉ
+NВ€ЫЫњЭ]]И\™XЭЬћHH\™XЭЬћWОВ€ЫЫњЭ]]ИШXЪWШќYЩ]HќYЩ]В€ЫЫњЭ]]И[Z]HЭЋ›Z[ЉX^Шћ]\ЛШXЪWШќYЩ]
+NВ€ћHВ€ЭЋќ™XY
+ЬЭ]K\™XЭЬћKШXЪWШќYЩ][Z]HВ€ћHВ€]]ИЭYЩYHЭЋ›XZЩWЭ[љ\]YO™ZXЫTXЪПЉ
+NВ€ЭЋњЭљ[™И\њ›ЬЋВ€Y€
+ЭYЩYO›Ь[Љ\™XЭЬћK	™\њ›ЬЉJHВ€ЭYЩYOќYЩ]HШXЪWШќYЩ]В€ЫЫњЭ]]ИЭ\ќHЭЋЪ›Ы›ОЋњЭXYWШЫШЪОЋ››ЭК
+NВ€ЫЫњЭ]]ИЫЭ[ќHЭYЩYOњ™[ШY
+[Z]
+NВ€ЫЫњЭ]]И[\ЩYHЭЋЪ›Ы›ОЋ™\][ЫЏЭX›KЭЋ›Z[OЉ€ЭЋЪ›Ы›ОЋњЭXYWШЫШЪОЋ››ЭК
+HHЭ\ќ
+KЫЭ[ќ
+
+NВ€ЭЋ›ШЪЧЩЭX\™ШЪКЭ]KO›]]^
+NВ€Э]KOњЭYЩYHЭЋ›[Э™JЭYЩY
+NВ€Э]KOЫЭ[ќHЫЭ[ќВ€Э]KO›Z[\ЩXЫЫ™ИH[\ЩYВ€B€HШ]Ъ
+‹‹ЉHВ€ЛИHZ[YXЪЩЬ›Э[™Ш\›K]\]\ЭX]™HHЮ[Ъ›Ы›Э\ИШXЪH]\ШX›K‚€B€ЭЋ›ШЪЧЩЭX\™ШЪКЭ]KO›]]^
+NВ€Э]KO™Ы™HHќYNВ€JK™]XЪ
+
+NВ€HШ]Ъ
+‹‹ЉHВ€™]\›€[ЩNВ€B€\Ю[ЧЬ™[ШYИHЭЋ›[Э™JЭ]JNВ€™]\›€ќYNВџBќ›ЪY™ZXЫTXЪОЋњX›\ЪШ\Ю[ЧЬ™[ШY
+
+HВ€Y€
+X\Ю[ЧЬ™[ШYКB€™]\›ЋВ€ЭЋќ[љ\]YWЬЏ™ZXЫTXЪП€ЭYЩYВ€В€ЭЋ›ШЪЧЩЭX\™ШЪК\Ю[ЧЬ™[ШYЛO›]]^
+NВ€Y€
+X\Ю[ЧЬ™[ШYЛO™Ы™JB€™]\›ЋВ€ЭYЩYHЭЋ›[Э™J\Ю[ЧЬ™[ШYЛOњЭYЩY
+NВ€\Ю[ЧЬ™[ШYYИH\Ю[ЧЬ™[ШYЛOЫЭ[ќВ€\Ю[ЧЬ™[ШYЫ\ЧИH\Ю[ЧЬ™[ШYЛO›Z[\ЩXЫЫ™ОВ€B€\Ю[ЧЬ™[ШYЛњ™\Щ]
+
+NВ€Y€
+\ЭYЩY
+B€™]\›ЋВ‚€ЛИY\™ЩHЫ€H™[™\€™XYЪ\™H™]\›™Y[XYЩHЪ[ќ\њИШ[››Э™H[€\ЩB€ЛИЫЫЭ\њ™[ќK€^\Э[™И[X[™[ШYY[ќљY\ИЪ[ЋИЭYЩY[ќљY\Иљ[B€ЛИ™[XZ[љ[™ИШXЪHќYЩ][™Ш[€™H]љXЭY›Ь›X[HYќ\ќШ\™Л‚€›Ь€
+]]И]HЭYЩYO›ШYYЛ™YЪ[Љ
+NИ]OHЭYЩYO›ШYYЛ™[™
+
+NКHВ€]]И›ЩHHЭYЩYO›ШYYЛ™^XЭ
+]
+ККNВ€Y€
+ШYYЛ™љ[™
+›ЩKљЩ^J
+JHOHШYYЛ™[™
+
+JB€ЫЫќ[ќYNВ€ЫЫњЭ]]ИЫЬЭH
+›ЩK›X\Y
+
+K›ЬљYЪ[[њ^[ЛњЪ^™J
+H
+В€›ЩK›X\Y
+
+Kљњ^[ЛњЪ^™J
+JH
+€Ъ^™[ЩЉЭЋќZ[ќМ—Э
+NВ€Ъ[H
+[ШYYЛ™[\J
+H	‰€ћ]\ЧИ
+ИЫЬЭ€ќYЩ]
+HВ€]]ИЫ\ЭHЭЋ›Z[—Щ[[Y[ќ
+ШYYЛ™YЪ[Љ
+KШYYЛ™[™
+
+K€ЧJЫЫњЭ]]Й€KЫЫњЭ]]Й€ЉHИ™]\›€KњЩXЫЫ™ќ\ЩY‹њЩXЫЫ™ќ\ЩYИJNВ€ћ]\ЧИOH
+Ы\ЭOњЩXЫЫ™›ЬљYЪ[[њ^[ЛњЪ^™J
+H
+В€Ы\ЭOњЩXЫЫ™љњ^[ЛњЪ^™J
+JH
+€Ъ^™[ЩЉЭЋќZ[ќМ—Э
+NВ€ШYYЛ™\\ЩJЫ\Э
+NВ€B€Y€
+ЫЬЭ€ќYЩ]
+B€ЫЫќ[ќYNВ€›ЩK›X\Y
+
+Kќ\ЩYH
+КШЫШЪЧОВ€ћ]\ЧИ
+ПHЫЬЭВ€ШYYЛљ[њЩ\ќ
+ЭЋ›[Э™J›ЩJJNВ€B€Z[Y
+ПHЭYЩYO™Z[YВџBњЭЋќ™XЭЬЏЭЋњZ\ЏЭЋќZ[ќЌЭЫЫњЭ™ОЋ’[XYЩJЏЏ€™ZXЫTXЪОЋњЭ]XЧЪ[XYЩ\К
+HЫЫњЭВ€ЭЋќ™XЭЬЏЭЋњZ\ЏЭЋќZ[ќЌЭЫЫњЭ™ОЋ’[XYЩJЏЏ€[XYЩ\ОВ€[XYЩ\Лњ™\Щ\ќ™JЭ]XЧЛњЪ^™J
+JNВ€›ЬЉЫЫњЭ]]Й€ЪЩ^K[ќћWNњЭ]XЧКHВ€ЫЫњЭ]]И][ШYYЛ™љ[™
+Щ^JNВ€YЉ]O[ШYYЛ™[™
+
+H	‰€Z]OњЩXЫЫ™™Z[Y	‰€Z]OњЩXЫЫ™љњ^[Л™[\J
+JB€[XYЩ\Л™[\XЩWШXЪКЩ^K	љ]OњЩXЫЫ™љ
+NВ€B€™]\›€[XYЩ\ОВџBЫЫњЭ™ОЋ’[XYЩJ€™ZXЫTXЪОЋ›ШYYЬЭ]XКЭЋќZ[ќЌЭ\Ъ
+HЫЫњЭВ€ЫЫњЭ]]И][ШYYЛ™љ[™
+\Ъ
+NВ€YЉ]O[ШYYЛ™[™
+
+H]OњЩXЫЫ™™Z[Y]OњЩXЫЫ™љњ^[Л™[\J
+J\™]\›€ќ[ЋВ€™]\›€	љ]OњЩXЫЫ™љВџBЫЫњЭ™ОЋ’[XYЩJ€™ZXЫTXЪОЋ™љ[™
+ЫЫњЭ^\™R[™›Й€ЭЋќZ[ќЌЭ\Ъ€ЫЫњЭЭЋќZ[ќЭ
+€‹ЭЋњЪ^™WЭЪ^™KЫЫњЭЭЋќ™XЭЬЏЭЋќZ[ќМ—Э‰€^[КHВ€X›\ЪШ\Ю[ЧЬ™[ШY
+
+NВ€YЉXXЭ]™J
+J\™]\›€ќ[ЋВ€]]И]\Э]XЧЛ™љ[™
+\Ъ
+NШ›ЫЫZ[ќY[ЩNЬЭЋќZ[ќЌЭЩ^OZ\ЪШЫЫњЭ[ќћJ€[ќћO[ќ[ЋВ€YЉ]O\Э]XЧЛ™[™
+
+JY[ќћOIљ]OњЩXЫЫ™В€[ЩHYЉќњJHВ€Щ^O]™ZXЫWЬZ[ќЪЩ^J‹Ъ^™JNШ]]И\Z[ќYЛ™љ[™
+Щ^JNВ€YЉO\Z[ќYЛ™[™
+
+J^Щ[ќћOIњOњЩXЫЫ™ЬZ[ќ]ќYNЯB€B€YЉY[ќћJHВ€YЉ]ќњH	‰€]љ[™^Y
+
+H	‰€]›Z\X\Y	‰€™›Ь›X]OT^[›Ь›X]Ћ”™ШЌMЌH	‰€XZЩWЪЬ]J^[ЛќЪYљZYЪШЬ]ЪКJHВ€
+КЬ™\XЩYККЬ]\ОЬ™]\›€	њШЬ]ЪОВ€B€™]\›€ќ[ЋВ€B€YЉ[ќћKOќИO]ќЪY[ќћKOљO]љZYЪ
+\™]\›€ќ[ЋВ€]]К€[YO[ШY
+Щ^K
+™[ќћJNЪYЉ][YJ\™]\›€ќ[ЋВ€YЉ\Z[ќ
+^ККЬ™\XЩYЬ™]\›€	ќ[YKOљЯB€YЉ^[ЛњЪ^™J
+HO\ЭЋњЪ^™WЭ
+ќЪY
+JќљZYЪ
+\™]\›€ќ[ЋВ€ШЬ]ЪЛќЪY][YKOљќЪYЬШЬ]ЪЛљZYЪ][YKOљљZYЪВ€ШЬ]ЪЛњ^[Лњ™\Ъ^™J[YKOљњ^[ЛњЪ^™J
+JNВ€ЭќXЭ^\ФШ[\HЭ[њЪYЫ™YЛNЩ›Ш]›[™ЯNВ€ЭЋќ™XЭЬЏ^\ФШ[\O€ЬШ[\\КШЬ]ЪЛќЪY
+KWЬШ[\\КШЬ]ЪЛљZYЪ
+NВ€›ЬЉ[њЪYЫ™YLЮШЬ]ЪЛќЪYККЮ
+HВ€ЫЫњЭ›Ш]П\ЭЋЫ[\
+
+
+ЛЌYЉKН™‹KЌY‹™‹›Ш]
+ќЪYLJJNВ€ЫЫњЭ[њЪYЫ™YП][њЪYЫ™Y
+КNВ€ЬШ[\\ЦЮO^ЫЛЭЋ›Z[ЉКМKќЪYLJKЛ[ЯNВ€B€›ЬЉ[њЪYЫ™YOLЮOШЬ]ЪЛљZYЪККЮJHВ€ЫЫњЭ›Ш]П\ЭЋЫ[\
+
+JЛЌYЉKН™‹KЌY‹™‹›Ш]
+љZYЪLJJNВ€ЫЫњЭ[њЪYЫ™YП][њЪYЫ™Y
+КNВ€WЬШ[\\ЦЮWO^ЫЛЭЋ›Z[ЉКМKљZYЪLJKЛ[ЯNВ€B€ЛИШ\њћHH]]™H[]H[ќИH[XYЩK€[ќ\њЫ]HHY™™\™[ЩHњ›ЫB€ЛИH™Y™\™[ЩH[]K]\€[€[ќ[™ИЪ[™ЭЬЛYЩ\ИЬ€YЪИЫШ[K‚€ЛИЬљ^›Ыќ[Ш[\\И\™HЪ\™YћH[Э]]›ЭЬИ]ЭXЪHШ[YHЫЭ\ЩH›ЭОВ€ЛИЫЫ\][™ИHќ[‘љ[[™X\€›ЫЭљ[ќYШZ[€›Ь€]™\ћHЭ]]^[Y€ЛИ™Y[™[ќЫЬљИЫ€H™[™\€™XYЪ[HЩ[XЭ[™ИЬ€љ\њЭЩYZ[™ИHШ\‹‚€\Ъ[™ИЬљ^›Ыќ[Ш[\HHЭЋ\њ^O›Ш]ЏЋИЛИ™Y™\™[ЩH‘Р‹Э\њ™[ќ‘Р‚€ЭЋ\њ^OЭЋќ™XЭЬЏЬљ^›Ыќ[Ш[\O‹Џ€Ьљ^›Ыќ[Ь›ЭЬОВ€ЭЋ\њ^O[њЪYЫ™YЏ€ШXЪYЬЫЭ\ЩWЬ›ЭЬЮЬЭЋ›ќ[Y\љXЧЫ[Z]П[њЪYЫ™YЋЋ›X^
+
+K€ЭЋ›ќ[Y\љXЧЫ[Z]П[њЪYЫ™YЋЋ›X^
+
+_NВ€ЫЫњЭ]]И™XЫЫЭ\—ЬЭ\ќHЭЋЪ›Ы›ОЋњЭXYWШЫШЪОЋ››ЭК
+NВ€›Ь€
+[њЪYЫ™YHHИHШЬ]ЪЛљZYЪИ
+КЮJHВ€ЫЫњЭ]]Й€\ИHWЬШ[\\ЦЮWNВ€ЫЫњЭ]]И[њЭ\™WЪЬљ^›Ыќ[Ь›ЭИHЙ—J[њЪYЫ™YЫЭ\ЩWЮK[њЪYЫ™Y›ЭXЭYЬЫЭ
+HВ€›Ь€
+[њЪYЫ™YЫЭHИЫЭШXЪYЬЫЭ\ЩWЬ›ЭЬЛњЪ^™J
+NИ
+КЬЫЭ
+B€Y€
+ШXЪYЬЫЭ\ЩWЬ›ЭЬЦЬЫЭHOHЫЭ\ЩWЮJB€™]\›€ЫЭВ‚€ЫЫњЭ[њЪYЫ™YЫЭH›ЭXЭYЬЫЭШXЪYЬЫЭ\ЩWЬ›ЭЬЛњЪ^™J
+B€И]HH›ЭXЭYЬЫЭ€€NВ€]]Й€›ЭИHЬљ^›Ыќ[Ь›ЭЬЦЬЫЭNВ€›ЭЛњ™\Ъ^™JШЬ]ЪЛќЪY
+NВ€ЫЫњЭ]]ИЫЭ\ЩWЬ›ЭИHЭЋњЪ^™WЭ
+ЫЭ\ЩWЮJH
+€ќЪYВ€›Ь€
+[њЪYЫ™YHИШЬ]ЪЛќЪYИ
+КЮ
+HВ€ЫЫњЭ]]Й€ИHЬШ[\\ЦЮNВ€ЫЫњЭ]]ИHЫЭ\ЩWЬ›ЭИ
+ИЛ›ОВ€ЫЫњЭ]]ИHHЫЭ\ЩWЬ›ЭИ
+ИЛљNВ€ЫЫњЭ›Ш]€HЛ›[™В€ЫЫњЭ]]ИЬљYЪ[[H[YKO›ЬљYЪ[[њ^[ЦЬNВ€ЫЫњЭ]]ИЬљYЪ[[HH[YKO›ЬљYЪ[[њ^[ЦЬWNВ€ЫЫњЭ]]ИЭ\њ™[ќH^[ЦЬNВ€ЫЫњЭ]]ИЭ\њ™[ќHH^[ЦЬWNВ€›Ь€
+[њЪYЫ™YЪ[›™[HИЪ[›™[ОИ
+КШЪ[›™[
+HВ€ЫЫњЭ[њЪYЫ™YЪYќHЪ[›™[
+€В€ЫЫњЭ›Ш]ЬљYЪ[[ШHH›Ш]
+
+ЬљYЪ[[Џ€ЪYќ
+H	€ЌMJNВ€ЫЫњЭ›Ш]ЬљYЪ[[Ш€H›Ш]
+
+ЬљYЪ[[HЏ€ЪYќ
+H	€ЌMJNВ€ЫЫњЭ›Ш]Э\њ™[ќШHH›Ш]
+
+Э\њ™[ќЏ€ЪYќ
+H	€ЌMJNВ€ЫЫњЭ›Ш]Э\њ™[ќШ€H›Ш]
+
+Э\њ™[ќHЏ€ЪYќ
+H	€ЌMJNВ€›ЭЦЮVШЪ[›™[HHЬљYЪ[[ШH
+€
+K™€HЉH
+ИЬљYЪ[[Ш€
+€ЋВ€›ЭЦЮVШЪ[›™[
+ИЧHHЭ\њ™[ќШH
+€
+K™€HЉH
+ИЭ\њ™[ќШ€
+€ЋВ€B€B€ШXЪYЬЫЭ\ЩWЬ›ЭЬЦЬЫЭHHЫЭ\ЩWЮNВ€™]\›€ЫЭВ€NВ‚€ЫЫњЭ[њЪYЫ™YЭЧЬЫЭH[њЭ\™WЪЬљ^›Ыќ[Ь›ЭК\Л›ЛЉNВ€ЫЫњЭ[њЪYЫ™YYЪЬЫЭH\ЛљHOH\Л›В€ИЭЧЬЫЭ€€[њЭ\™WЪЬљ^›Ыќ[Ь›ЭК\ЛљKЭЧЬЫЭ
+NВ€ЫЫњЭ]]Й€ЭИHЬљ^›Ыќ[Ь›ЭЬЦЫЭЧЬЫЭNВ€ЫЫњЭ]]Й€YЪHЬљ^›Ыќ[Ь›ЭЬЦЪYЪЬЫЭNВ€ЫЫњЭ›Ш]ћHH\Л›[™В€›Ь€
+[њЪYЫ™YHИШЬ]ЪЛќЪYИ
+КЮ
+HВ€ЫЫњЭ]]И€HЭЋњЪ^™WЭ
+JH
+€ШЬ]ЪЛќЪY
+ИВ€]]ИЭ]H[YKOљњ^[ЦЫ—H	€™ЊNВ€›Ь€
+[њЪYЫ™YЪ[›™[HИЪ[›™[ОИ
+КШЪ[›™[
+HВ€ЫЫњЭ›Ш]ЬљYЪ[[HЭЦЮVШЪ[›™[H
+€
+K™€HћJH
+ИYЪЮVШЪ[›™[H
+€ћNВ€ЫЫњЭ›Ш]Э\њ™[ќHЭЦЮVШЪ[›™[
+ИЧH
+€
+K™€HћJH
+В€YЪЮVШЪ[›™[
+ИЧH
+€ћNВ€ЫЫњЭ›Ш]]Z[H›Ш]
+
+[YKOљњ^[ЦЫ—HЏ€
+Ъ[›™[
+€
+JH	€ЌMJHHЬљYЪ[[В€ЫЫњЭ›Ш]ШZ[€HЭЋЫ[\
+
+Э\њ™[ќ
+И™ЉHИ
+ЬљYЪ[[
+И™ЉK™‹‹™ЉNВ€ЫЫњЭ]]ИЫЫЭ\€H[њЪYЫ™Y
+ЭЋЫ[\
+ЭЋ››Э[™
+Э\њ™[ќ
+И]Z[
+€ШZ[ЉKЌM[
+JNВ€Э]HЫЫЭ\€
+Ъ[›™[
+€
+NВ€B€ШЬ]ЪЛњ^[ЦЫ—HHЭ]В€B€B€™XЫЫЭ\—ЫњИ
+ПHЭ]XЧШШ\ЭЭЋќZ[ќЌЭЉЭЋЪ›Ы›ОЋ™\][Ы—ШШ\ЭЭЋЪ›Ы›ОЋ›[›ЬЩXЫЫ™ПЉ€ЭЋЪ›Ы›ОЋњЭXYWШЫШЪОЋ››ЭК
+HH™XЫЫЭ\—ЬЭ\ќ
+B€ЫЭ[ќ
+
+JNВ€
+КЬ™\XЩYККЬ™XЫЫЭ\™YЬ™]\›€	њШЬ]ЪОВџBЫЫњЭ™ОЋ’[XYЩJ€™ZXЫTXЪОЋ™љ[™ЬЭ]XКЫЫњЭ^\™R[™›Й€ЭЋќZ[ќЌЭ\Ъ›ЫЫЫЭ[ќЬ™\XЩ[Y[ќ
+HВ€X›\ЪШ\Ю[ЧЬ™[ШY
+
+NВ€ЫЫњЭ]]И]\Э]XЧЛ™љ[™
+\Ъ
+NВ€YЉ]O\Э]XЧЛ™[™
+
+H]OњЩXЫЫ™ќИO]ќЪY]OњЩXЫЫ™љO]љZYЪ
+\™]\›€ќ[ЋВ€]]К€[YO[ШY
+\Ъ]OњЩXЫЫ™
+NВ€YЉ][YJ\™]\›€ќ[ЋВ€YЉЫЭ[ќЬ™\XЩ[Y[ќ
+JКЬ™\XЩYВ€™]\›€	ќ[YKOљВџBџB

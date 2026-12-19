@@ -1,139 +1,29 @@
-#ifndef Payload
-#error Payload is required
-#endif
-#ifndef Version
-#define Version "1.5.0"
-#endif
-#define ProductTitle "MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix"
-[Setup]
-AppId=MSRHD.edremix.1
-AppName={#ProductTitle}
-AppVersion={#Version}
-AppVerName={#ProductTitle} {#Version}
-AppPublisher=edremix
-DefaultDirName={localappdata}\Programs\MSR-HD
-DefaultGroupName=MSR HD by edremix
-PrivilegesRequired=lowest
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
-MinVersion=10.0
-WizardStyle=modern
-SetupIconFile={#Payload}\assets\msr-hd.ico
-DisableProgramGroupPage=yes
-AllowNoIcons=yes
-DisableDirPage=no
-AlwaysShowDirOnReadyPage=yes
-UsePreviousAppDir=yes
-UsePreviousTasks=yes
-Compression=lzma2/fast
-SolidCompression=yes
-LZMANumBlockThreads=2
-OutputDir={#Output}
-#ifdef WithRom
-OutputBaseFilename=MSR-HD-{#Version}-WITH-ROM-Setup
-InfoBeforeFile={#Payload}\INSTALLATION-WITH-ROM.md
-#else
-OutputBaseFilename=MSR-HD-{#Version}-NO-ROM-Setup
-InfoBeforeFile={#Payload}\INSTALLATION-NO-ROM.md
-#endif
-UninstallDisplayName={#ProductTitle}
-UninstallDisplayIcon={app}\assets\msr-hd.ico
-CreateUninstallRegKey=not PortableMode
-ChangesAssociations=no
-CloseApplications=yes
-RestartApplications=no
-
-[Languages]
-Name: english; MessagesFile: compiler:Default.isl
-[Tasks]
-Name: desktopicon; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
-[Files]
-Source: "{#Payload}\*"; DestDir: "{app}"; Excludes: "data\*,rom\*,SHA256SUMS.txt"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#Payload}\data\graphics.json"; DestDir: "{app}\data"; Flags: onlyifdoesntexist uninsneveruninstall
-#ifdef WithRom
-Source: "{#Rom}"; DestDir: "{app}\rom"; DestName: "MSR.chd"; Flags: ignoreversion uninsneveruninstall
-#else
-Source: "{code:RomSource}"; DestDir: "{app}\rom"; DestName: "MSR.chd"; ExternalSize: 660556360; Flags: external ignoreversion uninsneveruninstall; Check: NeedRomCopy
-#endif
-[Dirs]
-Name: "{app}\data"; Flags: uninsneveruninstall
-Name: "{app}\rom"; Flags: uninsneveruninstall
-[Icons]
-Name: "{group}\MSR HD"; Check: not PortableMode; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\Graphics-Start.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\assets\msr-hd.ico"
-Name: "{group}\Setup guide"; Check: not PortableMode; Filename: "{app}\SETUP.md"
-Name: "{group}\Uninstall MSR HD"; Check: not PortableMode; Filename: "{uninstallexe}"
-Name: "{autodesktop}\MSR HD"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\Graphics-Start.ps1"""; WorkingDir: "{app}"; Tasks: desktopicon; IconFilename: "{app}\assets\msr-hd.ico"
-[Run]
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\Graphics-Start.ps1"""; Description: "Open MSR HD graphics and game launcher"; Flags: nowait postinstall skipifsilent unchecked
-[Code]
-var
-  RomPage: TInputFileWizardPage;
-  ValidatedPath: String;
-
-function PortableMode: Boolean;
-begin
-  Result := ExpandConstant('{param:PORTABLE|0}') = '1';
-end;
-
-#ifndef WithRom
-function ValidateRom(const Path: String): String;
-begin
-  Result := '';
-  if not FileExists(Path) then begin
-    Result := 'Select the supported MSR PAL V1.009 game ROM (.chd). The file was not found.';
-    exit;
-  end;
-  if CompareText(ExtractFileExt(Path), '.chd') <> 0 then begin
-    Result := 'Select a Dreamcast CHD image (.chd). Other image formats are not supported by this installer.';
-    exit;
-  end;
-  if CompareText(ValidatedPath, Path) = 0 then exit;
-  WizardForm.StatusLabel.Caption := 'Verifying the game ROM. Please wait...';
-  try
-    if CompareText(GetSHA256OfFile(Path), '6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173') <> 0 then
-      Result := 'This is not the supported MSR PAL V1.009 CHD. The image does not match this build. Select the original supported CHD; other regions, revisions or recompressed images are not accepted.'
-    else ValidatedPath := Path;
-  except
-    Result := 'The selected ROM could not be read. Select a readable local CHD file.';
-  end;
-end;
-
-function RomSource(Param: String): String;
-begin
-  Result := RomPage.Values[0];
-  if (Result = '') and FileExists(ExpandConstant('{app}\rom\MSR.chd')) then
-    Result := ExpandConstant('{app}\rom\MSR.chd');
-end;
-
-function NeedRomCopy: Boolean;
-begin
-  Result := CompareText(ExpandFileName(RomSource('')), ExpandFileName(ExpandConstant('{app}\rom\MSR.chd'))) <> 0;
-end;
-
-procedure InitializeWizard;
-begin
-  RomPage := CreateInputFilePage(wpSelectDir, 'Game ROM',
-    'Select your Metropolis Street Racer PAL V1.009 CHD',
-    'Setup will verify and copy this image into the installation. Your source file will not be changed.');
-  RomPage.Add('Game ROM (.chd):', 'Dreamcast CHD image|*.chd', '.chd');
-  RomPage.Values[0] := ExpandConstant('{param:ROMFILE|}');
-end;
-
-function NextButtonClick(CurPageID: Integer): Boolean;
-var Error: String;
-begin
-  Result := True;
-  if CurPageID = RomPage.ID then begin
-    Error := ValidateRom(RomSource(''));
-    if Error <> '' then begin
-      MsgBox(Error, mbError, MB_OK);
-      Result := False;
-    end;
-  end;
-end;
-
-function PrepareToInstall(var NeedsRestart: Boolean): String;
-begin
-  Result := ValidateRom(RomSource(''));
-end;
-#endif
+Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çHÚY›™Yˆ^[ØYBˆÙ\œ›Üˆ^[ØY\È™\]Z\™YBˆÙ[™YƒBˆÚY›™Yˆ™\œÚ[ÛƒBˆÙYš[™H™\œÚ[ÛˆŒKKŒHƒBˆÙ[™YƒBˆÙYš[™H›ÙXİ]H“TÔˆHY]›ÜÛ\Èİ™Y]˜XÙ\ˆ™X[XØ\İËTÜHY™[Z^ƒB–ÔÙ]\CB\YSTÔ’™Y™[Z^ŒCB\˜[YO^ÈÔ›ÙXİ]_CB\™\œÚ[Û^ÈÕ™\œÚ[ÛŸCB\™\“˜[YO^ÈÔ›ÙXİ]_HÈÕ™\œÚ[ÛŸCB\X›\Ú\YY™[Z^B‘Y˜][\“˜[YO^ÛØØ[\]_W›ÙÜ˜[\×TÔ‹RB‘Y˜][Ü›İ\˜[YOSTÔˆHY™[Z^B”š]š[YÙ\Ô™\]Z\™Y[İÙ\İB\˜Ú]Xİ\™\Ğ[İÙY^ÛÛ\]X›CB\˜Ú]Xİ\™\Ò[œİ[[š][ÙO^ÛÛ\]X›CB“Z[•™\œÚ[ÛLLŒB•Ú^˜\™İ[O[[Ù\›ƒB”Ù]\XÛÛ‘š[O^ÈÔ^[ØYW\ÜÙ]×\Ü‹ZšXÛÃB‘\ØX›T›ÙÜ˜[QÜ›İ\YÙO^Y\ÃB[İÓ›ÒXÛÛœÏ^Y\ÃB‘\ØX›Q\”YÙO[›ÃB[Ø^\ÔÚİÑ\“Û”™XYTYÙO^Y\ÃB•\ÙT™]š[İ\Ğ\\^Y\ÃB•\ÙT™]š[İ\Õ\ÚÜÏ^Y\ÃBÛÛ\™\ÜÚ[Û[›XL‹Ù˜\İB”ÛÛYÛÛ\™\ÜÚ[Û^Y\ÃB““PS[P›ØÚÕ™XYÏLƒB“İ]]\^ÈÓİ]]CBˆÚY™YˆÚ]›ÛCB“İ]]˜\ÙQš[[˜[YOSTÔ‹R^ÈÕ™\œÚ[ÛŸKUÒUT“ÓKTÙ]\B’[™›Ğ™Y›Ü™Qš[O^ÈÔ^[ØYWS”ÕSUSÓ‹UÒUT“ÓK›YBˆÙ[ÙCB“İ]]˜\ÙQš[[˜[YOSTÔ‹R^ÈÕ™\œÚ[ÛŸKS“ËT“ÓKTÙ]\B’[™›Ğ™Y›Ü™Qš[O^ÈÔ^[ØYWS”ÕSUSÓ‹S“ËT“ÓK›YBˆÙ[™YƒB•[š[œİ[\Ü^S˜[YO^ÈÔ›ÙXİ]_CB•[š[œİ[\Ü^RXÛÛ^Ø\W\ÜÙ]×\Ü‹ZšXÛÃBÜ™X]U[š[œİ[™YÒÙ^O[›İÜX›S[ÙCBÚ[™Ù\Ğ\ÜÛØÚX][ÛœÏ[›ÃBÛÜÙP\XØ][ÛœÏ^Y\ÃB”™\İ\\XØ][ÛœÏ[›ÃBƒB–Ó[™İXYÙ\×CB“˜[YNˆ[™Û\ÚÈY\ÜØYÙ\Ñš[NˆÛÛ\[\‘Y˜][š\ÛB–Õ\ÚÜ×CB“˜[YNˆ\ÚİÜXÛÛÈ\ØÜš\[ÛˆÜ™X]HH\ÚİÜÚÜİ]ÈÜ›İ\\ØÜš\[Ûˆ”ÚÜİ]ÎˆÈ›YÜÎˆ[˜ÚXÚÙYB–Ñš[\×CB”Ûİ\˜ÙNˆÈÔ^[ØYW
+ˆÈ\İ\ˆØ\HÈ^ÛY\Îˆ™]W
+‹›ÛW
+‹ÒLM”ÕSTËÈ›YÜÎˆYÛ›Ü™]™\œÚ[Ûˆ™Xİ\œÙ\İX™\œÈÜ™X]X[İX™\œÃB”Ûİ\˜ÙNˆÈÔ^[ØYW]WÜ˜\XÜËšœÛÛˆÈ\İ\ˆØ\W]HÈ›YÜÎˆÛ›ZY™Ù\Û^\İ[š[œÛ™]™\[š[œİ[BˆÚY™YˆÚ]›ÛCB”Ûİ\˜ÙNˆÈÔ›Û_HÈ\İ\ˆØ\W›ÛHÈ\İ˜[YNˆ“TÔ‹˜ÚÈ›YÜÎˆYÛ›Ü™]™\œÚ[Ûˆ[š[œÛ™]™\[š[œİ[BˆÙ[ÙCB”Ûİ\˜ÙNˆØÛÙN”›ÛTÛİ\˜Ù_HÈ\İ\ˆØ\W›ÛHÈ\İ˜[YNˆ“TÔ‹˜ÚÈ^\›˜[Ú^™NˆŒMMŒÍŒÈ›YÜÎˆ^\›˜[YÛ›Ü™]™\œÚ[Ûˆ[š[œÛ™]™\[š[œİ[ÈÚXÚÎˆ™YY›ÛPÛÜCBˆÙ[™YƒB–Ñ\œ×CB“˜[YNˆØ\W]HÈ›YÜÎˆ[š[œÛ™]™\[š[œİ[B“˜[YNˆØ\W›ÛHÈ›YÜÎˆ[š[œÛ™]™\[š[œİ[B–ÒXÛÛœ×CB“˜[YNˆÙÜ›İ\WTÔˆÈÚXÚÎˆ›İÜX›S[ÙNÈš[[˜[YNˆÜŞ\ßWÚ[™İÜÔİÙ\”Ú[ŒKŒİÙ\œÚ[™^HÈ\˜[Y]\œÎˆ‹S›Ô›Ùš[HQ^Xİ][Û”ÛXŞH\\ÜÈUÚ[™İÔİ[HY[ˆQš[HˆØ\WÜ˜\XÜËTİ\œÌHˆˆÈÛÜšÚ[™Ñ\ˆØ\HÈXÛÛ‘š[[˜[YNˆØ\W\ÜÙ]×\Ü‹ZšXÛÈƒB“˜[YNˆÙÜ›İ\WÙ]\İZYHÈÚXÚÎˆ›İÜX›S[ÙNÈš[[˜[YNˆØ\WÑUT›YƒB“˜[YNˆÙÜ›İ\W[š[œİ[TÔˆÈÚXÚÎˆ›İÜX›S[ÙNÈš[[˜[YNˆİ[š[œİ[^_HƒB“˜[YNˆØ]]Ù\ÚİÜWTÔˆÈš[[˜[YNˆÜŞ\ßWÚ[™İÜÔİÙ\”Ú[ŒKŒİÙ\œÚ[™^HÈ\˜[Y]\œÎˆ‹S›Ô›Ùš[HQ^Xİ][Û”ÛXŞH\\ÜÈUÚ[™İÔİ[HY[ˆQš[HˆØ\WÜ˜\XÜËTİ\œÌHˆˆÈÛÜšÚ[™Ñ\ˆØ\HÈ\ÚÜÎˆ\ÚİÜXÛÛÈXÛÛ‘š[[˜[YNˆØ\W\ÜÙ]×\Ü‹ZšXÛÈƒB–Ô[—CB‘š[[˜[YNˆÜŞ\ßWÚ[™İÜÔİÙ\”Ú[ŒKŒİÙ\œÚ[™^HÈ\˜[Y]\œÎˆ‹S›Ô›Ùš[HQ^Xİ][Û”ÛXŞH\\ÜÈUÚ[™İÔİ[HY[ˆQš[HˆØ\WÜ˜\XÜËTİ\œÌHˆˆÈ\ØÜš\[Ûˆ“Ü[ˆTÔˆÜ˜\XÜÈ[™Ø[YH][˜Ú\ˆÈ›YÜÎˆ›İØZ]Üİ[œİ[ÚÚ\YœÚ[[[˜ÚXÚÙYB–ĞÛÙWCB˜\ƒBˆ›ÛTYÙNˆ[œ]š[UÚ^˜\™YÙNÃBˆ˜[Y]Y]ˆİš[™ÎÃBƒB™[˜İ[ÛˆÜX›S[ÙNˆ›ÛÛX[ÃB˜™YÚ[ƒBˆ™\İ[H^[™ÛÛœİ[
+	ŞÜ\˜[N”Ô•P“_IÊHH	ÌIÎÃB™[™ÃBƒBˆÚY›™YˆÚ]›ÛCB™[˜İ[Ûˆ˜[Y]T›ÛJÛÛœİ]ˆİš[™ÊNˆİš[™ÎÃB˜™YÚ[ƒBˆ™\İ[H	ÉÎÃBˆYˆ›İš[Q^\İÊ]
+H[ˆ™YÚ[ƒBˆ™\İ[H	ÔÙ[XİHİ\ÜYTÔˆSŒKŒHØ[YH“ÓH
+˜Ú
+KˆHš[HØ\È›İ›İ[™‰ÎÃBˆ^]ÃBˆ[™ÃBˆYˆÛÛ\\™U^
+^˜Xİš[Q^
+]
+K	Ë˜Ú	ÊHˆ[ˆ™YÚ[ƒBˆ™\İ[H	ÔÙ[XİH™X[XØ\İÒ[XYÙH
+˜Ú
+Kˆİ\ˆ[XYÙH›Ü›X]È\™H›İİ\ÜYH\È[œİ[\‹‰ÎÃBˆ^]ÃBˆ[™ÃBˆYˆÛÛ\\™U^
+˜[Y]Y]]
+HH[ˆ^]ÃBˆÚ^˜\™›Ü›K”İ]\ÓX™[Ø\[ÛˆH	Õ™\šYZ[™ÈHØ[YH“ÓKˆX\ÙHØZ]‹‹‰ÎÃBˆCBˆYˆÛÛ\\™U^
+Ù]ÒLM“Ù‘š[J]
+K	Í˜L™™LÎŒLÌMŒÍ˜MØMÍLY˜ÌNLÙL˜ŒØ™ŒŒMÍØMÌŒMÌMÌÉÊHˆ[ƒBˆ™\İ[H	Õ\È\È›İHİ\ÜYTÔˆSŒKŒHÒˆH[XYÙHÙ\È›İX]Ú\ÈZ[ˆÙ[XİHÜšYÚ[˜[İ\ÜYÒÈİ\ˆ™YÚ[ÛœË™]š\Ú[ÛœÈÜˆ™XÛÛ\™\ÜÙY[XYÙ\È\™H›İXØÙ\Y‰ÃBˆ[ÙH˜[Y]Y]H]ÃBˆ^Ù\Bˆ™\İ[H	ÕHÙ[XİY“ÓHÛİ[›İ™H™XYˆÙ[XİH™XYX›HØØ[Òš[K‰ÎÃBˆ[™ÃB™[™ÃBƒB™[˜İ[Ûˆ›ÛTÛİ\˜ÙJ\˜[Nˆİš[™ÊNˆİš[™ÎÃB˜™YÚ[ƒBˆ™\İ[H›ÛTYÙK•˜[Y\ÖÌNÃBˆYˆ
+™\İ[H	ÉÊH[™š[Q^\İÊ^[™ÛÛœİ[
+	ŞØ\W›ÛWTÔ‹˜Ú	ÊJH[ƒBˆ™\İ[H^[™ÛÛœİ[
+	ŞØ\W›ÛWTÔ‹˜Ú	ÊNÃB™[™ÃBƒB™[˜İ[Ûˆ™YY›ÛPÛÜNˆ›ÛÛX[ÃB˜™YÚ[ƒBˆ™\İ[HÛÛ\\™U^
+^[™š[S˜[YJ›ÛTÛİ\˜ÙJ	ÉÊJK^[™š[S˜[YJ^[™ÛÛœİ[
+	ŞØ\W›ÛWTÔ‹˜Ú	ÊJJHˆÃB™[™ÃBƒBœ›ØÙY\™H[š]X[^™UÚ^˜\™ÃB˜™YÚ[ƒBˆ›ÛTYÙHHÜ™X]R[œ]š[TYÙJÜÙ[Xİ\‹	ÑØ[YH“ÓIËBˆ	ÔÙ[Xİ[İ\ˆY]›ÜÛ\Èİ™Y]˜XÙ\ˆSŒKŒHÒ	ËBˆ	ÔÙ]\Ú[™\šYH[™ÛÜH\È[XYÙH[ÈH[œİ[][Û‹ˆ[İ\ˆÛİ\˜ÙHš[HÚ[›İ™HÚ[™ÙY‰ÊNÃBˆ›ÛTYÙKY
+	ÑØ[YH“ÓH
+˜Ú
+N‰Ë	Ñ™X[XØ\İÒ[XYÙ_
+‹˜Ú	Ë	Ë˜Ú	ÊNÃBˆ›ÛTYÙK•˜[Y\ÖÌHH^[™ÛÛœİ[
+	ŞÜ\˜[N”“ÓQ’S_IÊNÃB™[™ÃBƒB™[˜İ[Ûˆ™^]ÛÛXÚÊİ\”YÙRQˆ[YÙ\ŠNˆ›ÛÛX[ÃB˜\ˆ\œ›Üˆİš[™ÎÃB˜™YÚ[ƒBˆ™\İ[HYNÃBˆYˆİ\”YÙRQH›ÛTYÙK’Q[ˆ™YÚ[ƒBˆ\œ›ÜˆH˜[Y]T›ÛJ›ÛTÛİ\˜ÙJ	ÉÊJNÃBˆYˆ\œ›Üˆˆ	ÉÈ[ˆ™YÚ[ƒBˆ\ÙĞ›Ş
+\œ›Ü‹X‘\œ›Ü‹P—ÓÒÊNÃBˆ™\İ[H˜[ÙNÃBˆ[™ÃBˆ[™ÃB™[™ÃBƒB™[˜İ[Ûˆ™\\™UÒ[œİ[
+˜\ˆ™YYÔ™\İ\ˆ›ÛÛX[ŠNˆİš[™ÎÃB˜™YÚ[ƒBˆ™\İ[H˜[Y]T›ÛJ›ÛTÛİ\˜ÙJ	ÉÊJNÃB™[™ÃBˆÙ[™YƒB

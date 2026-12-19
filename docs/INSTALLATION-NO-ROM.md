@@ -1,34 +1,15 @@
-# Installation - MSR HD 1.5.0, without ROM
-
-MSR - Metropolis Street Racer HD Dreamcast PC-Port by edremix
-
-Run **MSR-HD-1.5.0-NO-ROM-Setup.exe**, choose an installation folder and select
-an MSR European PAL V1.009 CHD. Alternatively extract the complete
-**MSR-HD-1.5.0-NO-ROM-Setup.zip** and run **Install.cmd**. Setup verifies and copies
-your image into **rom/MSR.chd**; your source image is not moved or changed.
-
-The default folder is %LOCALAPPDATA%\Programs\MSR-HD. You can change it on the
-folder-selection page. No administrator privileges are required. Installing over
-an existing MSR HD folder preserves existing data files, including saves, controller
-bindings and graphics choices. Close the game before updating. You may instead
-select a different folder to keep versions side by side.
-
-Start **Start-MSR.cmd**. Fresh profiles use Original 640x480 / 4:3; select Balanced
-or Quality to enable HD enhancements. Open **Controllers** to select your gamepad,
-edit bindings or record a button. Click **Save and play**. On the first game launch,
-set the original game's local time and time zone. See SETUP.md for rewind and data.
-
-Supported CHD SHA-256:
-6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173
-Other regions, revisions or recompressed CHDs are not accepted by these installers.
-No ROM, original executable extraction or personal save is in the public package.
-
-For portable/RecompLauncher use **MSR-HD-1.5.0-Windows-x64.zip** instead. Extract it
-and run **Start-Portable.cmd**, or add its folder as a local RecompLauncher build.
-Choose your own PAL CHD/GDI; the image stays external and must remain available.
-Keep GDI tracks beside the sheet in their original relative locations.
-The portable package now includes the reference-free HD packs. No BIOS is required.
-
-The EXE installer includes an uninstaller. User data and the supplied disc image
-are retained when uninstalling. The script-based installer only copies files and
-optionally creates a shortcut; it does not register a Windows uninstaller.
+Û^š›bh¥êß¢¹­…â'ŠØš–,ŞçÚº[C®+Ş²Š^­«b¢z'¶…ŠW’ÊË^ššè¾'^­ö¢•çHÈ[œİ[][ÛˆHTÔˆKKŒKÚ]İ]“ÓCBƒB“TÔˆHY]›ÜÛ\Èİ™Y]˜XÙ\ˆ™X[XØ\İËTÜHY™[Z^BƒB‘^˜XİHÛÛ\]H
+Š“TÔ‹RLKKŒKS“ËT“ÓKTÙ]\š\
+Šˆ[™[ˆ
+Š’[œİ[˜ÛY
+Š‹ƒBÚÛÜÙHH[œİ[][Ûˆ›Û\ˆ[™Ù[Xİ[ˆTÔˆ]\›ÜX[ˆSŒKŒHÒˆÙ]\B™\šYšY\È[™ÛÜY\È[İ\ˆ[XYÙH[È
+Šœ›ÛKÓTÔ‹˜Ú
+ŠÈ[İ\ˆÛİ\˜ÙH[XYÙH\È›İ[İ™YB›ÜˆÚ[™ÙYƒBƒB•HY˜][›Û\ˆ\È	SĞĞSTUIW›ÙÜ˜[\×TÔ‹Rˆ[İHØ[ˆÚ[™ÙH]ÛˆCB™›Û\‹\Ù[Xİ[ÛˆYÙKˆ›ÈYZ[š\İ˜]Üˆš]š[YÙ\È\™H™\]Z\™Yˆ[œİ[[™Èİ™\ƒB˜[ˆ^\İ[™ÈTÔˆ›Û\ˆ™\Ù\™\È^\İ[™È]Hš[\Ë[˜ÛY[™ÈØ]™\ËÛÛ›Û\ƒB˜š[™[™ÜÈ[™Ü˜\XÜÈÚÚXÙ\ËˆÛÜÙHHØ[YH™Y›Ü™H\][™Ëˆ[İHX^H[œİXYBœÙ[XİHY™™\™[›Û\ˆÈÙY\™\œÚ[ÛœÈÚYHHÚYKƒBƒB”İ\
+Š”İ\STÔ‹˜ÛY
+Š‹ˆœ™\Ú›Ùš[\È\ÙHÜšYÚ[˜[ÈŒÎÈÙ[Xİ˜[[˜ÙYB›Üˆ]X[]HÈ[˜X›H[š[˜Ù[Y[ËˆÜ[ˆ
+ŠÛÛ›Û\œÊŠˆÈÙ[Xİ[İ\ˆØ[Y\YB™Y]š[™[™ÜÈÜˆ™XÛÜ™H]Û‹ˆÛXÚÈ
+Š”Ø]™H[™^JŠ‹ˆÛˆHš\œİØ[YH][˜ÚBœÙ]HÜšYÚ[˜[Ø[YIÜÈØØ[[YH[™[YH›Û™KˆÙYHÑUT›Y›Üˆ™]Ú[™[™]KƒBƒB”İ\ÜYÒÒKLMƒB˜L™™LÎŒLÌMŒÍ˜MØMÍLY˜ÌNLÙL˜ŒØ™ŒŒMÍØMÌŒMÌMÌÃB“İ\ˆ™YÚ[ÛœË™]š\Ú[ÛœÈÜˆ™XÛÛ\™\ÜÙYÒÈ\™H›İXØÙ\YH\ÙH[œİ[\œËƒB“›È“ÓKÜšYÚ[˜[^Xİ]X›H^˜Xİ[ÛˆÜˆ\œÛÛ˜[Ø]™H\È[ˆHX›XÈXÚØYÙKƒBƒB‘›ÜˆÜX›KÔ™XÛÛ\][˜Ú\ˆ\ÙH
+Š“TÔ‹RLKKŒKUÚ[™İÜË^š\
+Šˆ[œİXYˆ^˜Xİ]B˜[™[ˆ
+Š”İ\TÜX›K˜ÛY
+Š‹ÜˆY]È›Û\ˆ\ÈHØØ[™XÛÛ\][˜Ú\ˆZ[ƒBÚÛÜÙH[İ\ˆİÛˆSÒÑÑNÈH[XYÙHİ^\È^\›˜[[™]\İ™[XZ[ˆ]˜Z[X›KƒB’ÙY\ÑH˜XÚÜÈ™\ÚYHHÚY][ˆZ\ˆÜšYÚ[˜[™[]]™HØØ][ÛœËƒB•HÜX›HXÚØYÙH›İÈ[˜ÛY\ÈH™Y™\™[˜ÙKYœ™YHXÚÜËˆ›È’SÔÈ\È™\]Z\™YƒBƒB•HØÜš\X˜\ÙY[œİ[\ˆÛ›HÛÜY\Èš[\È[™Ü[Û˜[HÜ™X]\ÈHÚÜİ]ÃBš]Ù\È›İ™YÚ\İ\ˆHÚ[™İÜÈ[š[œİ[\‹ˆHÜX›HXÚØYÙHÙ\È›İ[œİ[B›Üˆ™YÚ\İ\ˆ[][™ËƒB
