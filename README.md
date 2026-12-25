@@ -2,7 +2,7 @@
 
 An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1.009)** - the predecessor of the Project Gotham Racing series - built as a native static recompile using dreamcomp.
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+<a href="https://recomplauncher.com/game/metropolis-street-racer-hd-pc-port-by-edremix"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 **Version 1.5.1:** reduces audio dropouts and crackle during heavy rendering and
 vehicle changes while retaining the 1.5.0 vehicle-loading improvements. See
@@ -11,7 +11,7 @@ vehicle changes while retaining the 1.5.0 vehicle-loading improvements. See
 
 **Achievements:** [offline PAL compatibility tools](docs/PAL-ACHIEVEMENTS.md) identify the original PAL disc and observe exported MSR rules without submitting unlocks. The existing RetroAchievements set currently supports USA Rev A; online PAL achievement support is not enabled. Offline tools: Powered by RetroAchievements (retroachievements.org).
 
-**No game ROM is included. You must supply the supported CHD during setup.** This repository and its public download exclude CHD/GDI/ISO images, extracted original executable BINs and personal save files. HD packs are included without separately extracted original reference images.
+**No game ROM is included. Supply the supported PAL V1.009 game image; the script installer accepts the verified CHD and portable/Easy Setup accepts compatible CHD or complete GDI.** This repository and its public download exclude CHD/GDI/ISO images, extracted original executable BINs and personal save files. HD packs are included without separately extracted original reference images.
 
 <a href="https://www.buymeacoffee.com/edremix" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
 
@@ -21,7 +21,7 @@ vehicle changes while retaining the 1.5.0 vehicle-loading improvements. See
 
 
 1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.5.1-NO-ROM-Setup.zip**.
-2. Run the EXE installer, or extract the entire setup ZIP and run **Install.cmd**.
+2. Extract the entire 1.5.1 setup ZIP and run **Install.cmd**. A standalone EXE installer was not rebuilt for 1.5.1; the earlier 1.5.0 EXE is a historical download.
 3. Choose an installation directory and browse to your MSR PAL V1.009 CHD.
 4. Setup checks the image and copies it into the installation as **rom/MSR.chd**. Your source file is not moved or changed.
 5. Start **Start-MSR.cmd**, select your graphics settings, and choose **Save and play**.
@@ -30,16 +30,14 @@ Supported CHD SHA-256: 6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a
 
 Windows 10/11 x64 and Vulkan 1.1-capable graphics drivers are required. Hardware testing used an AMD Radeon RX 7900 XT.
 
-For RecompLauncher, download **MSR-HD-1.5.1-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). Keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
+For RecompLauncher, download **MSR-HD-1.5.1-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). The portable build accepts a supported PAL V1.009 CHD or a complete GDI with its companion tracks; keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
 
 ## New in 1.5.1
 
 HD vehicle PNGs are prepared in a bounded CPU cache before gameplay. Static car
 textures can be selected without first decoding their native-resolution source;
 GPU uploads are paced and share a 32 MiB LRU cache. This moves much of the
-texture preparation out of car selection. In the player's 4K/60 maximum-quality
-check, races ran smoothly; brief background-music interruptions while changing
-cars remain. The local stress benchmarks ran muted and unthrottled, and recorded
+texture preparation out of car selection. In the earlier 4K/60 maximum-quality check, races ran smoothly with brief music interruptions during car changes. After the 1.5.1 audio-buffer adjustment, the player reported smooth music during repeated car changes and races on the tested settings. Other hardware and long-duration audio performance remain unverified. The local stress benchmarks ran muted and unthrottled, and recorded
 rare long frame-time outliers. See the [release notes](docs/RELEASE-1.5.1.md).
 
 ## New in 1.4.0

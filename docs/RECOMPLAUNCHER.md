@@ -5,8 +5,7 @@
 Use the **Windows-x64 portable ZIP**, not the existing NO-ROM installer ZIP. Extract
 it, then in RecompLauncher enable Settings > Developers > Developer tools, choose
 **Add a build**, and select the folder containing `recomplauncher.json` and
-`msr-recomp.exe`. Once a release containing this portable package is published and
-catalogued, the launcher can install it from the catalog instead.
+`msr-recomp.exe`. The current [v1.5.1 release](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases/tag/v1.5.1) contains `MSR-HD-1.5.1-Windows-x64.zip`. The [public RecompLauncher listing](https://recomplauncher.com/game/metropolis-street-racer-hd-pc-port-by-edremix) also provides the managed installation route.
 
 Easy Setup asks for your own **Metropolis Street Racer Europe PAL V1.009,
 MK-5102250**, as a `.chd` or `.gdi`. A GDI sheet needs its companion track files
@@ -26,7 +25,7 @@ Choose **HD textures** in Visual preset to enable it; Original uses native
 materials. The package contains no disc image, original executable extraction or
 original reference-image directory. See VERSION.txt and PREVIEW.md (feature notes).
 
-## Standalone use in 1.3.0
+## Standalone portable use (current release 1.5.1)
 
 Keep `portable.txt` next to the executable and run **Start-Portable.cmd**. Select
 your own CHD/GDI when asked; the image stays in place. The English graphics starter
@@ -82,11 +81,11 @@ supported CHDs. Content validation remains the game's existing check.
 
 ## Build and package
 
-Build the port as described in `BUILDING.md`, then from PowerShell:
+Build the port as described in [BUILD.md](../BUILD.md), then from PowerShell:
 
 ```powershell
 ./tools/Package-RecompLauncher.ps1 -BinaryDirectory '<build>/game/Release' `
-  -OutputDirectory '<fresh output folder>' -Version '1.1.0-recomplauncher'
+  -OutputDirectory '<fresh output folder>' -Version '<version>'
 ```
 
 The script selects the EXE, SDL3, optional redistributable frontend fonts, the game's
@@ -94,7 +93,7 @@ TOML, notices, this guide and the manifest. It never copies a whole installation
 ROM folder, texture packs, live settings or `recompdata`. The manifest and executable
 are at the ZIP root. Output names include Windows-x64 and a SHA-256 sidecar. A fresh
 output directory/version is required, avoiding accidental overwrite of an old release.
-Attach this ZIP to a future versioned GitHub release; do not rename the installer as
+Attach this ZIP to the corresponding versioned GitHub release; do not rename the installer as
 a portable build. Keep source archives clearly named `Source`.
 
 Validate against the current schema downloaded from
