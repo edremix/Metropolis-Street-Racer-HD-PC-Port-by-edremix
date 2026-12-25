@@ -48,7 +48,9 @@ guard_value = 0x8C043440
 # TOML, rebuild, and run again: each one seeds discovery, which usually finds more than
 # the one function. Addresses are in link space, which is what [functions] expects.
 [functions]
-extra = [0x0C082D18]  # called 1 time
+extra = [0x0C082D18,  # called 1 time; previously observed during boot
+         0x0C010000,  # reported as a missing startup target in issues #7 and #9
+         0x0C02E1BC]  # reported as a missing gameplay target in issue #9
 
 # Observed after Start: target bytes match GINXFER.BIN offset 0x2000.
 [[relocations]]
