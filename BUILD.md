@@ -30,3 +30,9 @@ published runtime test source snapshot was exercised against the existing valida
 libraries/fixtures. This is not a fresh end-to-end game rebuild on another machine.
 Keep your own extracted game data, generated translation units and build outputs
 outside Git. Preserve each dependency's license notices.
+
+## Intro/startup crash regression
+
+See [MSR startup diagnostics](docs/MSR-STARTUP-DIAGNOSTICS.md) for the ROM-free
+component checks, release EXE/TOML identity verifier, and the clean-build Start-button
+smoke test required before publishing a package that claims to fix the intro crash.

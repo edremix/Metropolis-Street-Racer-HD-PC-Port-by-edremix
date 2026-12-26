@@ -249,7 +249,78 @@ void nonlocal_return(Ctx& c, ::dream::Memory&, std::uint32_t pc) {
     throw NonLocalReturn{pc};
 }
 
+namespace {
+// A resume fault can mean that the executable has no translation for this PC, *or* that
+// the registered translation is correctly rejected because a different overlay is in RAM.
+// Report these separately. Never print guest instruction bytes; a module guard, address
+// and match status are sufficient. Keep the same bounded lookup window as find_containing.
+[[maybe_unused]] void report_resume_candidates(::dream::Memory& m, std::uint32_t pc) {
+    const std::uint32_t phys = pc & 0x1FFFFFFFu;
+    const auto& t = table();
+    auto it = std::upper_bound(t.begin(), t.end(), phys,
+                               [](std::uint32_t a, const FunctionEntry& e) { return a < e.address; });
+    unsigned candidates = 0;
+    for (int n = 0; it != t.begin() && n < 1024; ++n) {
+        --it;
+        const bool exact = it->address == phys;
+        if (!exact && (!it->end || phys < it->address || phys >= it->end))
+            continue;
+        ++candidates;
+        if (candidates > 8)
+            continue;
+        std::fprintf(stderr, "resume-candidate: entry=0x%08x end=0x%08x exact=%s",
+                     it->address, it->end, exact ? "yes" : "no");
+        if (it->guard_address) {
+            // Generated module guards point into ordinary RAM. Do not introduce MMIO reads
+            // merely to print a diagnostic, even if a future title defines a non-RAM guard.
+            if (Memory::is_ram(it->guard_address) &&
+                Memory::is_ram(it->guard_address + 3u)) {
+                const auto actual = m.read32(it->guard_address);
+                std::fprintf(stderr, " guard@0x%08x expected=0x%08x actual=0x%08x(%s)",
+                             it->guard_address, it->guard_value, actual,
+                             actual == it->guard_value ? "match" : "mismatch");
+            } else {
+                std::fprintf(stderr, " guard@0x%08x=not-checked(non-RAM)", it->guard_address);
+            }
+        } else {
+            std::fprintf(stderr, " guard=none");
+        }
+        const char* signature_status = "none";
+        if (it->signature) {
+            signature_status = "match";
+            for (std::uint32_t i = 0; i < it->signature_words; ++i) {
+                const auto address = it->address + 2u * i;
+                if (!Memory::is_ram(address) || !Memory::is_ram(address + 1u)) {
+                    signature_status = "not-checked(non-RAM)";
+                    break;
+                }
+                if (m.read16(address) != it->signature[i]) {
+                    signature_status = "mismatch";
+                    break;
+                }
+            }
+        }
+        const bool label = exact || !it->resume_points ||
+            std::binary_search(it->resume_points, it->resume_points + it->resume_point_count, phys);
+        std::fprintf(stderr, " signature=%s range=%s resume-label=%s resume-handler=%s\n",
+                     signature_status, it->end > phys ? "yes" : "no", label ? "yes" : "no",
+                     it->resume ? "yes" : "no");
+    }
+    std::fprintf(stderr, "resume-miss: pc=0x%08x physical=0x%08x candidates=%u hidden=%s%s\n",
+                 pc, phys, candidates, interpreted(phys) ? "yes" : "no",
+                 candidates > 8 ? " (first 8 shown)" : "");
+}
+}  // namespace
+
 void resume_miss(Ctx& c, ::dream::Memory& m, std::uint32_t pc) {
+#ifndef DREAM_DEV_INTERPRETER
+    // Release faults are rare. Preserve the original exception if a diagnostic read fails.
+    try {
+        report_resume_candidates(m, pc);
+    } catch (const std::exception&) {
+        std::fprintf(stderr, "resume-miss diagnostics unavailable at 0x%08x\n", pc);
+    }
+#endif
     if (g_hooks) {
         g_hooks->on_resume(c, m, pc);
         return;
