@@ -4,9 +4,10 @@ An unofficial Windows HD edition of **Metropolis Street Racer (Dreamcast, PAL V1
 
 <a href="https://recomplauncher.com/game/metropolis-street-racer-hd-pc-port-by-edremix"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**Version 1.5.1:** reduces audio dropouts and crackle during heavy rendering and
-vehicle changes while retaining the 1.5.0 vehicle-loading improvements. See
-[release notes](docs/RELEASE-1.5.1.md) and
+**Version 1.5.3:** adds guarded startup-resume diagnostics and verifies release
+archives against the exact rebuilt executable and configuration. It was tested
+with the supported PAL V1.009 game copy through intro, menus and gameplay. See
+[release notes](docs/RELEASE-1.5.3.md) and
 [renderer details](docs/RENDERER-QUALITY-PREVIEW.md).
 
 **Achievements:** [offline PAL compatibility tools](docs/PAL-ACHIEVEMENTS.md) identify the original PAL disc and observe exported MSR rules without submitting unlocks. The existing RetroAchievements set currently supports USA Rev A; online PAL achievement support is not enabled. Offline tools: Powered by RetroAchievements (retroachievements.org).
@@ -20,8 +21,8 @@ vehicle changes while retaining the 1.5.0 vehicle-loading improvements. See
 ## Download and install
 
 
-1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.5.1-NO-ROM-Setup.zip**.
-2. Extract the entire 1.5.1 setup ZIP and run **Install.cmd**. A standalone EXE installer was not rebuilt for 1.5.1; the earlier 1.5.0 EXE is a historical download.
+1. Open [Releases](https://github.com/edremix/Metropolis-Street-Racer-HD-PC-Port-by-edremix/releases) and download **MSR-HD-1.5.3-NO-ROM-Setup.zip**.
+2. Extract the entire 1.5.3 setup ZIP and run **Install.cmd**.
 3. Choose an installation directory and browse to your MSR PAL V1.009 CHD.
 4. Setup checks the image and copies it into the installation as **rom/MSR.chd**. Your source file is not moved or changed.
 5. Start **Start-MSR.cmd**, select your graphics settings, and choose **Save and play**.
@@ -30,7 +31,7 @@ Supported CHD SHA-256: 6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a
 
 Windows 10/11 x64 and Vulkan 1.1-capable graphics drivers are required. Hardware testing used an AMD Radeon RX 7900 XT.
 
-For RecompLauncher, download **MSR-HD-1.5.1-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). The portable build accepts a supported PAL V1.009 CHD or a complete GDI with its companion tracks; keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
+For RecompLauncher, download **MSR-HD-1.5.3-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). The portable build accepts a supported PAL V1.009 CHD or a complete GDI with its companion tracks; keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
 
 ## New in 1.5.1
 
