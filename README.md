@@ -27,31 +27,7 @@ with the supported PAL V1.009 game copy through intro, menus and gameplay. See
 4. Setup checks the image and copies it into the installation as **rom/MSR.chd**. Your source file is not moved or changed.
 5. Start **Start-MSR.cmd**, select your graphics settings, and choose **Save and play**.
 
-Supported CHD SHA-256: 6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173. Other regions, revisions and differently recompressed CHDs are not accepted by this setup.
-
-Windows 10/11 x64 and Vulkan 1.1-capable graphics drivers are required. Hardware testing used an AMD Radeon RX 7900 XT.
-
-For RecompLauncher, download **MSR-HD-1.5.3-Windows-x64.zip** instead and follow [Easy Setup](docs/RECOMPLAUNCHER.md). The portable build accepts a supported PAL V1.009 CHD or a complete GDI with its companion tracks; keep your own disc image available for every run. Do not select the NO-ROM setup ZIP as a launcher build.
-
-## New in 1.5.1
-
-HD vehicle PNGs are prepared in a bounded CPU cache before gameplay. Static car
-textures can be selected without first decoding their native-resolution source;
-GPU uploads are paced and share a 32 MiB LRU cache. This moves much of the
-texture preparation out of car selection. In the earlier 4K/60 maximum-quality check, races ran smoothly with brief music interruptions during car changes. After the 1.5.1 audio-buffer adjustment, the player reported smooth music during repeated car changes and races on the tested settings. Other hardware and long-duration audio performance remain unverified. The local stress benchmarks ran muted and unthrottled, and recorded
-rare long frame-time outliers. See the [release notes](docs/RELEASE-1.5.1.md).
-
-## New in 1.4.0
-
-Stable world-texture filtering, spatial edge smoothing and adjustable sharpening
-are now available in the **Image quality** tab. The **Original**, **Balanced** and
-**Quality** profiles set the effects to sensible starting values. Existing profiles
-are preserved. [Release notes](docs/RELEASE-1.4.0.md) describe tests and limits. Online
-RetroAchievements/Recomp Achievements and native 60/120 FPS are not enabled.
-
-## Rewind introduced in 1.1.0
-
-Visible hold-to-rewind playback, HD GPU previews and a Gameplay toggle. High-resolution playback no longer copies every rewind picture to the CPU, removing the major sound/driving slowdown of early prototypes. Safe checkpoint recovery prevents the reported second-rewind abort. See [release notes](docs/RELEASE-1.1.0.md) and [rewind controls and limitations](docs/REWIND.md).
+Supported CHD SHA-256: 6a2fd8a386029314236a6407a674a1f886b832458d93de2b3bd62177a7217173. Other regions, revisions and differently recompressed CHDs are not a…506 tokens truncated…econd-rewind abort. See [release notes](docs/RELEASE-1.1.0.md) and [rewind controls and limitations](docs/REWIND.md).
 
 ## HD edition highlights
 
@@ -96,7 +72,7 @@ The approved release was checked through startup, menus, garage/showroom, race s
 
 ## Source and credits
 
-PC-port/HD edition packaging by **edremix**. Based on [cherryduck/dreamcomp](https://github.com/cherryduck/dreamcomp), baseline commit **2f7b7c333e1600ba70c506b86ae1789edf8d5447**, with local modifications. Framework source and changes are included under **framework/**; MSR-specific source/configuration is under **port/**.
+PC-port/HD edition packaging by **edremix**. Based on [cherryduck/dreamcomp](https://github.com/cherryduck/dreamcomp), baseline commit **[2f7b7c333e1600ba70c506b86ae1789edf8d5447](https://github.com/cherryduck/dreamcomp/commit/2f7b7c333e1600ba70c506b86ae1789edf8d5447)**, with local modifications. Framework source and changes are included under **framework/**; MSR-specific source/configuration is under **port/**. See the [source provenance and release asset record](docs/SOURCE-PROVENANCE-1.5.3.md) for the import chain, release commit and SHA-256 values.
 
 Code follows the included GPL-2.0 license and third-party notices. Game names, original artwork and related assets retain their respective ownership; the code license does not grant ownership of the original game or cover art. This is an unofficial fan project, not affiliated with or endorsed by SEGA or the original developers.
 
